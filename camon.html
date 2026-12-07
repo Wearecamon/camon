@@ -6245,6 +6245,23 @@
   .ind-stato.chiuso .ind-rec-ind { color: rgba(255,255,255,0.45); border-color: rgba(255,255,255,0.08); }
   .ind-stato.chiuso .ind-rec-ind i { background: #555; box-shadow: none; animation: none; }
   @media (prefers-reduced-motion: reduce) { .ind-stato.aperto .ind-rec-ind i { animation: none; } }
+
+  /* Riga del REC: e' un bottone, porta agli orari */
+  button.ind-stato { background: none; border: 0; padding: 0; margin: 0; color: inherit; font-family: 'Manrope', sans-serif; text-align: left;
+    min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ind-stato-chev { font-size: 1.5em; line-height: 1; opacity: 0.55; margin-left: -0.3em; }
+  button.ind-stato:active .ind-rec-ind { transform: translateY(1px); }
+  .home-info-card.ind-evidenzia { animation: ind-evidenzia 1.6s ease-out; }
+  @keyframes ind-evidenzia { 0%, 35% { box-shadow: 0 0 0 2px var(--brand), 0 0 26px -4px rgba(247,204,73,0.9); } 100% { box-shadow: var(--ind-filo), 0 8px 18px -12px rgba(0,0,0,0.8); } }
+  /* Scheda Info locale: stesso REC della home */
+  .home-info-status { padding: 0.35em 0.7em; border-radius: 8px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.14);
+    color: #fff !important; font-weight: 800; letter-spacing: 1px; gap: 0.45em !important; }
+  .home-info-rec { font-weight: 800; letter-spacing: 2px; }
+  .home-info-status .home-info-dot { width: 0.75em !important; height: 0.75em !important; background: var(--live) !important; box-shadow: 0 0 8px var(--live) !important; }
+  .home-info-status.open .home-info-dot { animation: ind-rec 1.2s steps(2, jump-none) infinite; }
+  .home-info-status.closed { color: rgba(255,255,255,0.45) !important; border-color: rgba(255,255,255,0.08); }
+  .home-info-status.closed .home-info-dot { background: #555 !important; box-shadow: none !important; }
+  @media (prefers-reduced-motion: reduce) { .home-info-status.open .home-info-dot, .home-info-card.ind-evidenzia { animation: none; } }
 </style>
 </head>
 <body>
@@ -6478,7 +6495,7 @@
       </header>      <!-- ANTEPRIMA INDUSTRIAL: apertura della home -->
       <section class="ind-hero">
         <div class="ind-rec"></div>
-        <div class="ind-stato" id="ind-stato" role="status"><span class="ind-rec-ind"><i></i>REC</span><span id="ind-stato-txt">Chiude alle 03:00</span></div>
+        <button type="button" class="ind-stato" id="ind-stato" aria-live="polite" onclick="indVaiOrari()"><span class="ind-rec-ind"><i></i>REC</span><span id="ind-stato-txt">Aperto fino alle 03:00</span><span class="ind-stato-chev" aria-hidden="true">›</span></button>
         <h1 class="ind-spray"><span>Stasera</span>si gioca.</h1>
         <div class="ind-tag">PLAY<b>.</b> DRINK<b>.</b> REPEAT<b>.</b></div>
         <button class="ind-cta" onclick="goTo('book')">Prendo un tavolo <svg class="ind-chev" viewBox="0 0 30 12"><polyline points="2,1 7,6 2,11"/><polyline points="12,1 17,6 12,11"/><polyline points="22,1 27,6 22,11"/></svg></button>
@@ -6604,7 +6621,7 @@
         <div class="home-info-head">
           Info locale
           <span class="home-info-status" id="home-open-status">
-            <span class="home-info-dot"></span>
+            <span class="home-info-dot"></span><b class="home-info-rec">REC</b>
             <span id="home-open-txt">—</span>
           </span>
         </div>
@@ -10067,7 +10084,7 @@
     const txt = document.getElementById('home-open-txt');
     if (el && txt) {
       el.className = 'home-info-status ' + (open ? 'open' : 'closed');
-      txt.textContent = open ? 'Aperto ora' : 'Chiuso';
+      txt.textContent = open ? 'Aperto' : 'Chiuso';
     }
   }
 
@@ -20655,14 +20672,22 @@
     var now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
     var aperto = (h >= 18 && APERTI.indexOf(d) >= 0) || (h < 3 && APERTI.indexOf((d + 6) % 7) >= 0);
     el.classList.toggle('aperto', aperto); el.classList.toggle('chiuso', !aperto);
-    if (aperto) { txt.textContent = 'Aperto · chiude alle 03:00'; return; }
+    if (aperto) { txt.textContent = 'Aperto fino alle 03:00'; return; }
     // chiuso: quando riapre
-    if (h < 18 && APERTI.indexOf(d) >= 0) { txt.textContent = 'Chiuso · apre alle 18:00'; return; }
+    if (h < 18 && APERTI.indexOf(d) >= 0) { txt.textContent = 'Riapre oggi alle 18:00'; return; }
     for (var k = 1; k <= 7; k++) {
       var g = (d + k) % 7;
-      if (APERTI.indexOf(g) >= 0) { txt.textContent = 'Chiuso · apre ' + (k === 1 ? 'domani' : GIORNI[g]) + ' 18:00'; return; }
+      if (APERTI.indexOf(g) >= 0) { txt.textContent = 'Riapre ' + (k === 1 ? 'domani' : GIORNI[g]) + ' alle 18:00'; return; }
     }
   }
+  window.indVaiOrari = function () {
+    var c = document.querySelector('#page-home .home-info-card');
+    if (!c) return;
+    var lento = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    c.scrollIntoView({ behavior: lento ? 'smooth' : 'auto', block: 'center' });
+    c.classList.remove('ind-evidenzia'); void c.offsetWidth; c.classList.add('ind-evidenzia');
+    setTimeout(function () { c.classList.remove('ind-evidenzia'); }, 1800);
+  };
   stato(); setInterval(stato, 60000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) stato(); });
 })();
