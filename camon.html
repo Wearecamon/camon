@@ -6356,6 +6356,14 @@
     border: 2.5px solid #C8302C; color: #C8302C; border-radius: 4px; padding: 2px 8px 1px; font-family: 'Anton', sans-serif; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; mix-blend-mode: multiply;
     transition: opacity .12s, transform .22s cubic-bezier(.2,1.6,.4,1); }
   .ind-scatola.timbrata .timbro { opacity: 0.88; transform: translate(-50%,-50%) rotate(-14deg) scale(1); }
+  /* Scatolone v2: la foto e la protagonista. Via simboli e cornice del
+     tipo; il tipo d offerta va sull etichetta, sopra l orario. */
+  .ind-scatola { height: 238px; padding: 26px 12px 10px; }
+  .ind-scatola .foto { position: relative; right: auto; top: auto; width: 100%; height: 100px; flex-shrink: 0; transform: rotate(-1deg); }
+  .ind-scatola .foto.vuota { font-size: 10px; }
+  .ind-scatola .nome { margin-right: 0; margin-top: 9px; font-size: 21px; max-height: 2.05em; overflow: hidden; }
+  .ind-scatola .label i { color: #141414; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .ind-scatola .timbro { top: 66%; }
     background: radial-gradient(circle at 50% 50%, #8a8a8a 0 1.3px, transparent 1.8px), linear-gradient(180deg, #3a3a3a, #181818);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 1px 2px rgba(0,0,0,0.8); }
 </style>
@@ -20838,9 +20846,9 @@
     var q = function (s) { var e = c.querySelector(s); return e ? e.textContent.trim() : ""; };
     var top = c.querySelector(".offer-card-top"), img = top ? top.style.backgroundImage : "";
     var foto = img && img !== "none" ? '<div class="foto" style="background-image:' + img.replace(/"/g, "'") + '"></div>' : '<div class="foto vuota">FOTO</div>';
-    html += '<div class="ind-scatola"><div class="scotch"><span>CAMON</span></div><div class="simboli">' + FRECCE + VETRO + '</div>' + foto +
-      '<span class="tipo">' + esc(q(".offer-badge")) + '</span><div class="nome">' + esc(q(".offer-name")) + '</div>' +
-      '<div class="label"><i>QUANDO</i><b>' + esc(q(".offer-meta")) + '</b><div class="codice" style="' + barre((i % n) + 11) + '"></div></div>' +
+    html += '<div class="ind-scatola"><div class="scotch"><span>CAMON</span></div>' + foto +
+      '<div class="nome">' + esc(q(".offer-name")) + '</div>' +
+      '<div class="label"><i>' + esc(q(".offer-badge")) + '</i><b>' + esc(q(".offer-meta")) + '</b><div class="codice" style="' + barre((i % n) + 11) + '"></div></div>' +
       '<span class="timbro">Approvata</span></div>';
   });
   track.innerHTML = html;
