@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CamOn · Scopri il locale</title>
+<meta name="theme-color" content="#0c0c0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-180.png">
+<link rel="preload" as="image" href="scopri/tetto.webp">
+<link rel="preload" as="image" href="scopri/pianta-sopra.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
+<style>
+  :root { --brand: #F7CC49; --live: #FF4040; --u: 70dvh; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0c0c0c; color: #fff; font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; }
+  body { max-width: 480px; margin: 0 auto; }
+
+  /* il palco resta fermo mentre si scorre: cambia solo la "telecamera" */
+  #storia { position: relative; }
+  .palco { position: sticky; top: 0; height: 100dvh; overflow: hidden; background: #0c0c0c; }
+  .strato { position: absolute; left: 0; top: 0; height: 100%; background-size: 100% 100%; transform-origin: 0 0; will-change: transform, opacity; opacity: 0; }
+  .velo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(12,12,12,0.55) 0%, transparent 22%, transparent 55%, rgba(12,12,12,0.92) 100%); }
+  .buio { position: absolute; inset: 0; background: #0c0c0c; opacity: 0; pointer-events: none; }
+
+  /* punti sulla pianta: restano della stessa grandezza anche con lo zoom */
+  .punto { position: absolute; transform: translate(-50%,-50%) scale(var(--inv,1)); transform-origin: 50% 50%; display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  .punto i { width: 14px; height: 14px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px rgba(247,204,73,0.3); animation: pulsa 1.6s ease-out infinite; flex-shrink: 0; }
+  .punto b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 15px; letter-spacing: 0.5px; text-transform: uppercase; background: #111; color: #fff; padding: 3px 8px; border-left: 3px solid var(--brand); }
+  .punto.on { opacity: 1; }
+  @keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(247,204,73,0.6); } 100% { box-shadow: 0 0 0 14px rgba(247,204,73,0); } }
+
+  /* barra in alto */
+  .testa { position: absolute; left: 0; right: 0; top: 0; z-index: 10; padding: calc(env(safe-area-inset-top) + 12px) 5% 0; display: flex; align-items: center; gap: 3%; }
+  .indietro { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: rgba(12,12,12,0.6); color: #fff; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .testa .tit { font-family: 'Anton', sans-serif; font-size: 18px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .testa .tit span { color: var(--brand); }
+  .avanz { position: absolute; left: 5%; right: 5%; top: calc(env(safe-area-inset-top) + 62px); height: 3px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; z-index: 10; }
+  .avanz i { display: block; height: 100%; width: 0; background: var(--brand); }
+  .tappa { position: absolute; right: 5%; top: calc(env(safe-area-inset-top) + 70px); z-index: 10; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 1px; }
+
+  /* didascalie */
+  .dida { position: absolute; left: 5%; right: 5%; bottom: calc(env(safe-area-inset-bottom) + 6%); z-index: 8; opacity: 0; transform: translateY(16px); pointer-events: none; }
+  .dida em { font-style: normal; display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--brand); text-transform: uppercase; margin-bottom: 6px; }
+  .dida h2 { margin: 0 0 8px; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 40px; line-height: 0.95; text-transform: uppercase; }
+  .dida h2 span { color: var(--brand); }
+  .dida p { margin: 0; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,0.85); max-width: 34em; }
+  .dida.alto { bottom: auto; top: calc(env(safe-area-inset-top) + 92px); }
+  .scorri { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 2%); transform: translateX(-50%); z-index: 9; font-size: 10px; font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,0.6); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .scorri::after { content: ""; width: 2px; height: 22px; background: linear-gradient(var(--brand), transparent); animation: giu 1.4s ease-in-out infinite; }
+  @keyframes giu { 0% { transform: translateY(-6px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+
+  /* il telefono: la parte digitale del locale */
+  .telefono { position: absolute; left: 50%; top: 13%; width: 62%; max-width: 270px; aspect-ratio: 9 / 19; margin-left: calc(-1 * min(31%, 135px)); z-index: 7;
+    border-radius: 38px; background: #050505; border: 3px solid #2d2d2d; box-shadow: 0 0 0 1px #000, 0 30px 60px rgba(0,0,0,0.8), 0 0 40px -10px rgba(247,204,73,0.35);
+    transform: translateY(200%); padding: 10px; }
+  .telefono::before { content: ""; position: absolute; left: 50%; top: 14px; width: 30%; height: 18px; margin-left: -15%; border-radius: 10px; background: #000; z-index: 3; }
+  .schermo { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #121212; }
+  .schermi { display: flex; width: 300%; height: 100%; transition: transform .6s cubic-bezier(.6,0,.2,1); }
+  .sc { width: 33.3333%; height: 100%; padding: 44px 8% 0; display: flex; flex-direction: column; gap: 10px; }
+  .sc h3 { margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 24px; text-transform: uppercase; }
+  .sc h3 span { color: var(--brand); }
+  .tessera { border-radius: 14px; aspect-ratio: 1.58; background: linear-gradient(135deg, #FFE07A, #F7CC49 45%, #D9A92C); color: #111; padding: 10% 9%; position: relative; box-shadow: 0 10px 24px -8px rgba(247,204,73,0.6); }
+  .tessera b { font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 1px; }
+  .tessera .chip { position: absolute; right: 9%; top: 12%; width: 26px; height: 20px; border-radius: 4px; background: linear-gradient(135deg, #d8d8d8, #8a8a8a); }
+  .tessera .cr { position: absolute; left: 9%; bottom: 10%; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+  .tessera .cr span { display: block; font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 0; }
+  .btn { border-radius: 12px; background: var(--brand); color: #111; font-weight: 800; font-size: 13px; text-align: center; padding: 11px 0; }
+  .btn.sec { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .nota { font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+  .giorni { display: flex; gap: 6px; }
+  .giorni span { flex: 1; text-align: center; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); padding: 6px 0; font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.7); }
+  .giorni span b { display: block; font-family: 'Anton', sans-serif; font-size: 18px; color: #fff; font-weight: 400; }
+  .giorni span.sel { background: var(--brand); border-color: var(--brand); color: #111; } .giorni span.sel b { color: #111; }
+  .ore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ore span { text-align: center; border-radius: 8px; background: #1d1d1d; padding: 7px 0; font-size: 12px; font-weight: 800; }
+  .ore span.sel { outline: 2px solid var(--brand); color: var(--brand); }
+  .scelta { display: flex; border-radius: 10px; background: #1d1d1d; padding: 3px; font-size: 11px; font-weight: 800; }
+  .scelta span { flex: 1; text-align: center; padding: 7px 0; border-radius: 8px; color: rgba(255,255,255,0.6); }
+  .scelta span.sel { background: #333; color: #fff; }
+  .gioco { display: flex; align-items: center; gap: 10px; border-radius: 12px; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.08); padding: 9px 10px; }
+  .gioco i { width: 34px; height: 34px; border-radius: 8px; background: #262626; display: flex; align-items: center; justify-content: center; font-style: normal; font-family: 'Anton', sans-serif; color: var(--brand); font-size: 16px; flex-shrink: 0; }
+  .gioco b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 15px; text-transform: uppercase; display: block; }
+  .gioco small { font-size: 10px; color: rgba(255,255,255,0.55); }
+
+  /* chiusura */
+  .fine { position: absolute; left: 5%; right: 5%; bottom: calc(env(safe-area-inset-bottom) + 6%); z-index: 9; opacity: 0; transform: translateY(20px); pointer-events: none; text-align: center; }
+  .fine h2 { margin: 0 0 14px; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 44px; line-height: 0.95; text-transform: uppercase; }
+  .fine h2 span { color: var(--brand); }
+  .fine a { display: block; border-radius: 14px; background: var(--brand); color: #111; font-family: 'Anton', sans-serif; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; padding: 16px 0; margin-bottom: 10px; }
+  .fine a.sec { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.25); font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0; text-transform: none; padding: 13px 0; }
+
+  @media (prefers-reduced-motion: reduce) { .punto i, .scorri::after { animation: none; } .schermi { transition: none; } }
+</style>
+</head>
+<body>
+<div id="storia">
+  <div class="palco" id="palco">
+    <!-- strati (immagini): la telecamera si muove su ognuno -->
+    <div class="strato" id="L-tetto" style="background-image:url('scopri/tetto.webp')"></div>
+    <div class="strato" id="L-sopra" style="background-image:url('scopri/pianta-sopra.webp')">
+      <span class="punto" data-v="1.5,2.3" style="left:41%;top:43%"><i></i><b>Beer pong</b></span>
+      <span class="punto" data-v="1.5,2.3" style="left:60%;top:64%"><i></i><b>Terrazza</b></span>
+    </div>
+    <div class="strato" id="L-bp" style="background-image:url('scopri/beer-pong.webp')"></div>
+    <div class="strato" id="L-terr" style="background-image:url('scopri/terrazza.webp')"></div>
+    <div class="strato" id="L-terra" style="background-image:url('scopri/pianta-terra.webp')">
+      <span class="punto" data-v="6.4,7.1" style="left:33%;top:47%"><i></i><b>Spine</b></span>
+      <span class="punto" data-v="6.4,7.1" style="left:41%;top:70%"><i></i><b>Tavoli sociali</b></span>
+      <span class="punto" data-v="6.4,7.1" style="left:51%;top:83%"><i></i><b>Ingresso</b></span>
+    </div>
+    <div class="strato" id="L-spine" style="background-image:url('scopri/spine.webp')"></div>
+    <div class="velo"></div>
+    <div class="buio" id="buio"></div>
+
+    <div class="testa"><a class="indietro" href="camon.html" onclick="return indietro()" aria-label="Indietro">‹</a><div class="tit">Scopri <span>CamOn</span></div></div>
+    <div class="avanz"><i id="barra"></i></div>
+    <div class="tappa mono" id="tappa">01 / 09</div>
+
+    <div class="dida" data-v="-1,1.0"><em>Torino · Capannone</em><h2>Benvenuto<br>da <span>CamOn</span></h2><p>Due piani di giochi, spine e gente nuova. Scorri: entriamo.</p></div>
+    <div class="dida alto" data-v="1.4,2.4"><em>Piano di sopra</em><h2>Togliamo<br>il <span>tetto</span></h2><p>Sopra ci sono il soppalco dei giochi e la terrazza.</p></div>
+    <div class="dida" data-v="3.0,4.0"><em>Soppalco</em><h2>Beer <span>pong</span></h2><p>Tavoli dedicati a Beer Pong e Flip Cup. Ogni martedì c'è il torneo: ti iscrivi dall'app, le regole le trovi lì.</p></div>
+    <div class="dida" data-v="5.0,6.0"><em>All'aperto</em><h2><span>Terrazza</span></h2><p>Divani, lucine e aria aperta, per staccare tra una partita e l'altra.</p></div>
+    <div class="dida alto" data-v="6.3,7.2"><em>Piano terra</em><h2>Si <span>scende</span></h2><p>Al piano terra: la parete delle spine, i tavoli sociali e la gradinata.</p></div>
+    <div class="dida" data-v="7.9,8.7"><em>Il sistema</em><h2>Spine <span>self-service</span></h2><p>Avvicini la tessera allo spillatore e ti servi da solo. Il credito scala in base ai millilitri: nessuna attesa al bancone.</p></div>
+    <div class="dida" data-v="9.3,10.2"><em>Il concept</em><h2>Tavoli <span>sociali</span></h2><p>Puoi venire anche da solo: scegli il tavolo aperto e ti mettiamo insieme ad altri. Un gioco rompe il ghiaccio.</p></div>
+    <div class="dida" data-v="11.0,12.0"><em>Nel telefono</em><h2>La <span>tessera</span></h2><p>La ricarichi dall'app e la usi alle spine. Il consumo lo vedi in tempo reale.</p></div>
+    <div class="dida" data-v="12.0,13.0"><em>Nel telefono</em><h2><span>Prenota</span></h2><p>Scegli sera e ora, tavolo privato o aperto. Due tocchi.</p></div>
+    <div class="dida" data-v="13.0,14.0"><em>Nel telefono</em><h2>I <span>giochi</span></h2><p>Regole, carte e giochi da fare al tavolo col telefono: Diktat, Kings, L'Investigatore.</p></div>
+
+    <div class="telefono" id="telefono">
+      <div class="schermo"><div class="schermi" id="schermi">
+        <div class="sc">
+          <h3>La tua <span>tessera</span></h3>
+          <div class="tessera"><i class="chip"></i><b>CAMON</b><div class="cr">CREDITO<span>€ 18,50</span></div></div>
+          <div class="btn">Ricarica</div>
+          <div class="nota">Avvicina la tessera al lettore dello spillatore che hai scelto.</div>
+        </div>
+        <div class="sc">
+          <h3><span>Prenota</span> un tavolo</h3>
+          <div class="giorni"><span>GIO<b>11</b></span><span class="sel">VEN<b>12</b></span><span>SAB<b>13</b></span><span>DOM<b>14</b></span></div>
+          <div class="ore"><span>20:00</span><span class="sel">21:00</span><span>22:00</span><span>22:30</span><span>23:00</span><span>23:30</span></div>
+          <div class="scelta"><span>Privato</span><span class="sel">Aperto</span></div>
+          <div class="btn">Prenota · 4 persone</div>
+        </div>
+        <div class="sc">
+          <h3>I <span>giochi</span></h3>
+          <div class="gioco"><i>D</i><div><b>Diktat</b><small>Carte e sfide al tavolo</small></div></div>
+          <div class="gioco"><i>K</i><div><b>Kings</b><small>Il classico, con il mazzo nell'app</small></div></div>
+          <div class="gioco"><i>?</i><div><b>L'Investigatore</b><small>Chi è il colpevole?</small></div></div>
+          <div class="gioco"><i>B</i><div><b>Beer Pong</b><small>Torneo ogni martedì</small></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="fine" id="fine"><h2>Ci vediamo<br><span>stasera?</span></h2><a href="camon.html#book">Prenoto un tavolo</a><a class="sec" href="camon.html" onclick="return indietro()">Torna alla home</a></div>
+    <div class="scorri" id="scorri">SCORRI</div>
+  </div>
+</div>
+
+<script>
+  /* Indietro: se si arriva dall app torna dov era, altrimenti apre la home */
+  function indietro() { if (document.referrer && document.referrer.indexOf(location.host) >= 0 && history.length > 1) { history.back(); return false; } return true; }
+  /* Telecamera: per ogni strato, punti chiave [p, x, y, zoom, opacita'].
+     x e y = punto dell'immagine (0-1) che sta al centro dello schermo;
+     zoom 1 = immagine alta quanto lo schermo. p = tappe di scorrimento. */
+  var K = {
+    'L-tetto': [[0, .49, .58, .7, 1], [0.9, .5, .56, .78, 1], [1.4, .5, .56, .82, 0]],
+    'L-sopra': [[0.9, .5, .56, .78, 0], [1.4, .5, .56, .82, 1], [2.3, .5, .56, .82, 1], [2.9, .41, .44, 1.9, 1], [3.2, .41, .44, 2.2, 0],
+                [3.9, .5, .56, .82, 0], [4.2, .5, .56, .82, 1], [4.8, .58, .64, 1.9, 1], [5.1, .58, .64, 2.2, 0]],
+    'L-bp':    [[2.9, .5, .5, 1.15, 0], [3.2, .5, .5, 1.05, 1], [3.9, .52, .5, 1.12, 1], [4.2, .52, .5, 1.15, 0]],
+    'L-terr':  [[4.8, .5, .5, 1.15, 0], [5.1, .5, .5, 1.05, 1], [5.8, .48, .5, 1.12, 1], [6.1, .48, .5, 1.15, 0]],
+    'L-terra': [[5.8, .48, .55, .8, 0], [6.2, .48, .55, .8, 1], [7.1, .48, .55, .8, 1], [7.7, .34, .48, 1.9, 1], [8.0, .34, .48, 2.2, 0],
+                [8.6, .48, .55, .8, 0], [8.9, .48, .55, .8, 1], [9.5, .42, .69, 1.8, 1], [10.2, .42, .68, 1.9, 1], [11.0, .42, .68, 2.1, 1]],
+    'L-spine': [[7.7, .5, .5, 1.15, 0], [8.0, .5, .5, 1.05, 1], [8.7, .5, .5, 1.12, 1], [9.0, .5, .5, 1.15, 0]]
+  };
+  var TOT = 15, TAPPE = [0, 1.4, 3.0, 5.0, 6.3, 7.9, 9.3, 11.0, 14.2];
+  var palco = document.getElementById('palco'), strati = {}, dide = [].slice.call(document.querySelectorAll('.dida')), punti = [].slice.call(document.querySelectorAll('.punto'));
+  Object.keys(K).forEach(function (id) { strati[id] = document.getElementById(id); });
+  var ridotto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, U = 1;
+
+  function misura() {
+    W = palco.clientWidth; H = palco.clientHeight; U = window.innerHeight * 0.7;
+    document.getElementById('storia').style.height = (TOT * U + H) + 'px';
+    Object.keys(strati).forEach(function (id) { strati[id].style.width = (H * 16 / 9) + 'px'; });
+  }
+  function dolce(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function valori(keys, p) {
+    if (p <= keys[0][0]) return keys[0];
+    for (var i = 0; i < keys.length - 1; i++) {
+      var a = keys[i], b = keys[i + 1];
+      if (p <= b[0]) { var t = dolce((p - a[0]) / (b[0] - a[0])); return a.map(function (v, k) { return k === 0 ? p : v + (b[k] - v) * t; }); }
+    }
+    return keys[keys.length - 1];
+  }
+  function finestra(p, da, a, bordo) { /* 0..1: entra, resta, esce */
+    if (p < da || p > a) return 0;
+    return Math.min(1, (p - da) / bordo, (a - p) / bordo);
+  }
+  function disegna() {
+    var p = Math.max(0, Math.min(TOT, window.scrollY / U));
+    Object.keys(K).forEach(function (id) {
+      var v = valori(K[id], p), el = strati[id], Lw = H * 16 / 9, s = v[3] * (ridotto ? 1 : 1);
+      var tx = W / 2 - v[1] * Lw * s, ty = H / 2 - v[2] * H * s;
+      el.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + s + ')';
+      el.style.opacity = v[4];
+      el.style.setProperty('--inv', (1 / s).toFixed(3));
+      el.style.visibility = v[4] > 0.001 ? 'visible' : 'hidden';
+    });
+    dide.forEach(function (d) {
+      var r = d.dataset.v.split(',').map(Number), o = finestra(p, r[0], r[1], 0.25);
+      d.style.opacity = o; d.style.transform = 'translateY(' + ((1 - o) * 16) + 'px)';
+    });
+    punti.forEach(function (el) { var r = el.dataset.v.split(',').map(Number); el.classList.toggle('on', p > r[0] && p < r[1]); });
+    /* parte digitale: il locale si spegne e sale il telefono */
+    var t = Math.max(0, Math.min(1, (p - 10.2) / 0.8));
+    document.getElementById('buio').style.opacity = (0.82 * dolce(t)).toFixed(3);
+    var tel = document.getElementById('telefono');
+    tel.style.transform = 'translateY(' + ((1 - dolce(t)) * 200) + '%)';
+    var sc = p < 12 ? 0 : p < 13 ? 1 : 2;
+    document.getElementById('schermi').style.transform = 'translateX(' + (-sc * 33.3333) + '%)';
+    var f = Math.max(0, Math.min(1, (p - 14.1) / 0.5));
+    var fine = document.getElementById('fine');
+    fine.style.opacity = f; fine.style.transform = 'translateY(' + ((1 - f) * 20) + 'px)'; fine.style.pointerEvents = f > 0.9 ? 'auto' : 'none';
+    tel.style.opacity = 1 - f * 0.85;
+    document.getElementById('scorri').style.opacity = p < 0.3 ? 1 - p / 0.3 : 0;
+    document.getElementById('barra').style.width = (p / TOT * 100) + '%';
+    var n = 0; TAPPE.forEach(function (x, i) { if (p >= x - 0.05) n = i; });
+    document.getElementById('tappa').textContent = ('0' + (n + 1)).slice(-2) + ' / ' + ('0' + TAPPE.length).slice(-2);
+  }
+  var pronto = false;
+  function frame() { pronto = false; disegna(); }
+  window.addEventListener('scroll', function () { if (!pronto) { pronto = true; requestAnimationFrame(frame); } }, { passive: true });
+  window.addEventListener('resize', function () { misura(); disegna(); });
+  misura(); disegna();
+</script>
+</body>
+</html>
