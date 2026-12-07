@@ -6303,6 +6303,23 @@
   .bottom-nav .nav-btn { z-index: 1; }
   .bottom-nav.has-light .nav-scivolo, .bottom-nav.nav-menu-scura .nav-scivolo { background: rgba(17,17,17,0.14); }
   @media (prefers-reduced-motion: reduce) { .nav-scivolo { transition: opacity 0.2s; } }
+
+  /* ===== OFFERTE: nastro trasportatore a scatti =====
+     Le schede avanzano di un posto, si fermano con un piccolo
+     assestamento (come una catena di montaggio) e ripartono.
+     Sotto, il nastro di gomma a listelli si muove insieme a loro. */
+  #page-home .offers-auto-scroll.ind-catena { animation: none !important; will-change: transform; }
+  #page-home .offers-scroll-wrap { position: relative; padding-bottom: 5%; }
+  .ind-nastro { position: relative; margin: 2.5% 4% 0; height: 12px; border-radius: 6px; overflow: hidden;
+    background-color: #0e0e0e;
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,0.10), transparent 35%, transparent 70%, rgba(0,0,0,0.6)),
+      repeating-linear-gradient(90deg, #1d1d1d 0 10px, #0b0b0b 10px 12px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 10px -4px rgba(0,0,0,0.9); }
+  .ind-nastro::before, .ind-nastro::after { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+    background: radial-gradient(circle, #4a4a4a 0 22%, #1a1a1a 24% 60%, #333 62%); box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
+  .ind-nastro::before { left: 0; } .ind-nastro::after { right: 0; }
+  @media (prefers-reduced-motion: reduce) { .ind-nastro { display: none; } }
 </style>
 </head>
 <body>
@@ -20754,6 +20771,38 @@
   }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", sposta);
   requestAnimationFrame(sposta); setTimeout(sposta, 600);
+})();
+</script>
+
+<script>
+/* Offerte a scatti come su un nastro trasportatore */
+(function () {
+  var track = document.querySelector("#page-home .offers-auto-scroll");
+  if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var wrap = track.parentNode;
+  var nastro = document.createElement("div"); nastro.className = "ind-nastro"; nastro.setAttribute("aria-hidden", "true");
+  wrap.appendChild(nastro);
+  track.classList.add("ind-catena");
+  var n = Math.floor(track.children.length / 2), i = 0, nastroX = 0;
+  var CORSA = 700, SOSTA = 2300;
+  var curva = "cubic-bezier(.55,0,.25,1.12)"; /* parte decisa, arriva con un piccolo colpo */
+  function passo() { return track.children[1].offsetLeft - track.children[0].offsetLeft; }
+  function vai() {
+    var home = document.getElementById("page-home");
+    if (document.hidden || !home || !home.classList.contains("active")) { setTimeout(vai, SOSTA); return; }
+    var p = passo(); i++; nastroX -= p;
+    track.style.transition = "transform " + CORSA + "ms " + curva;
+    track.style.transform = "translate3d(" + (-i * p) + "px,0,0)";
+    nastro.style.transition = "background-position " + CORSA + "ms " + curva;
+    nastro.style.backgroundPosition = "0 0, " + nastroX + "px 0";
+    setTimeout(function () {
+      if (i >= n) { /* giro completo: si riparte dall inizio senza che si veda */
+        i = 0; track.style.transition = "none"; track.style.transform = "translate3d(0,0,0)"; void track.offsetWidth;
+      }
+      setTimeout(vai, SOSTA);
+    }, CORSA + 40);
+  }
+  setTimeout(vai, SOSTA);
 })();
 </script>
 </body>
