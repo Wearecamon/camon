@@ -6262,6 +6262,24 @@
   .home-info-status.closed { color: rgba(255,255,255,0.45) !important; border-color: rgba(255,255,255,0.08); }
   .home-info-status.closed .home-info-dot { background: #555 !important; box-shadow: none !important; }
   @media (prefers-reduced-motion: reduce) { .home-info-status.open .home-info-dot, .home-info-card.ind-evidenzia { animation: none; } }
+
+  /* ===== MENO LED: la luce resta solo su insegna in home, barra in basso
+        e bottoni principali. Schede, testate, etichette e finestre tornano
+        metallo scuro senza alone: se tutto brilla, niente spicca. ===== */
+  .offer-card, .event-card, .home-info-card, .book-summary-card, .book-type-card, .inv-modo,
+  .sq-setup-card, .gg-step, .game-card {
+    box-shadow: var(--ind-filo), 0 10px 20px -14px rgba(0,0,0,0.9) !important;
+  }
+  .hiw-card { box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 10px 20px -14px rgba(0,0,0,0.9) !important; }
+  .hiw-card::after { box-shadow: none !important; }
+  .page-header { box-shadow: none !important; background-image: linear-gradient(90deg, transparent, rgba(247,204,73,0.35) 20%, rgba(247,204,73,0.35) 80%, transparent) !important; background-size: 100% 1px !important; }
+  .page-title span, .hiw-card-lbl span, .gd-title span, .inv-h span, .games-title span, .game-slide-title span { color: var(--brand) !important; text-shadow: none !important; }
+  .offers-title::before, .section-eyebrow::before, .hiw-title::before, .games-section-lbl::before, #page-menu .menu-subhead::before { filter: none !important; }
+  .offer-badge, .cat-btn.active { box-shadow: none !important; }
+  .card-fab { box-shadow: 0 0 0 2px #111, 0 0 0 3px rgba(247,204,73,0.6) !important; }
+  .camon-modal { box-shadow: inset 0 1px 0 rgba(247,204,73,0.5), 0 20px 50px rgba(0,0,0,0.7) !important; }
+  .settings-drawer.open { box-shadow: inset 1px 0 0 rgba(247,204,73,0.5), -10px 0 26px -14px rgba(0,0,0,0.8) !important; }
+  .cart-sheet, .add-guest-sheet { box-shadow: inset 0 1px 0 rgba(247,204,73,0.5), 0 -14px 30px -16px rgba(0,0,0,0.8) !important; }
 </style>
 </head>
 <body>
