@@ -5717,6 +5717,535 @@
   }
 
 </style>
+
+<style id="stile-industrial">
+  /* ================= ANTEPRIMA STILE INDUSTRIAL =================
+     Richiami al locale: cemento, metallo nero, profili LED sotto bancone
+     e gradini, insegne al neon, mirino REC, placca dell'"ON" del logo.
+     Solo colori del brand. Posizioni in %, vw e flex. */
+  :root {
+    --ind-glow: 0 0 4px rgba(247,204,73,0.95), 0 0 14px rgba(247,204,73,0.6), 0 0 36px rgba(247,204,73,0.35);
+    --ind-metallo: linear-gradient(180deg, #202020 0%, #171717 55%, #121212 100%);
+    --ind-metallo-chiaro: linear-gradient(180deg, #2b2b2b 0%, #1c1c1c 100%);
+    --ind-filo: inset 0 1px 0 rgba(255,255,255,0.07);
+    /* Profilo LED: una luce continua lungo tutto il bordo basso, che segue
+       gli angoli arrotondati, con il diffusore acceso dentro e la luce
+       che si spande sotto, sul "muro". */
+    --ind-profilo: inset 0 -1.5px 0 rgba(255,236,170,0.95), inset 0 -10px 14px -10px rgba(247,204,73,0.75);
+    --ind-spill: 0 20px 26px -22px rgba(247,204,73,0.95), 0 10px 22px -14px rgba(0,0,0,0.9);
+    --ind-cemento: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --ind-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 12'%3E%3Cg fill='none' stroke='%23F7CC49' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='2,1 7,6 2,11'/%3E%3Cpolyline points='12,1 17,6 12,11'/%3E%3Cpolyline points='22,1 27,6 22,11'/%3E%3C/g%3E%3C/svg%3E");
+    --ind-chev-nero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cg fill='none' stroke='%23111' stroke-width='7' stroke-linejoin='miter'%3E%3Cpolyline points='6,4 22,20 6,36'/%3E%3Cpolyline points='26,4 42,20 26,36'/%3E%3C/g%3E%3C/svg%3E");
+    --border: #333333;
+  }
+
+  /* ===== MURI DI CEMENTO: tutte le pagine, giochi compresi ===== */
+  #page-home, #page-offerte, #page-eventi, #page-detail, #page-info-social, #page-info-games,
+  #page-info-spina, #page-profile, #page-carta, #page-book, #page-event, #page-players,
+  #page-legale-privacy, #page-legale-termini, #page-games, #page-shotiq, #page-obbligo, #page-headsup,
+  #page-cantastorie, #page-raffica, #page-kings, #page-beerpong, #page-flipcup, #page-investigatore, #page-story {
+    background-color: #121212 !important;
+    background-image:
+      radial-gradient(ellipse 95% 38% at 50% 0%, rgba(247,204,73,0.09), transparent 72%),
+      var(--ind-cemento) !important;
+  }
+
+  /* ===== TESTATE: titolo con l'accento al neon, profilo LED sotto ===== */
+  .page-header {
+    border-bottom: none !important;
+    background-image: linear-gradient(90deg, transparent 0%, rgba(247,204,73,0.85) 18%, #FFE9A6 50%, rgba(247,204,73,0.85) 82%, transparent 100%) !important;
+    background-size: 100% 1.5px !important; background-position: bottom !important; background-repeat: no-repeat !important;
+    box-shadow: 0 16px 22px -18px rgba(247,204,73,0.8);
+  }
+  .page-title span, .hiw-card-lbl span, .gd-title span, .inv-h span, .games-title span { color: #FFF3C4 !important; text-shadow: var(--ind-glow); }
+  #page-menu .page-title::after { display: none; }
+
+  /* ===== ETICHETTE DI SEZIONE: chevron della parete gialla ===== */
+  .offers-title, .section-eyebrow, .hiw-title, .games-section-lbl, .inv-tag { color: var(--brand) !important; }
+  .offers-title::before, .section-eyebrow::before, .hiw-title::before, .games-section-lbl::before, #page-menu .menu-subhead::before {
+    content: ''; display: inline-block; width: 2.2em; height: 0.9em; margin-right: 0.6em; vertical-align: -0.05em;
+    background: var(--ind-chev) left center / contain no-repeat;
+    filter: drop-shadow(0 0 3px rgba(247,204,73,0.8));
+  }
+
+  /* ===== SCHEDE: metallo nero con il profilo LED ===== */
+  .offer-card, .event-card, .home-info-card, .book-summary-card, .book-type-card, .settings-row,
+  .inv-card, .inv-modo, .sq-setup-card, .gg-step, .gg-note, .game-card, .cs-card {
+    background-image: var(--ind-metallo) !important;
+    background-color: #161616 !important;
+    border-color: rgba(255,255,255,0.09) !important;
+  }
+  .offer-card, .event-card, .book-summary-card, .book-type-card, .inv-modo, .sq-setup-card, .gg-step, .game-card, .home-info-card {
+    box-shadow: var(--ind-filo), var(--ind-profilo), var(--ind-spill) !important;
+  }
+  .settings-row, .inv-card, .gg-note, .cs-card { box-shadow: var(--ind-filo), 0 8px 18px -12px rgba(0,0,0,0.9) !important; }
+  .offer-badge { box-shadow: 0 0 10px -2px rgba(247,204,73,0.8); }
+  /* le schede con foto: il profilo va sopra la foto */
+  .hiw-card { box-shadow: 0 0 0 1px rgba(255,255,255,0.08), var(--ind-spill) !important; }
+  .hiw-card::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 3; pointer-events: none;
+    box-shadow: var(--ind-profilo);
+  }
+
+  /* ===== BOTTONI PRINCIPALI: giallo acceso con alone ===== */
+  .info-page-cta, .wallet-recharge-btn, .book-confirm-btn, .camon-modal-btn.ok, .story-btn.go,
+  .offer-cta-btn:not(.iscritto):not(:disabled), .cart-pay-btn.primary, .offers-gate-btn, .prof-auth-btn,
+  .invite-popup-cta, .sq-start-btn, .ot-start-cta, .game-slide-cta, #onboard-next, .book-new-btn, .pwa-banner-btn, .sheet-add {
+    background: linear-gradient(180deg, #FFDF7A 0%, var(--brand) 42%, #E5B53A 100%) !important;
+    color: var(--on-brand) !important; border-color: transparent !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -2px 0 rgba(0,0,0,0.18), 0 0 20px -4px rgba(247,204,73,0.75) !important;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.35);
+  }
+  /* ===== BOTTONI SECONDARI: metallo ===== */
+  .back-btn, .page-back-btn, .story-btn.ghost, .camon-modal-btn.cancel, .cat-btn:not(.active), .book-change-btn {
+    background: var(--ind-metallo-chiaro) !important;
+    border: 1px solid rgba(255,255,255,0.13) !important;
+    box-shadow: var(--ind-filo), 0 4px 10px -6px rgba(0,0,0,0.8) !important;
+  }
+  .cat-btn.active { box-shadow: 0 0 14px -3px rgba(247,204,73,0.8) !important; }
+
+  /* ===== NUMERI E PICCOLE ETICHETTE: la placca nera dell'"ON" ===== */
+  .gg-step-num, .game-badge, .game-card-badge, .book-type-badge {
+    background: #0B0B0B !important; color: var(--brand) !important;
+    border: 1px solid rgba(247,204,73,0.45) !important; border-radius: 5px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 0 10px -3px rgba(247,204,73,0.7) !important;
+    text-shadow: 0 0 6px rgba(247,204,73,0.6);
+  }
+  .gg-step-num { font-family: 'Bebas Neue', sans-serif !important; font-size: 18px !important; }
+
+  /* ===== CAMPI: incassati nel metallo, si accendono quando li tocchi ===== */
+  input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="password"]:focus,
+  input[type="number"]:focus, input[type="date"]:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--brand) !important;
+    box-shadow: 0 0 0 1px var(--brand), 0 0 14px -2px rgba(247,204,73,0.6) !important;
+  }
+
+  /* ===== FINESTRE, MENU LATERALE, SCHEDE DAL BASSO ===== */
+  .camon-modal { background: var(--ind-metallo) !important; border-color: rgba(255,255,255,0.12) !important;
+    box-shadow: inset 0 1.5px 0 rgba(255,236,170,0.95), inset 0 12px 16px -12px rgba(247,204,73,0.7), 0 20px 50px rgba(0,0,0,0.7) !important; }
+  .settings-drawer { background-image: var(--ind-metallo), var(--ind-cemento) !important; }
+  .settings-drawer.open {
+    box-shadow: inset 1.5px 0 0 rgba(255,236,170,0.95), inset 12px 0 16px -12px rgba(247,204,73,0.7), -10px 0 26px -14px rgba(247,204,73,0.8) !important; }
+  .cart-sheet, .add-guest-sheet { background-image: var(--ind-metallo) !important;
+    box-shadow: inset 0 1.5px 0 rgba(255,236,170,0.95), inset 0 12px 16px -12px rgba(247,204,73,0.7), 0 -14px 30px -16px rgba(247,204,73,0.6) !important; }
+
+  /* ===== BARRA IN BASSO: metallo scuro con profilo LED ===== */
+  .bottom-nav {
+    background: rgba(18,18,18,0.78) !important; border-color: rgba(255,255,255,0.12) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1.5px 0 rgba(255,236,170,0.9), inset 0 -12px 16px -12px rgba(247,204,73,0.6), 0 22px 30px -18px rgba(247,204,73,0.85), 0 8px 30px rgba(0,0,0,0.6) !important;
+  }
+  .nav-btn.active .nav-icon { filter: drop-shadow(0 0 3px rgba(247,204,73,0.85)); }
+  .card-fab { box-shadow: 0 0 0 2px #111, 0 0 0 3px rgba(247,204,73,0.6), 0 0 22px -2px rgba(247,204,73,0.7) !important; }
+
+  /* ===== LOGHI PNG ===== */
+  .ind-png-logo { display: block; height: 100%; width: auto; }
+  .nav-btn .ind-png-logo { height: 34px; }
+  .nav-btn:not(.active) .ind-png-logo { opacity: 0.5; }
+  .nav-btn.active .ind-png-logo { filter: drop-shadow(0 0 3px rgba(247,204,73,0.8)) drop-shadow(0 0 9px rgba(247,204,73,0.45)); }
+  .prof-logo .ind-png-logo { height: 100%; max-height: 92px; margin: 0 auto; filter: drop-shadow(0 0 3px rgba(247,204,73,0.8)) drop-shadow(0 0 12px rgba(247,204,73,0.4)); }
+  .prof-logo.sm .ind-png-logo { max-height: 56px; }
+
+  /* ================= MENU: il bancone ================= */
+  #page-menu {
+    background-color: #111 !important;
+    background-image:
+      radial-gradient(ellipse 110% 42% at 50% -6%, rgba(247,204,73,0.24), rgba(247,204,73,0.05) 55%, transparent 80%),
+      var(--ind-cemento) !important;
+  }
+  #page-menu .page-title { color: #fff; }
+  #page-menu .menu-lede { color: rgba(255,255,255,0.45); }
+  #page-menu .menu-search {
+    border-radius: 10px; background: #0d0d0d;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.05);
+  }
+  #page-menu .menu-search:focus-within { border-color: var(--brand); box-shadow: inset 0 2px 6px rgba(0,0,0,0.8), 0 0 14px -3px rgba(247,204,73,0.7); }
+  /* Drink / Cibo: una guida di metallo, la voce accesa e' la placca gialla */
+  #page-menu .menu-macro {
+    border-radius: 12px; background: #0d0d0d;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+  }
+  #page-menu .menu-macro .macro-btn { border-radius: 9px; color: rgba(255,255,255,0.5); }
+  #page-menu .menu-macro .macro-btn.active {
+    background: linear-gradient(180deg, #FFDF7A 0%, var(--brand) 45%, #E5B53A 100%); color: #111;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 0 16px -3px rgba(247,204,73,0.8);
+  }
+  /* categorie: targhette di metallo */
+  #page-menu .cat-btn { border-radius: 6px !important; color: rgba(255,255,255,0.65) !important; }
+  #page-menu .cat-btn.active {
+    background: #0B0B0B !important; color: var(--brand) !important;
+    border: 1px solid rgba(247,204,73,0.7) !important;
+    text-shadow: 0 0 6px rgba(247,204,73,0.6);
+  }
+  /* banner offerte: la parete gialla con le frecce nere */
+  #page-menu .menu-offers-hero {
+    background:
+      var(--ind-chev-nero) right 4% center / auto 62% no-repeat,
+      linear-gradient(180deg, #FFD65A, var(--brand)) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 26px -6px rgba(247,204,73,0.7) !important;
+  }
+  #page-menu .menu-offers-hero .moh-glow { display: none; }
+  #page-menu .moh-cta { border-radius: 8px !important; }
+  /* prodotti: scaffale illuminato. Foto in alto, sotto la mensola col LED,
+     poi il nome e il prezzo nella placca nera. */
+  #page-menu .drink-card {
+    background: var(--ind-metallo) !important;
+    border: 1px solid rgba(255,255,255,0.09) !important; border-radius: 14px !important;
+    box-shadow: var(--ind-filo), 0 12px 24px -14px rgba(0,0,0,0.9) !important;
+  }
+  #page-menu .drink-emoji {
+    position: relative;
+    background: radial-gradient(circle at 50% 40%, rgba(247,204,73,0.22), #141414 75%) !important;
+    box-shadow: inset 0 -1.5px 0 rgba(255,236,170,0.95);
+  }
+  #page-menu .drink-emoji::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none;
+    background: linear-gradient(0deg, rgba(247,204,73,0.35), transparent);
+  }
+  #page-menu .drink-name {
+    background: radial-gradient(ellipse 80% 120% at 50% 0%, rgba(247,204,73,0.16), transparent 70%) !important;
+    color: #fff !important; padding: 12px 10px 6px !important;
+  }
+  /* il prezzo nella placca nera, come l'"ON" del logo */
+  #page-menu .drink-price {
+    flex: 0 0 auto !important; align-self: center !important;
+    margin: 2px auto 14px !important; padding: 0.35em 0.8em 0.3em !important;
+    background: #0B0B0B !important; border: 1px solid rgba(247,204,73,0.45) !important; border-radius: 5px !important;
+    font-family: 'Bebas Neue', sans-serif !important; font-size: 17px !important; font-weight: 400 !important; letter-spacing: 1px !important;
+    color: var(--brand) !important; text-shadow: 0 0 6px rgba(247,204,73,0.55);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 0 10px -4px rgba(247,204,73,0.7);
+  }
+
+  /* ================= GIOCHI ================= */
+  /* la lista: il colore di ogni gioco resta come una luce sul cemento */
+  #page-games .games-bg { opacity: 0.32; mix-blend-mode: screen; }
+  .game-slide { background: transparent !important; }
+  .game-slide-title span { color: #FFF3C4 !important; text-shadow: var(--ind-glow) !important; }
+  /* ogni gioco inquadrato nel mirino della fotocamera */
+  .game-slide { position: relative; }
+  .game-slide::before {
+    content: ''; position: absolute; inset: 7% 5% 15%; pointer-events: none; opacity: 0.55;
+    --c: rgba(255,255,255,0.9);
+    background:
+      linear-gradient(var(--c),var(--c)) left top / 10% 2px no-repeat, linear-gradient(var(--c),var(--c)) left top / 2px 7% no-repeat,
+      linear-gradient(var(--c),var(--c)) right top / 10% 2px no-repeat, linear-gradient(var(--c),var(--c)) right top / 2px 7% no-repeat,
+      linear-gradient(var(--c),var(--c)) left bottom / 10% 2px no-repeat, linear-gradient(var(--c),var(--c)) left bottom / 2px 7% no-repeat,
+      linear-gradient(var(--c),var(--c)) right bottom / 10% 2px no-repeat, linear-gradient(var(--c),var(--c)) right bottom / 2px 7% no-repeat;
+  }
+  .game-slide-title { text-shadow: 0 0 2px rgba(255,255,255,0.4), 0 4px 18px rgba(0,0,0,0.7); }
+  .game-slide-sub { opacity: 0.85 !important; }
+  .game-slide-cta { border-radius: 10px !important; }
+  /* scritte grandi dei giochi: insegna al neon */
+  .gd-title, .inv-h { text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .inv-modo svg { filter: drop-shadow(0 0 4px rgba(247,204,73,0.8)); }
+  .inv-modo:active { background-image: var(--ind-metallo-chiaro) !important; }
+
+  /* ===== HOME: logo al neon, mirino REC, placca "APERTO" ===== */
+  #page-home .home-header { justify-content: flex-start; align-items: center; }
+  .ind-logo { display: flex; height: 12vw; max-height: 52px; }
+  .ind-logo .ind-png-logo {
+    filter: drop-shadow(0 0 2px rgba(247,204,73,0.95)) drop-shadow(0 0 8px rgba(247,204,73,0.6)) drop-shadow(0 0 22px rgba(247,204,73,0.3));
+    animation: ind-neon 7s infinite;
+  }
+  #page-home .home-logo { margin-left: auto; margin-right: 5%; opacity: 0.75; }
+  #page-home .home-logo svg { width: 7vw; max-width: 26px; height: auto; }
+
+  .ind-hero { position: relative; margin: 2% 4% 0; padding: 9% 7% 8%; display: flex; flex-direction: column; align-items: flex-start; }
+  .ind-rec {
+    position: absolute; inset: 0; pointer-events: none;
+    --c: rgba(255,255,255,0.85);
+    background:
+      linear-gradient(var(--c),var(--c)) left top / 11% 2px no-repeat,
+      linear-gradient(var(--c),var(--c)) left top / 2px 13% no-repeat,
+      linear-gradient(var(--c),var(--c)) right top / 11% 2px no-repeat,
+      linear-gradient(var(--c),var(--c)) right top / 2px 13% no-repeat,
+      linear-gradient(var(--c),var(--c)) left bottom / 11% 2px no-repeat,
+      linear-gradient(var(--c),var(--c)) left bottom / 2px 13% no-repeat,
+      linear-gradient(var(--c),var(--c)) right bottom / 11% 2px no-repeat,
+      linear-gradient(var(--c),var(--c)) right bottom / 2px 13% no-repeat;
+  }
+  .ind-rec-lbl { position: absolute; top: 5%; right: 6%; display: flex; align-items: center; gap: 0.4em;
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 2px; color: #fff; }
+  .ind-rec-lbl i { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); animation: ind-rec 1.2s steps(2, jump-none) infinite; }
+  @keyframes ind-rec { 50% { opacity: 0.15; } }
+  .ind-stato { display: flex; align-items: center; gap: 0.8em; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 2px; color: var(--text-sub); text-transform: uppercase; }
+  .ind-placca {
+    display: inline-flex; align-items: center; gap: 0.55em; padding: 0.45em 0.8em 0.4em;
+    background: #0B0B0B; border: 1px solid rgba(255,255,255,0.14); border-radius: 5px;
+    box-shadow: var(--ind-filo), 0 3px 8px rgba(0,0,0,0.6);
+    font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 2px; line-height: 1;
+    color: var(--brand); text-shadow: 0 0 6px rgba(247,204,73,0.6);
+  }
+  .ind-placca i { width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success), 0 0 12px rgba(76,217,100,0.5); }
+  .ind-neon { margin-top: 6%; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(56px, 20vw, 92px); line-height: 0.88; letter-spacing: 1px; color: #FFF3C4; text-shadow: var(--ind-glow); animation: ind-neon 7s infinite; }
+  @keyframes ind-neon { 0%, 91%, 93%, 95%, 100% { opacity: 1; } 92%, 94% { opacity: 0.55; } }
+  .ind-tag { margin-top: 4%; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 3px; color: #fff; }
+  .ind-tag b { color: var(--brand); font-weight: 800; }
+  .ind-cta {
+    position: relative; width: 100%; margin-top: 9%; display: flex; align-items: center; justify-content: space-between; padding: 5.5% 7%;
+    background: var(--ind-metallo); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;
+    box-shadow: var(--ind-filo), var(--ind-profilo), var(--ind-spill);
+    font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1.5px; color: var(--brand);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ind-cta:active { transform: translateY(1px); }
+  .ind-chev { width: 1.5em; height: 0.75em; overflow: visible; }
+  .ind-chev polyline { fill: none; stroke: var(--brand); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.25; animation: ind-chev 1.4s infinite; }
+  .ind-chev polyline:nth-child(2) { animation-delay: 0.2s; }
+  .ind-chev polyline:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes ind-chev { 30% { opacity: 1; filter: drop-shadow(0 0 3px rgba(247,204,73,0.9)); } 60% { opacity: 0.25; } }
+  .ind-piani { display: flex; gap: 3%; width: 100%; margin-top: 5%; }
+  .ind-piani button { flex: 1; padding: 4% 0; background: var(--ind-metallo); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+    box-shadow: var(--ind-filo); font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 10px; letter-spacing: 1.5px; color: var(--text-sub); text-transform: uppercase; cursor: pointer; }
+  .ind-piani button b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 1px; color: #fff; }
+
+  /* ================= TRANSIZIONI ================= */
+  .page.ind-entra { animation: ind-accendi 0.42s ease-out both; }
+  @keyframes ind-accendi { 0% { opacity: 0; } 35% { opacity: 1; } 48% { opacity: 0.55; } 62% { opacity: 1; } 100% { opacity: 1; } }
+  #ind-led {
+    position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 3px;
+    top: 0; z-index: 9000; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--brand) 12%, #FFF3C4 50%, var(--brand) 88%, transparent);
+    box-shadow: 0 0 10px rgba(247,204,73,0.95), 0 0 30px 6px rgba(247,204,73,0.45);
+  }
+  #ind-led.giu { animation: ind-led-giu 0.42s cubic-bezier(.5,0,.3,1) both; }
+  #ind-led.su  { animation: ind-led-su 0.42s cubic-bezier(.5,0,.3,1) both; }
+  @keyframes ind-led-giu { 0% { top: 0; opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  @keyframes ind-led-su  { 0% { top: 100%; opacity: 1; } 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+  #ind-serranda {
+    position: fixed; inset: 0; z-index: 9500;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4%;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 3.2%, rgba(0,0,0,0.55) 3.2% 3.5%, transparent 3.5% 3.6%),
+      linear-gradient(180deg, #232323, #151515 60%, #0e0e0e);
+    animation: ind-serranda 1.05s cubic-bezier(.6,0,.2,1) 1.15s both;
+  }
+  #ind-serranda::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); box-shadow: 0 0 12px rgba(247,204,73,0.95), 0 0 34px 8px rgba(247,204,73,0.45); }
+  @keyframes ind-serranda { to { transform: translateY(-101%); } }
+  #ind-serranda .ind-serr-logo { height: 30vw; max-height: 140px; opacity: 0; animation: ind-serr-on 1s steps(1) 0.1s both; }
+  #ind-serranda .ind-serr-logo .ind-png-logo { filter: drop-shadow(0 0 3px rgba(247,204,73,0.95)) drop-shadow(0 0 14px rgba(247,204,73,0.6)); }
+  #ind-serranda .ind-serr-tag { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 4px; color: rgba(255,255,255,0.75); opacity: 0; animation: ind-serr-on 1s steps(1) 0.45s both; }
+  @keyframes ind-serr-on { 0% { opacity: 0; } 15% { opacity: 1; } 25% { opacity: 0.2; } 35%, 100% { opacity: 1; } }
+
+
+  /* ================= OTTIMIZZAZIONE (studi di usabilita') =================
+     Contesto: sera, luce bassa, spesso una mano sola (l'altra ha il
+     bicchiere), attenzione e precisione ridotte dall'alcol. Quindi:
+     tocchi grandi, testi non sotto i 12px, contrasto almeno 4.5:1,
+     animazioni brevi, luce solo dove serve. */
+
+  /* 1. Tocchi almeno 44x44 (Apple HIG, WCAG 2.5.5): si allarga l'area
+        sensibile senza ingrandire il disegno. */
+  .back-btn, .page-back-btn { width: 44px !important; height: 44px !important; }
+  .hamburger { padding: 14px 10px !important; margin: -14px -10px -14px 0; }
+  .offer-meta { font-size: 12px !important; }
+  #page-menu .moh-tag { font-size: 12px !important; }
+  .offers-gate-alt b, .prof-auth-alt b, #page-carta button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  input, select, textarea { font-size: 16px !important; }
+  .event-month, .home-info-head, .drink-badge-self { font-size: 12px !important; }
+  .hiw-card-sub { font-size: 12.5px !important; }
+  #page-home .home-logo { padding: 9px; margin-top: -9px; margin-bottom: -9px; }
+  #page-menu .cat-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .offers-gate-alt b, .prof-auth-alt b { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
+
+  /* 2. Testi minimi 12px: al buio e da lontano sotto i 12 non si legge. */
+  .ind-rec-lbl, .ind-stato { font-size: 12px; }
+  .ind-piani button { font-size: 12px; letter-spacing: 0.8px; }
+  .ind-piani button b { font-size: 19px; white-space: nowrap; }
+  .book-type-badge, .offer-badge, .game-badge, .game-card-badge { font-size: 12px !important; }
+  #page-menu .cat-btn { font-size: 13px !important; }
+  .offers-title, .section-eyebrow, .hiw-title, .games-section-lbl { font-size: 12px !important; }
+
+  /* 3. Contrasto: i testi secondari a 0.40 di bianco scendevano sotto 4.5:1. */
+  :root { --text-sub: rgba(255,255,255,0.68); --text-muted: rgba(255,255,255,0.5); }
+  #page-book [style*="rgba(255,255,255,0.4)"] { color: rgba(255,255,255,0.66) !important; }
+  .offers-gate-alt, .menu-lede { color: rgba(255,255,255,0.66) !important; }
+
+  /* 4. Barra in basso: icone con il nome sotto. Le icone da sole si
+        capiscono peggio (NN/g), e chi entra per la prima volta stasera
+        non deve indovinare. */
+  .nav-label { display: block !important; font-family: 'Manrope', sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; color: rgba(255,255,255,0.62); }
+  .nav-icon { stroke: rgba(255,255,255,0.62) !important; }
+  .nav-btn { padding: 6px 10px !important; gap: 2px !important; min-width: 18%; }
+  .nav-btn.active .nav-icon { stroke: var(--brand) !important; }
+  #nav-home .nav-label { display: none !important; }
+
+  /* 5. Luce con gerarchia: il profilo LED pieno solo su quello che si
+        tocca per primo; sulle altre schede una luce piu' bassa. Se tutto
+        brilla, niente spicca. */
+  .event-card, .home-info-card, .gg-step, .sq-setup-card, .game-card {
+    box-shadow: var(--ind-filo), inset 0 -1px 0 rgba(247,204,73,0.55), 0 14px 22px -20px rgba(247,204,73,0.6) !important;
+  }
+
+  /* 6. Neon: il tremolio una volta sola, quando compare. Un'insegna che
+        sfarfalla di continuo distrae e affatica. */
+  .ind-neon, .ind-logo .ind-png-logo { animation: ind-neon-on 0.9s steps(1) 0.15s both !important; }
+  @keyframes ind-neon-on { 0% { opacity: 0.25; } 15% { opacity: 1; } 28% { opacity: 0.4; } 40%, 100% { opacity: 1; } }
+
+  /* 7. Transizioni piu' rapide: 250-300ms per un cambio di schermata
+        (NN/g). Niente sfarfallio a ogni pagina: dissolvenza e striscia LED. */
+  .page.ind-entra { animation: ind-entra 0.26s ease-out both !important; }
+  @keyframes ind-entra { from { opacity: 0; } to { opacity: 1; } }
+  #ind-led.giu, #ind-led.su { animation-duration: 0.3s !important; }
+  #ind-serranda { animation-delay: 0.75s !important; animation-duration: 0.6s !important; }
+  #ind-serranda .ind-serr-tag { animation-delay: 0.3s !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ind-neon, .ind-logo .ind-png-logo, .ind-chev polyline, .ind-rec-lbl i { animation: none; }
+    .ind-chev polyline { opacity: 1; }
+    .page.ind-entra { animation: none; }
+    #ind-led, #ind-serranda { display: none; }
+  }
+
+  /* ================= STRATO "STENCIL / CANTIERE" =================
+     Dalle reference (Volt Espresso, Grip & Grind): scritte a stencil
+     spruzzate sul cemento, nastro giallo-nero, etichette tecniche
+     numerate "01 //", nastro adesivo sulle locandine.
+     Regola: il neon resta per logo e REC (le "insegne"), lo stencil per
+     i titoli (i "muri"). Il nastro di cantiere solo come accento. */
+  :root {
+    --ind-stencil: 'Big Shoulders Stencil Display', 'Big Shoulders Stencil', 'Saira Stencil One', 'Bebas Neue', sans-serif;
+    --ind-hazard: repeating-linear-gradient(-45deg, #F7CC49 0 7px, #121212 7px 14px);
+    --ind-spray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 4.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  }
+
+  /* Titoli a stencil spruzzato */
+  .page-title, .ind-spray, .game-slide-title {
+    font-family: var(--ind-stencil) !important; font-weight: 900 !important;
+    letter-spacing: 0.5px !important; text-transform: uppercase;
+    -webkit-mask-image: var(--ind-spray); mask-image: var(--ind-spray);
+    -webkit-mask-size: 200px 200px; mask-size: 200px 200px;
+  }
+  .page-title span, .ind-spray span { color: var(--brand) !important; text-shadow: none !important; }
+  .page-title { color: #F4F1EA !important; }
+
+  /* Hero: niente piu' neon sul titolo, e' una scritta sul muro */
+  .ind-spray { margin-top: 6%; font-size: 21vw; line-height: 0.86; color: #F4F1EA; }
+  .ind-spray span { display: block; }
+
+  /* Nastro di cantiere: segmento a destra sotto ogni testata */
+  .page-header {
+    background-image: var(--ind-hazard), linear-gradient(90deg, transparent 0%, rgba(247,204,73,0.85) 18%, #FFE9A6 50%, rgba(247,204,73,0.85) 82%, transparent 100%) !important;
+    background-size: 24% 6px, 100% 1.5px !important;
+    background-position: right 5% bottom 7px, bottom !important;
+  }
+
+  /* Etichette tecniche numerate: "01 // OFFERTE" */
+  .page { counter-reset: ind-sez; }
+  .offers-title::before, .section-eyebrow::before, .hiw-title::before, .games-section-lbl::before, #page-menu .menu-subhead::before {
+    counter-increment: ind-sez; content: counter(ind-sez, decimal-leading-zero) " //" !important;
+    background: none !important; filter: none !important; width: auto !important; height: auto !important;
+    color: var(--brand); font-weight: 800; margin-right: 0.7em; letter-spacing: 1px;
+  }
+
+  /* Locandine (offerte): nastro adesivo sull'angolo */
+  .offer-card { position: relative; }
+  .offer-card::before {
+    content: ''; position: absolute; z-index: 3; top: 3%; right: -6%; width: 28%; height: 9%;
+    transform: rotate(32deg); pointer-events: none;
+    background: linear-gradient(180deg, rgba(232,226,210,0.55), rgba(210,203,186,0.45));
+    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    -webkit-mask-image: var(--ind-spray); mask-image: var(--ind-spray);
+  }
+
+  /* Bottone principale: cartello giallo con scritta nera a stencil */
+  .ind-cta {
+    background: var(--brand) !important; color: #111 !important; border: none !important;
+    font-family: var(--ind-stencil) !important; font-weight: 900 !important; letter-spacing: 1px !important; text-transform: uppercase; font-size: 22px !important;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 10px 28px -12px rgba(247,204,73,0.8) !important;
+    position: relative; overflow: hidden;
+  }
+  .ind-cta::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 14%; background: var(--ind-hazard); opacity: 0.9; }
+  .ind-cta .ind-chev { margin-right: 14%; }
+  .ind-cta .ind-chev polyline { stroke: #111 !important; }
+
+  /* Piani: numerati come zone di cantiere */
+  .ind-piani button em { display: block; font-style: normal; font-weight: 800; color: var(--brand); letter-spacing: 1.5px; margin-bottom: 4%; }
+  .ind-piani button b { font-family: var(--ind-stencil) !important; font-weight: 900 !important; }
+
+  /* Fascia di nastro sull'angolo dell'apertura, come nelle tavole */
+  .ind-hazard-band { position: absolute; left: 0; bottom: 0; width: 34%; height: 2.2%; min-height: 6px; background: var(--ind-hazard); opacity: 0.9; }
+  .ind-spec { margin-top: 5%; width: 100%; display: flex; justify-content: space-between; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; color: rgba(255,255,255,0.45); letter-spacing: 1px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 3%; }
+  .ind-spec b { color: var(--brand); font-weight: 600; }
+
+  /* --- Stencil esteso a tutte le pagine --- */
+  .gd-title, .gg-title, .book-type-name, .offers-gate-title, .moh-title, .prof-empty-title,
+  .page [style*="Bebas Neue"][style*="font-size:3"], .page [style*="Bebas Neue"][style*="font-size:4"], .page [style*="Bebas Neue"][style*="font-size:5"] {
+    font-family: var(--ind-stencil) !important; font-weight: 900 !important; letter-spacing: 0.5px !important;
+    -webkit-mask-image: var(--ind-spray); mask-image: var(--ind-spray);
+    -webkit-mask-size: 200px 200px; mask-size: 200px 200px;
+  }
+  .gd-title span, .gg-title span, .prof-empty-title span, .offers-gate-title span { color: var(--brand) !important; text-shadow: none !important; }
+  .moh-title span { text-shadow: none !important; }
+
+  /* Copertine dei giochi: la grafica diventa "spruzzata" sul muro */
+  .game-slide > svg {
+    -webkit-mask-image: var(--ind-spray); mask-image: var(--ind-spray);
+    -webkit-mask-size: 200px 200px; mask-size: 200px 200px;
+  }
+  /* Etichetta tecnica in fondo a ogni copertina */
+  .game-slide::after {
+    content: 'CAMON // GAME ' counter(ind-gioco, decimal-leading-zero);
+    counter-increment: ind-gioco;
+    position: absolute; left: 7%; bottom: 13%; z-index: 2; pointer-events: none;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; letter-spacing: 1px;
+    color: rgba(255,255,255,0.5);
+  }
+  #page-games { counter-reset: ind-gioco; }
+
+  .drink-name { font-family: var(--ind-stencil) !important; font-weight: 900 !important; letter-spacing: 0.8px !important; font-size: 19px !important; }
+
+  /* Prenota: le schede tipo locandina numerata */
+  #page-book { counter-reset: ind-tipo; }
+  .book-type-card { position: relative; }
+  .book-type-name::before {
+    counter-increment: ind-tipo; content: counter(ind-tipo, decimal-leading-zero) " // ";
+    display: block; font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--brand);
+  }
+
+  /* ===== FONT MINIMAL: solo Manrope ===== */
+  :root { --ind-stencil: 'Manrope', sans-serif; }
+  .ind-ex-display { font-family: 'Manrope', sans-serif !important; font-weight: 800 !important; letter-spacing: -0.01em !important; }
+  .page-title, .ind-spray, .game-slide-title, .gd-title, .gg-title, .book-type-name, .offers-gate-title, .moh-title, .prof-empty-title,
+  .page [style*="Bebas Neue"], .game-slide > svg {
+    -webkit-mask-image: none !important; mask-image: none !important;
+  }
+  .offer-card::before { display: none !important; }
+  .ind-spray { font-size: 13vw !important; line-height: 0.98 !important; letter-spacing: -0.02em !important; }
+  .ind-cta { font-size: 17px !important; letter-spacing: 0.3px !important; white-space: nowrap; }
+  .ind-piani button b { font-size: 14px !important; letter-spacing: 0 !important; }
+  .drink-name { font-size: 15px !important; letter-spacing: 0 !important; }
+  .page-title { font-size: 32px !important; letter-spacing: -0.01em !important; }
+  #page-menu .page-title { font-size: 34px !important; }
+  .moh-title { max-width: 68%; }
+
+  /* Titoli come la scritta sulla parete del render: bastone grasso e stretto (Anton), testi in Manrope */
+  :root { --ind-stencil: 'Anton', sans-serif; }
+  .ind-ex-display, .ind-spray, .page-title, .ind-cta, .ind-piani button b, .drink-name, .book-type-name, .gd-title, .gg-title, .offers-gate-title, .moh-title, .prof-empty-title, .game-slide-title {
+    font-family: 'Anton', 'Bebas Neue', sans-serif !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: 0.01em !important;
+  }
+  .ind-spray { font-size: min(19vw, 84px) !important; line-height: 0.95 !important; }
+  .page-title { font-size: 42px !important; }
+  #page-menu .page-title { font-size: 44px !important; }
+  .ind-cta { font-size: 22px !important; }
+  .ind-piani button b { font-size: 18px !important; }
+  .drink-name { font-size: 19px !important; }
+
+  /* ===== STATO DEL LOCALE = REC =====
+     Aperto: il pallino rosso del REC lampeggia ("stiamo registrando la serata").
+     Chiuso: pallino spento e fermo, REC attenuato, e quando riapre. */
+  .ind-stato { gap: 0.8em !important; font-size: 12px !important; letter-spacing: 1px; white-space: nowrap; }
+  .ind-rec-ind { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.45em 0.8em; border-radius: 8px;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-weight: 800; letter-spacing: 2px; }
+  .ind-rec-ind i { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); }
+  .ind-stato.aperto .ind-rec-ind i { animation: ind-rec 1.2s steps(2, jump-none) infinite; }
+  .ind-stato.aperto #ind-stato-txt { color: #fff; }
+  .ind-stato.chiuso .ind-rec-ind { color: rgba(255,255,255,0.45); border-color: rgba(255,255,255,0.08); }
+  .ind-stato.chiuso .ind-rec-ind i { background: #555; box-shadow: none; animation: none; }
+  @media (prefers-reduced-motion: reduce) { .ind-stato.aperto .ind-rec-ind i { animation: none; } }
+</style>
 </head>
 <body>
   <!-- Coperchio mostrato solo se il telefono viene coricato -->
@@ -5946,7 +6475,22 @@
         <button class="hamburger" aria-label="Menu">
           <span></span><span></span><span></span>
         </button>
-      </header>
+      </header>      <!-- ANTEPRIMA INDUSTRIAL: apertura della home -->
+      <section class="ind-hero">
+        <div class="ind-rec"></div>
+        <div class="ind-stato" id="ind-stato" role="status"><span class="ind-rec-ind"><i></i>REC</span><span id="ind-stato-txt">Chiude alle 03:00</span></div>
+        <h1 class="ind-spray"><span>Stasera</span>si gioca.</h1>
+        <div class="ind-tag">PLAY<b>.</b> DRINK<b>.</b> REPEAT<b>.</b></div>
+        <button class="ind-cta" onclick="goTo('book')">Prendo un tavolo <svg class="ind-chev" viewBox="0 0 30 12"><polyline points="2,1 7,6 2,11"/><polyline points="12,1 17,6 12,11"/><polyline points="22,1 27,6 22,11"/></svg></button>
+        <div class="ind-piani">
+          <button onclick="goTo('book')"><em>01 //</em><b>Piano terra</b>Bar e spine</button>
+          <button onclick="goTo('book')"><em>02 //</em><b>Soppalco</b>Beer pong</button>
+          <button onclick="goTo('book')"><em>03 //</em><b>Terrazza</b>All'aperto</button>
+        </div>
+        <div class="ind-spec" aria-hidden="true"><span><b>CAMON</b> // TORINO</span><span>BAR · GIOCHI · EVENTI</span></div>
+        <div class="ind-hazard-band" aria-hidden="true"></div>
+      </section>
+
 
       <!-- Offerte -->
       <div class="offers-section" onclick="goTo('offerte')" style="cursor:pointer">
@@ -19993,6 +20537,134 @@
   // cambi pagina, schede che si aprono, animazioni: un controllo leggero ogni tanto
   setInterval(navTint, 300);
   navTintSoon();
+})();
+</script>
+
+<div id="ind-led"></div>
+<script>
+(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Anton&display=swap';document.head.appendChild(l);})();
+  /* ===== ANTEPRIMA INDUSTRIAL: loghi PNG, serranda, transizioni ===== */
+  (function () {
+    var LOGO = 'logo/camon-logo-neon.png';
+    function pngLogo() {
+      var im = document.createElement('img');
+      im.src = LOGO; im.alt = 'CAM ON'; im.className = 'ind-png-logo';
+      return im;
+    }
+
+    /* logo nuovo: barra in basso, profilo, testata della home */
+    document.querySelectorAll('.bottom-nav .nav-logo').forEach(function (svg) {
+      svg.style.display = 'none';
+      svg.parentNode.insertBefore(pngLogo(), svg);
+    });
+    document.querySelectorAll('[data-camon-logo]').forEach(function (el) {
+      el.innerHTML = ''; el.appendChild(pngLogo());
+    });
+    var header = document.querySelector('#page-home .home-header');
+    if (header) {
+      var logo = document.createElement('div');
+      logo.className = 'ind-logo';
+      logo.appendChild(pngLogo());
+      header.insertBefore(logo, header.firstChild);
+    }
+
+
+    /* nomi leggibili anche per VoiceOver sui bottoni della barra */
+    document.querySelectorAll('.bottom-nav .nav-btn').forEach(function (b) {
+      var l = b.querySelector('.nav-label'); if (l && !b.getAttribute('aria-label')) b.setAttribute('aria-label', l.textContent.trim());
+    });
+    /* la serranda si alza una volta per sessione; un tocco la salta */
+    var vista = false;
+    try { vista = sessionStorage.getItem('ind-serranda') === '1'; sessionStorage.setItem('ind-serranda', '1'); } catch (e) {}
+    if (!vista) {
+      var s = document.createElement('div');
+      s.id = 'ind-serranda';
+      var l = document.createElement('div'); l.className = 'ind-serr-logo'; l.appendChild(pngLogo());
+      var t = document.createElement('div'); t.className = 'ind-serr-tag'; t.textContent = 'PLAY. DRINK. REPEAT.';
+      s.appendChild(l); s.appendChild(t);
+      document.body.appendChild(s);
+      s.addEventListener('click', function () { s.remove(); });
+      setTimeout(function () { s.remove(); }, 1500);
+    }
+
+    /* cambio pagina: avanti la striscia LED scende, indietro sale */
+    var led = document.getElementById('ind-led');
+    var indietro = false;
+    if (typeof window.goBack === 'function') {
+      var orig = window.goBack;
+      window.goBack = function () { indietro = true; setTimeout(function () { indietro = false; }, 0); return orig.apply(this, arguments); };
+    }
+    function accendi(p) {
+      p.classList.remove('ind-entra'); void p.offsetWidth; p.classList.add('ind-entra');
+      setTimeout(function () { p.classList.remove('ind-entra'); }, 320);
+      if (led) {
+        led.className = ''; void led.offsetWidth;
+        led.className = indietro ? 'su' : 'giu';
+      }
+    }
+    var obs = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        var p = m.target;
+        var era = (m.oldValue || '').split(/\s+/).indexOf('active') >= 0;
+        if (!era && p.classList.contains('active')) accendi(p);
+      });
+    });
+    document.querySelectorAll('.page').forEach(function (p) {
+      obs.observe(p, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    });
+  })();
+
+
+</script>
+
+<script>
+/* FONT MINIMAL: ogni testo in Bebas o stencil passa a Manrope 800,
+   ridotto perche' Manrope e' piu' largo. */
+(function(){
+    var RATIO = 0.95;
+  function converti(root) {
+    var els = (root.querySelectorAll ? root.querySelectorAll('*') : []);
+    var lista = [root].concat([].slice.call(els));
+    var da = [];
+    lista.forEach(function(el){
+      if (!el.style || (el.classList && el.classList.contains('ind-ex-display'))) return;
+      if (el.closest && (el.closest('svg') || el.closest('.ind-spray'))) return;
+      var cs = getComputedStyle(el);
+      if (/Bebas|Big Shoulders|Graduate/i.test(cs.fontFamily)) da.push([el, parseFloat(cs.fontSize)]);
+    });
+    da.forEach(function(p){
+      p[0].classList.add('ind-ex-display');
+      p[0].style.setProperty('font-size', Math.max(12, Math.round(p[1] * RATIO * 10) / 10) + 'px', 'important');
+    });
+  }
+  function avvia(){ converti(document.body);
+    new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes, function(n){ if (n.nodeType === 1) converti(n); }); }); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(avvia);
+})();
+</script>
+
+<script>
+(function(){
+  var GIORNI = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  var APERTI = [0, 2, 3, 4, 5, 6];            // come homeUpdateStatus: lunedi' chiuso
+  function stato() {
+    var el = document.getElementById('ind-stato'), txt = document.getElementById('ind-stato-txt');
+    if (!el || !txt) return;
+    var now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
+    var aperto = (h >= 18 && APERTI.indexOf(d) >= 0) || (h < 3 && APERTI.indexOf((d + 6) % 7) >= 0);
+    el.classList.toggle('aperto', aperto); el.classList.toggle('chiuso', !aperto);
+    if (aperto) { txt.textContent = 'Aperto · chiude alle 03:00'; return; }
+    // chiuso: quando riapre
+    if (h < 18 && APERTI.indexOf(d) >= 0) { txt.textContent = 'Chiuso · apre alle 18:00'; return; }
+    for (var k = 1; k <= 7; k++) {
+      var g = (d + k) % 7;
+      if (APERTI.indexOf(g) >= 0) { txt.textContent = 'Chiuso · apre ' + (k === 1 ? 'domani' : GIORNI[g]) + ' 18:00'; return; }
+    }
+  }
+  stato(); setInterval(stato, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) stato(); });
 })();
 </script>
 </body>
