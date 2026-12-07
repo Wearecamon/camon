@@ -6288,6 +6288,21 @@
   .ind-hero { padding-top: 7% !important; }
   button.ind-stato { margin-top: -2.5% !important; }
   .ind-hazard-band { display: none !important; }
+
+  /* Insegna: anche sotto lo stesso spazio dei lati */
+  .ind-hero { padding-bottom: 7% !important; }
+  /* Logo in alto a sinistra tolto: era ripetuto (c e gia nella barra in basso) */
+  .home-header .ind-logo { display: none !important; }
+  /* Barra in basso fluida: una sola pillola che scivola fino alla sezione
+     scelta, invece di spegnersi su un tasto e accendersi sull altro */
+  .bottom-nav .nav-btn.active { background: transparent !important; }
+  .nav-scivolo { position: absolute; top: 50%; left: 0; height: 78%; border-radius: 22px; pointer-events: none; z-index: 0;
+    background: rgba(247,204,73,0.15); transform: translate3d(0,-50%,0); opacity: 0;
+    transition: transform 0.38s cubic-bezier(.3,1.25,.5,1), width 0.38s cubic-bezier(.3,1.25,.5,1), background 0.2s, opacity 0.2s; }
+  .nav-scivolo.pronto { opacity: 1; }
+  .bottom-nav .nav-btn { z-index: 1; }
+  .bottom-nav.has-light .nav-scivolo, .bottom-nav.nav-menu-scura .nav-scivolo { background: rgba(17,17,17,0.14); }
+  @media (prefers-reduced-motion: reduce) { .nav-scivolo { transition: opacity 0.2s; } }
 </style>
 </head>
 <body>
@@ -20716,6 +20731,30 @@
   };
   stato(); setInterval(stato, 60000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) stato(); });
+})();
+</script>
+
+<script>
+/* Barra in basso fluida: la pillola segue il tasto attivo scorrendo */
+(function () {
+  var nav = document.querySelector(".bottom-nav"); if (!nav) return;
+  var s = document.createElement("span"); s.className = "nav-scivolo"; s.setAttribute("aria-hidden", "true");
+  nav.insertBefore(s, nav.firstChild);
+  function sposta() {
+    var b = nav.querySelector(".nav-btn.active");
+    if (!b) { s.classList.remove("pronto"); return; }
+    var x = b.offsetLeft, w = b.offsetWidth;
+    s.style.width = w + "px";
+    s.style.transform = "translate3d(" + x + "px,-50%,0)";
+    s.classList.add("pronto");
+  }
+  var ultimo = null;
+  new MutationObserver(function () {
+    var b = nav.querySelector(".nav-btn.active");
+    if (b !== ultimo) { ultimo = b; sposta(); }
+  }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("resize", sposta);
+  requestAnimationFrame(sposta); setTimeout(sposta, 600);
 })();
 </script>
 </body>
