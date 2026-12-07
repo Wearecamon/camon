@@ -20775,7 +20775,8 @@
 </script>
 
 <script>
-/* Offerte a scatti come su un nastro trasportatore */
+/* Offerte su un nastro trasportatore: scorrono di continuo, a velocita
+   costante, e il nastro a listelli sotto si muove insieme a loro */
 (function () {
   var track = document.querySelector("#page-home .offers-auto-scroll");
   if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -20783,26 +20784,23 @@
   var nastro = document.createElement("div"); nastro.className = "ind-nastro"; nastro.setAttribute("aria-hidden", "true");
   wrap.appendChild(nastro);
   track.classList.add("ind-catena");
-  var n = Math.floor(track.children.length / 2), i = 0, nastroX = 0;
-  var CORSA = 700, SOSTA = 2300;
-  var curva = "cubic-bezier(.55,0,.25,1.12)"; /* parte decisa, arriva con un piccolo colpo */
-  function passo() { return track.children[1].offsetLeft - track.children[0].offsetLeft; }
-  function vai() {
+  var n = Math.floor(track.children.length / 2);
+  var VEL = 32; /* px al secondo */
+  var x = 0, prima = null;
+  function giro() { return track.children[n].offsetLeft - track.children[0].offsetLeft; }
+  function frame(t) {
     var home = document.getElementById("page-home");
-    if (document.hidden || !home || !home.classList.contains("active")) { setTimeout(vai, SOSTA); return; }
-    var p = passo(); i++; nastroX -= p;
-    track.style.transition = "transform " + CORSA + "ms " + curva;
-    track.style.transform = "translate3d(" + (-i * p) + "px,0,0)";
-    nastro.style.transition = "background-position " + CORSA + "ms " + curva;
-    nastro.style.backgroundPosition = "0 0, " + nastroX + "px 0";
-    setTimeout(function () {
-      if (i >= n) { /* giro completo: si riparte dall inizio senza che si veda */
-        i = 0; track.style.transition = "none"; track.style.transform = "translate3d(0,0,0)"; void track.offsetWidth;
-      }
-      setTimeout(vai, SOSTA);
-    }, CORSA + 40);
+    if (prima !== null && home && home.classList.contains("active")) {
+      var dt = Math.min(t - prima, 100) / 1000;
+      x -= VEL * dt;
+      var g = giro(); if (g > 0 && -x >= g) x += g;
+      track.style.transform = "translate3d(" + x + "px,0,0)";
+      nastro.style.backgroundPosition = "0 0, " + x + "px 0";
+    }
+    prima = t;
+    requestAnimationFrame(frame);
   }
-  setTimeout(vai, SOSTA);
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
