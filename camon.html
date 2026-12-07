@@ -6304,22 +6304,22 @@
   .bottom-nav.has-light .nav-scivolo, .bottom-nav.nav-menu-scura .nav-scivolo { background: rgba(17,17,17,0.14); }
   @media (prefers-reduced-motion: reduce) { .nav-scivolo { transition: opacity 0.2s; } }
 
-  /* ===== OFFERTE: nastro trasportatore a scatti =====
-     Le schede avanzano di un posto, si fermano con un piccolo
-     assestamento (come una catena di montaggio) e ripartono.
-     Sotto, il nastro di gomma a listelli si muove insieme a loro. */
-  #page-home .offers-auto-scroll.ind-catena { animation: none !important; will-change: transform; }
-  #page-home .offers-scroll-wrap { position: relative; padding-bottom: 5%; }
-  .ind-nastro { position: relative; margin: 2.5% 4% 0; height: 12px; border-radius: 6px; overflow: hidden;
-    background-color: #0e0e0e;
+  /* ===== OFFERTE: appese ai ganci di una monorotaia =====
+     Una trave in alto; ogni offerta e appesa a un carrello con il gancio
+     giallo e scorre lungo la trave, dondolando appena. */
+  #page-home .offers-auto-scroll.ind-catena { animation: none !important; will-change: transform; align-items: flex-start; }
+  #page-home .offers-scroll-wrap { position: relative; padding-bottom: 3%; }
+  .ind-binario { position: absolute; left: 0; right: 0; top: 3px; height: 8px; z-index: 1; pointer-events: none;
     background-image:
-      linear-gradient(180deg, rgba(255,255,255,0.10), transparent 35%, transparent 70%, rgba(0,0,0,0.6)),
-      repeating-linear-gradient(90deg, #1d1d1d 0 10px, #0b0b0b 10px 12px);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 10px -4px rgba(0,0,0,0.9); }
-  .ind-nastro::before, .ind-nastro::after { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
-    background: radial-gradient(circle, #4a4a4a 0 22%, #1a1a1a 24% 60%, #333 62%); box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
-  .ind-nastro::before { left: 0; } .ind-nastro::after { right: 0; }
-  @media (prefers-reduced-motion: reduce) { .ind-nastro { display: none; } }
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg, #6a6a6a 0 1px, #333 1px 2px, #1b1b1b 2px 6px, #3d3d3d 6px 7px, #0c0c0c 7px);
+    box-shadow: 0 6px 10px -6px rgba(0,0,0,0.9); }
+  .ind-appeso { position: relative; flex-shrink: 0; padding-top: 34px; transform-origin: 50% 6px;
+    animation: ind-oscilla 3.4s ease-in-out infinite; }
+  .ind-appeso:nth-child(3n+2) { animation-delay: -1.1s; }
+  .ind-appeso:nth-child(3n+3) { animation-delay: -2.3s; }
+  .ind-gancio { position: absolute; top: 0; left: 50%; width: 40px; height: 40px; margin-left: -20px; z-index: 2; overflow: visible; pointer-events: none; }
+  @keyframes ind-oscilla { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
 </style>
 </head>
 <body>
@@ -20775,27 +20775,38 @@
 </script>
 
 <script>
-/* Offerte su un nastro trasportatore: scorrono di continuo, a velocita
-   costante, e il nastro a listelli sotto si muove insieme a loro */
+/* Offerte appese ai ganci di una monorotaia: scorrono di continuo, a
+   velocita costante; la trave in alto ha i rivetti che scorrono con loro */
 (function () {
   var track = document.querySelector("#page-home .offers-auto-scroll");
   if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var wrap = track.parentNode;
-  var nastro = document.createElement("div"); nastro.className = "ind-nastro"; nastro.setAttribute("aria-hidden", "true");
-  wrap.appendChild(nastro);
+  var GANCIO = "<svg class=\"ind-gancio\" viewBox=\"0 0 40 40\" aria-hidden=\"true\">" +
+    "<rect x=\"10\" y=\"8\" width=\"20\" height=\"7\" rx=\"1.5\" fill=\"#262626\" stroke=\"#5a5a5a\"/>" +
+    "<circle cx=\"14\" cy=\"5\" r=\"3.4\" fill=\"#3a3a3a\" stroke=\"#8a8a8a\"/><circle cx=\"26\" cy=\"5\" r=\"3.4\" fill=\"#3a3a3a\" stroke=\"#8a8a8a\"/>" +
+    "<line x1=\"20\" y1=\"15\" x2=\"20\" y2=\"21\" stroke=\"#8a8a8a\" stroke-width=\"2.2\"/>" +
+    "<path d=\"M20 21 V29 a4 4 0 0 1 -8 0 v-1.5\" fill=\"none\" stroke=\"#F7CC49\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>" +
+    "<circle cx=\"16\" cy=\"34.5\" r=\"2.8\" fill=\"none\" stroke=\"#9a9a9a\" stroke-width=\"1.6\"/></svg>";
+  Array.prototype.slice.call(track.children).forEach(function (c) {
+    var w = document.createElement("div"); w.className = "ind-appeso";
+    track.insertBefore(w, c); w.appendChild(c); w.insertAdjacentHTML("afterbegin", GANCIO);
+  });
+  var binario = document.createElement("div"); binario.className = "ind-binario"; binario.setAttribute("aria-hidden", "true");
+  wrap.insertBefore(binario, track);
   track.classList.add("ind-catena");
   var n = Math.floor(track.children.length / 2);
   var VEL = 32; /* px al secondo */
-  var x = 0, prima = null;
-  function giro() { return track.children[n].offsetLeft - track.children[0].offsetLeft; }
+  var x = 0, prima = null, g = 0;
+  function misura() { g = track.children[n].offsetLeft - track.children[0].offsetLeft; }
+  misura(); window.addEventListener("resize", misura);
   function frame(t) {
     var home = document.getElementById("page-home");
     if (prima !== null && home && home.classList.contains("active")) {
-      var dt = Math.min(t - prima, 100) / 1000;
-      x -= VEL * dt;
-      var g = giro(); if (g > 0 && -x >= g) x += g;
+      if (!g) misura();
+      x -= VEL * Math.min(t - prima, 100) / 1000;
+      if (g > 0 && -x >= g) x += g;
       track.style.transform = "translate3d(" + x + "px,0,0)";
-      nastro.style.backgroundPosition = "0 0, " + x + "px 0";
+      binario.style.backgroundPosition = x + "px 0, 0 0";
     }
     prima = t;
     requestAnimationFrame(frame);
