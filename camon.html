@@ -6686,7 +6686,7 @@
           <div class="hiw-card-body">
             <div>
               <div class="hiw-card-lbl">SCOPRI <span>CAMON</span></div>
-              <div class="hiw-card-sub">Piani, giochi, spine e app: scorri e ci entri</div>
+              <div class="hiw-card-sub">La cartina del locale: tocca un punto e scopri cosa c'è</div>
             </div>
             <div class="hiw-card-arrow">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -20912,12 +20912,12 @@
 
 <script>
 /* Link diretti a una pagina dell app (es. camon.html#book dal giro del locale) */
-window.addEventListener("load", function () {
+(function () {
+  /* non aspetta il caricamento di tutte le immagini: parte appena la pagina e pronta */
   var p = location.hash.slice(1);
-  if (p && /^[a-z-]+$/.test(p) && document.getElementById("page-" + p) && typeof goTo === "function") {
-    setTimeout(function () { goTo(p); history.replaceState(null, "", location.pathname); }, 400);
-  }
-});
+  if (!p || !/^[a-z-]+$/.test(p) || !document.getElementById("page-" + p)) return;
+  setTimeout(function () { if (typeof goTo === "function") { goTo(p); history.replaceState(null, "", location.pathname); } }, 500);
+})();
 </script>
 </body>
 </html>
