@@ -312,36 +312,34 @@
   chips();
 
   /* ---- intro: un unico movimento di camera dalla citta fino alla facciata ----
-     La mappa vola su via Catania 4 e intanto la foto della facciata, agganciata al punto del locale,
-     cresce con lo zoom fino a coincidere col punto esatto in cui sta nella cartina. Niente stacchi. */
+     Il locale e il basso edificio al civico 4 sul lato sud-est di via Catania (dati OpenStreetMap).
+     La camera scende guardandolo dalla strada; l edificio e evidenziato in giallo e, negli ultimi metri,
+     da sfocato diventa nitido e si trasforma nell immagine della facciata, che si posa al suo posto. */
   (function () {
     var intro = document.getElementById('intro'), fatto = false, mappa = null;
-    var LOCALE = [7.69450, 45.07490];             /* via Catania 4, Vanchiglia */
-    var Z_FINE = 18.9, Z_VEDI = 15.6;               /* zoom finale; da quando si comincia a vedere la facciata */
-    var fac = document.createElement('div');        /* la facciata che cresce durante il volo */
-    fac.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:url(scopri/facciata.webp) 0 0/100% 100%;transform-origin:0 0;will-change:transform,opacity;border-radius:4px';
+    var EDIFICIO = [[7.694403, 45.074877], [7.694555, 45.074943], [7.694651, 45.074839], [7.694496, 45.074774], [7.694486, 45.074785], [7.694403, 45.074877]];
+    var FRONTE = [7.694479, 45.074910];            /* meta del lato che da su via Catania */
+    var VERSO = 148;                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
+    var Z_FINE = 19.6, Z_NITIDO = 18.4;              /* zoom finale; da quando l edificio comincia a diventare la foto */
+    var fac = document.createElement('div');
+    fac.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:url(scopri/facciata.webp) 0 0/100% 100%;transform-origin:50% 100%;will-change:transform,opacity,filter';
     intro.appendChild(fac);
-    pianta.style.opacity = 0;                       /* la vera facciata compare solo quando quella in volo ci si posa sopra */
-    function meta() {                               /* dove sta la facciata nella cartina, rispetto all intro */
-      var r = pianta.getBoundingClientRect(), b = intro.getBoundingClientRect();
-      return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
-    }
+    pianta.style.opacity = 0;
+    function meta() { var r = pianta.getBoundingClientRect(), b = intro.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; }
     function cl(x) { return Math.max(0, Math.min(1, x)); }
     function ease(x) { return x * x * (3 - 2 * x); }
     function disegna() {
       if (!mappa) return;
-      var T = meta(), z = mappa.getZoom(), P = mappa.project(LOCALE);
-      var w = T.w * Math.pow(2, z - Z_FINE), h = w * T.h / T.w;
-      var k = ease(cl((z - Z_VEDI) / (Z_FINE - Z_VEDI)));
-      /* il piede della facciata parte dal punto del locale e scivola fino al suo posto finale */
-      var bx = P.x + (T.x + T.w / 2 - P.x) * k, by = P.y + (T.y + T.h - P.y) * k;
-      fac.style.transform = 'translate(' + (bx - w / 2) + 'px,' + (by - h) + 'px) scale(' + (w / T.w) + ')';
-      fac.style.width = T.w + 'px'; fac.style.height = T.h + 'px';
-      fac.style.opacity = cl((z - Z_VEDI) / 1.4);
-      var buio = cl((z - 17.4) / (Z_FINE - 17.4));
-      document.getElementById('mappa').style.opacity = 1 - buio;
-      intro.style.backgroundColor = 'rgba(12,12,12,' + (1 - buio) + ')';
-      document.querySelector('.intro-tit').style.opacity = document.querySelector('.salta').style.opacity = document.querySelector('.crediti').style.opacity = 1 - buio;
+      var T = meta(), z = mappa.getZoom(), k = ease(cl((z - Z_NITIDO) / (Z_FINE - Z_NITIDO)));
+      fac.style.left = T.x + 'px'; fac.style.top = T.y + 'px'; fac.style.width = T.w + 'px'; fac.style.height = T.h + 'px';
+      fac.style.opacity = k;
+      fac.style.filter = 'blur(' + ((1 - k) * 18).toFixed(1) + 'px)';
+      fac.style.transform = 'scale(' + (0.9 + 0.1 * k) + ')';
+      var via = ease(cl((z - (Z_NITIDO + 0.3)) / (Z_FINE - Z_NITIDO - 0.3)));
+      document.getElementById('mappa').style.opacity = 1 - via;
+      intro.style.backgroundColor = 'rgba(12,12,12,' + (1 - via) + ')';
+      var t = 1 - cl((z - 17) / 1.2);
+      document.querySelector('.intro-tit').style.opacity = document.querySelector('.salta').style.opacity = document.querySelector('.crediti').style.opacity = t;
     }
     function fine(diretto) {
       if (fatto) return; fatto = true;
@@ -353,7 +351,7 @@
     function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); }
     document.getElementById('salta').onclick = function () { fine(true); };
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { fine(true); return; }
-    var scadenza = setTimeout(function () { fine(true); }, 14000);   /* rete lenta: si va comunque alla facciata */
+    var scadenza = setTimeout(function () { fine(true); }, 14000);
     function nome(sopra, testo) {
       var b = document.getElementById('intro-nome'); b.style.opacity = 0;
       setTimeout(function () { document.getElementById('intro-sopra').textContent = sopra; b.innerHTML = testo; b.style.opacity = 1; }, 300);
@@ -363,7 +361,7 @@
     js.onerror = function () { fine(true); };
     js.onload = function () {
       try {
-        mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: -15, maxPitch: 80, interactive: false, attributionControl: false, fadeDuration: 0 });
+        mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: 110, maxPitch: 80, maxZoom: 21, interactive: false, attributionControl: false, fadeDuration: 0 });
       } catch (e) { fine(true); return; }
       mappa.on('error', function () { if (!mappa.loaded()) fine(true); });
       mappa.on('move', disegna);
@@ -371,20 +369,28 @@
         try {
           mappa.addLayer({ id: 'palazzi-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
             paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .9 } });
+          mappa.addSource('camon', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [EDIFICIO] } } });
+          mappa.addLayer({ id: 'camon-3d', type: 'fill-extrusion', source: 'camon',
+            paint: { 'fill-extrusion-color': '#F7CC49', 'fill-extrusion-height': 9, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 1 } });
         } catch (e) {}
         var el = document.createElement('div'); el.className = 'pin-camon'; el.innerHTML = '<b>CamOn</b><i></i>';
-        var pin = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(LOCALE).addTo(mappa);
-        mappa.on('move', function () { el.style.opacity = 1 - cl((mappa.getZoom() - Z_VEDI) / 1.2); });
+        new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -40] }).setLngLat(FRONTE).addTo(mappa);
+        mappa.on('move', function () { el.style.opacity = 1 - cl((mappa.getZoom() - 17.2) / 1); });
         setTimeout(function () {
           if (fatto) return;
           clearTimeout(scadenza); scadenza = setTimeout(function () { fine(true); }, 12000);
-          /* il locale deve arrivare proprio dove poggia la facciata nella cartina */
+          /* il lato su strada arriva dove nella foto c e la base dell edificio */
           var T = meta(), b = intro.getBoundingClientRect();
-          var off = [T.x + T.w / 2 - b.width / 2, T.y + T.h - b.height / 2];
-          mappa.flyTo({ center: LOCALE, zoom: Z_FINE, pitch: 72, bearing: 20, offset: off, duration: 7000, curve: 1.35, essential: true });
+          var off = [T.x + T.w * 0.33 - b.width / 2, T.y + T.h * 0.86 - b.height / 2];
+          /* prima il volo fino davanti al locale, poi l ultimo avvicinamento lento in cui diventa nitido */
+          mappa.flyTo({ center: FRONTE, zoom: Z_NITIDO - 0.1, pitch: 70, bearing: VERSO, offset: off, duration: 6000, curve: 1.4, essential: true });
+          mappa.once('moveend', function () {
+            if (fatto) return;
+            mappa.easeTo({ center: FRONTE, zoom: Z_FINE, pitch: 74, bearing: VERSO, offset: off, duration: 2600, easing: function (t) { return 1 - Math.pow(1 - t, 3); } });
+            mappa.once('moveend', function () { disegna(); fine(); });
+          });
           setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 2000);
-          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4000);
-          mappa.once('moveend', function () { disegna(); fine(); });
+          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4200);
         }, 600);
       });
     };
