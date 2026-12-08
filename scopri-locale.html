@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-180.png">
-<link rel="preload" as="image" href="scopri/pianta-sopra.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
 <link rel="preload" as="image" href="scopri/pianta-terra.webp">
 <style>
@@ -22,9 +21,6 @@
   .indietro { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
   .testa h1 { margin: 0; flex: 1; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 26px; text-transform: uppercase; line-height: 1; }
   .testa h1 span { color: var(--brand); }
-  .piani { display: flex; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 3px; }
-  .piani button { border: 0; background: none; color: rgba(255,255,255,0.6); font: 800 11px 'Manrope', sans-serif; letter-spacing: 1px; padding: 8px 10px; border-radius: 9px; cursor: pointer; text-transform: uppercase; }
-  .piani button.on { background: var(--brand); color: #111; }
 
   /* cartina */
   .cartina { position: relative; flex: 1; overflow: hidden; touch-action: none; }
@@ -61,14 +57,25 @@
   .velo { position: absolute; inset: 0; z-index: 9; background: rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity .3s; }
   .aperta .velo { opacity: 1; pointer-events: auto; }
   .scheda { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; background: #151515; border-radius: 22px 22px 0 0; border-top: 1px solid #2a2a2a;
-    padding: 10px 5% calc(env(safe-area-inset-bottom) + 18px); transform: translateY(105%); transition: transform .45s var(--curva); }
+    padding: 10px 5% calc(env(safe-area-inset-bottom) + 18px); transform: translateY(105%); transition: transform .45s var(--curva);
+    max-height: 78dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scheda::-webkit-scrollbar { display: none; }
   .aperta .scheda { transform: none; }
   .maniglia { width: 40px; height: 4px; border-radius: 2px; background: #3a3a3a; margin: 0 auto 12px; }
-  .scheda .foto { height: 150px; border-radius: 14px; background: #222 center / cover no-repeat; position: relative; }
+  .scheda .foto { height: 18dvh; min-height: 110px; border-radius: 14px; background: #222 center / cover no-repeat; position: relative; }
   .scheda .foto em { position: absolute; left: 10px; top: 10px; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; background: rgba(12,12,12,0.75); color: var(--brand); padding: 4px 8px; border-radius: 6px; text-transform: uppercase; }
   .scheda h2 { margin: 14px 0 6px; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 30px; line-height: 1; text-transform: uppercase; }
   .scheda h2 span { color: var(--brand); }
   .scheda p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,0.8); }
+  .passi { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: passo; }
+  .passi li { counter-increment: passo; display: flex; gap: 12px; align-items: flex-start; background: #1c1c1c; border: 1px solid #262626; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,0.85); }
+  .passi li::before { content: counter(passo); flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #111; font: 400 14px 'Anton', sans-serif; display: flex; align-items: center; justify-content: center; }
+  .passi li b { color: #fff; }
+  .scheda h3 { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--brand); }
+  .punto.live b { background: #9146FF; color: #fff; }
+  .punto.live b::after { border-top-color: #9146FF; }
+  .punto.live i { background: #9146FF; animation-name: pulsalive; }
+  @keyframes pulsalive { 0% { box-shadow: 0 0 0 0 rgba(145,70,255,0.7); } 100% { box-shadow: 0 0 0 14px rgba(145,70,255,0); } }
   .azioni { display: flex; gap: 8px; }
   .azioni a, .azioni button { flex: 1; border: 0; border-radius: 12px; padding: 13px 0; font: 800 14px 'Manrope', sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
   .azioni .si { background: var(--brand); color: #111; }
@@ -95,15 +102,10 @@
   <div class="testa">
     <a class="indietro" href="camon.html" onclick="return indietro()" aria-label="Indietro">‹</a>
     <h1>Il <span>locale</span></h1>
-    <div class="piani" role="tablist">
-      <button class="on" data-piano="terra" role="tab">Terra</button>
-      <button data-piano="sopra" role="tab">Sopra</button>
-    </div>
   </div>
 
   <div class="cartina" id="cartina">
-    <div class="strato" id="P-terra" style="background-image:url('scopri/pianta-terra.webp')"></div>
-    <div class="strato via" id="P-sopra" style="background-image:url('scopri/pianta-sopra.webp')"></div>
+    <div class="strato" id="pianta" style="background-image:url('scopri/pianta-terra.webp')"></div>
     <div class="suggerimento">Tocca un punto giallo</div>
   </div>
 
@@ -119,93 +121,96 @@
 <script>
   /* Indietro: se si arriva dall app torna dov era, altrimenti apre la home */
   function indietro() { if (document.referrer && document.referrer.indexOf(location.host) >= 0 && history.length > 1) { history.back(); return false; } return true; }
-  /* Inquadratura di ogni piano: rettangolo dell'immagine (0-1) che deve stare tutto nella cartina */
-  var PIANI = {
-    terra: { box: [0.22, 0.08, 0.82, 0.97] },
-    sopra: { box: [0.18, 0.15, 0.80, 0.92] }
-  };
-  /* Aree: posizione sulla pianta (x, y in 0-1), zoom, foto, testi, azione */
+  /* Inquadratura della pianta: rettangolo dell'immagine (0-1) che deve stare tutto nella cartina */
+  var BOX = [0.24, 0.14, 0.80, 0.94];
+  /* Aree: posizione sulla pianta (x, y in 0-1), zoom, foto, testi, come funziona in 3 passi, azione */
   var AREE = [
-    { id: 'spine', piano: 'terra', x: .34, y: .47, z: 2.4, nome: 'Spine', tit: 'Spine <span>self-service</span>', tag: 'Piano terra', foto: 'scopri/spine.webp',
-      txt: 'Avvicini la tessera allo spillatore e ti servi da solo. Il credito scala in base ai millilitri: niente attesa al bancone.', cta: 'Ricarica la tessera', link: 'camon.html#carta' },
-    { id: 'tavoli', piano: 'terra', x: .43, y: .69, z: 2.1, nome: 'Tavoli sociali', tit: 'Tavoli <span>sociali</span>', tag: 'Piano terra', foto: 'scopri/tavoli.webp',
-      txt: 'Puoi venire anche da solo: scegli il tavolo aperto e ti mettiamo insieme ad altri. Un gioco rompe il ghiaccio.', cta: 'Prenota un tavolo', link: 'camon.html#book' },
-    { id: 'gradinata', piano: 'terra', x: .49, y: .52, z: 2.4, nome: 'Gradinata', tit: 'La <span>gradinata</span>', tag: 'Piano terra', foto: 'scopri/gradinata.webp',
-      txt: 'Gli scalini di legno per sedersi e guardare le partite. Da qui si sale al soppalco.', cta: 'Vai al piano sopra', vai: 'sopra' },
-    { id: 'ingresso', piano: 'terra', x: .51, y: .84, z: 2.0, nome: 'Ingresso', tit: '<span>Ingresso</span>', tag: 'Via Catania 4', foto: 'scopri/ingresso.webp',
-      txt: 'Aperto da martedì a domenica, dalle 18:00 alle 03:00. Il lunedì siamo chiusi.', cta: 'Prenota un tavolo', link: 'camon.html#book' },
-    { id: 'beerpong', piano: 'sopra', x: .41, y: .43, z: 2.3, nome: 'Beer pong', tit: 'Beer <span>pong</span>', tag: 'Soppalco', foto: 'scopri/beer-pong.webp',
-      txt: 'Tavoli dedicati a Beer Pong e Flip Cup. Ogni martedì c\'è il torneo: ti iscrivi dall\'app, le regole le trovi lì.', cta: 'Vedi i giochi', link: 'camon.html#games' },
-    { id: 'terrazza', piano: 'sopra', x: .58, y: .63, z: 2.0, nome: 'Terrazza', tit: '<span>Terrazza</span>', tag: 'Piano sopra', foto: 'scopri/terrazza.webp',
-      txt: 'Divani, lucine e aria aperta, per staccare tra una partita e l\'altra.', cta: 'Prenota un tavolo', link: 'camon.html#book' }
+    { id: 'spine', x: .34, y: .48, z: 2.4, nome: 'Spine self-service', tit: 'Spine <span>self-service</span>', tag: 'Ti servi da solo', foto: 'scopri/spine.webp',
+      txt: 'Una parete di spine dove la birra te la spilli tu, senza fila al bancone. Paghi con il credito CamOn, solo quello che esce davvero.',
+      passi: ['<b>Ricarichi il credito</b> in cassa o al totem. La prima volta ti chiediamo un documento: si beve solo da 18 anni.',
+              '<b>Attivi la spina</b>: avvicini il telefono al tag e confermi, oppure appoggi tessera o braccialetto al lettore.',
+              '<b>Appoggi il bicchiere</b> quando la base diventa verde: si riempie dal basso da solo. Il credito scala solo quando parte la spillata.'],
+      cta: 'Il mio credito', link: 'camon.html#carta' },
+    { id: 'tavoli', x: .43, y: .66, z: 2.1, nome: 'Tavoli sociali', tit: 'Tavoli <span>sociali</span>', tag: 'Anche se vieni da solo', foto: 'scopri/tavoli.webp',
+      txt: 'Tavoloni lunghi pensati per conoscere gente nuova. Vieni con gli amici o da solo: al tavolo aperto nessuno resta in disparte.',
+      passi: ['<b>Prenoti dall\'app</b> la sera e l\'ora, e scegli: tavolo privato solo per voi o tavolo aperto.',
+              '<b>Tavolo aperto</b>: ti mettiamo insieme ad altri ragazzi. Puoi venire anche da solo.',
+              '<b>Un gioco rompe il ghiaccio</b>, lo trovi nell\'app. Poi si brinda tutti insieme.'],
+      cta: 'Prenota un tavolo', link: 'camon.html#book' },
+    { id: 'giochi', x: .63, y: .57, z: 2.3, nome: 'Party games', tit: 'Party <span>games</span>', tag: 'Vibes college americano', foto: 'scopri/beer-pong.webp',
+      txt: 'I giochi delle feste dei college americani, con tavoli fatti apposta. Si gioca in squadra, si ride, si fa amicizia.',
+      passi: ['<b>Scegli il gioco</b>: Beer Pong, Flip Cup, Kings, Shot Quest. I tavoli sono già pronti.',
+              '<b>Le regole sono nell\'app</b>. La prima volta te le spiega lo staff.',
+              '<b>Ogni martedì c\'è il torneo</b>: ti iscrivi con la tua squadra dall\'app.'],
+      cta: 'Vedi i giochi', link: 'camon.html#games' },
+    { id: 'twitch', live: true, x: .56, y: .40, z: 2.4, nome: 'Sala Twitch', tit: 'Sala <span>Twitch</span>', tag: '● Live dal locale', foto: 'scopri/twitch.webp',
+      txt: 'Il nostro studio con la regia: da qui andiamo in diretta su Twitch con serate, tornei ed eventi. È il "cam on" del nome: le telecamere accese sulla serata.',
+      passi: ['<b>Ci segui su Twitch</b> e vedi le dirette delle serate, anche da casa.',
+              '<b>I tornei vanno in onda</b>: le finali dei party games si giocano davanti alla telecamera.',
+              '<b>Vuoi andare in diretta?</b> Chiedi allo staff: ospiti, sfide e interviste si fanno qui.'],
+      cta: 'Seguici su Twitch', link: 'https://www.twitch.tv/', esterno: true },
+    { id: 'ingresso', x: .515, y: .82, z: 2.0, nome: 'Ingresso', tit: '<span>Ingresso</span>', tag: 'Via Catania 4, Torino', foto: 'scopri/ingresso.webp',
+      txt: 'Aperto da martedì a domenica, dalle 18:00 alle 03:00. Il lunedì siamo chiusi.', cta: 'Prenota un tavolo', link: 'camon.html#book' }
   ];
   var APP = { id: 'app', nome: 'L\'app', app: true };
 
   var cartina = document.getElementById('cartina'), app = document.getElementById('app');
-  var strati = { terra: document.getElementById('P-terra'), sopra: document.getElementById('P-sopra') };
-  var piano = 'terra', aperta = null, W = 0, H = 0;
+  var pianta = document.getElementById('pianta');
+  var aperta = null, W = 0, H = 0;
 
   /* punti e chip */
   AREE.forEach(function (a) {
-    var b = document.createElement('button'); b.className = 'punto'; b.style.left = (a.x * 100) + '%'; b.style.top = (a.y * 100) + '%';
+    var b = document.createElement('button'); b.className = 'punto' + (a.live ? ' live' : ''); b.style.left = (a.x * 100) + '%'; b.style.top = (a.y * 100) + '%';
     b.innerHTML = '<b>' + a.nome + '</b><i></i>'; b.onclick = function (e) { e.stopPropagation(); ferma(); apri(a); };
-    strati[a.piano].appendChild(b);
+    pianta.appendChild(b);
   });
   function chips() {
     var c = document.getElementById('chips'); c.innerHTML = '';
-    AREE.filter(function (a) { return a.piano === piano; }).concat([APP]).forEach(function (a) {
+    AREE.concat([APP]).forEach(function (a) {
       var b = document.createElement('button'); b.className = 'chip' + (a.app ? ' chip-app' : '') + (aperta === a ? ' on' : '');
       b.textContent = a.nome; b.onclick = function () { ferma(); apri(a); }; c.appendChild(b);
     });
   }
 
   /* telecamera */
-  function misura() { W = cartina.clientWidth; H = cartina.clientHeight; Object.keys(strati).forEach(function (k) { strati[k].style.width = (H * 16 / 9) + 'px'; }); }
-  function camera(el, fx, fy, s, cy) {
+  function misura() { W = cartina.clientWidth; H = cartina.clientHeight; pianta.style.width = (H * 16 / 9) + 'px'; }
+  function camera(fx, fy, s, cy) {
     cy = cy == null ? 0.5 : cy;
     var Lw = H * 16 / 9;
-    el.style.transform = 'translate3d(' + (W / 2 - fx * Lw * s) + 'px,' + (H * cy - fy * H * s) + 'px,0) scale(' + s + ')';
-    el.style.setProperty('--inv', (1 / s).toFixed(3));
+    pianta.style.transform = 'translate3d(' + (W / 2 - fx * Lw * s) + 'px,' + (H * cy - fy * H * s) + 'px,0) scale(' + s + ')';
+    pianta.style.setProperty('--inv', (1 / s).toFixed(3));
   }
-  function panoramica(k) {
-    var b = PIANI[k].box, Lw = H * 16 / 9;
+  function panoramica() {
+    var b = BOX, Lw = H * 16 / 9;
     var s = Math.min(W / ((b[2] - b[0]) * Lw), H / ((b[3] - b[1]) * H));
-    camera(strati[k], (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, s);
+    camera((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, s);
   }
-  function cambiaPiano(k) {
-    if (k === piano) return;
-    piano = k;
-    document.querySelectorAll('.piani button').forEach(function (b) { b.classList.toggle('on', b.dataset.piano === k); });
-    Object.keys(strati).forEach(function (n) { strati[n].classList.toggle('via', n !== k); });
-    panoramica(k); chips();
-  }
-  document.querySelectorAll('.piani button').forEach(function (b) { b.onclick = function () { ferma(); chiudi(); cambiaPiano(b.dataset.piano); }; });
 
   /* schedina */
   function apri(a) {
     aperta = a;
     var d = document.getElementById('scheda-dentro');
     if (a.app) {
-      panoramica(piano); cartina.classList.remove('zoom');
+      panoramica(); cartina.classList.remove('zoom');
       d.innerHTML = '<h2 style="margin-top:4px">Nel <span>telefono</span></h2><div class="slides" id="slides">' +
-        '<div class="slide"><div class="ico">€</div><b>La <span>tessera</span></b><small>La ricarichi dall\'app e la usi alle spine. Il consumo lo vedi in tempo reale.</small></div>' +
+        '<div class="slide"><div class="ico">€</div><b>Il <span>credito</span></b><small>Vedi il credito e ogni spillata in tempo reale. Con il telefono attivi le spine dal tag.</small></div>' +
         '<div class="slide"><div class="ico">21</div><b><span>Prenota</span></b><small>Scegli sera e ora, tavolo privato o aperto. Due tocchi.</small></div>' +
         '<div class="slide"><div class="ico">K</div><b>I <span>giochi</span></b><small>Regole e giochi da fare al tavolo col telefono: Diktat, Kings, L\'Investigatore.</small></div>' +
         '</div><div class="pallini" id="pallini"><i class="on"></i><i></i><i></i></div><div class="azioni"><a class="si" href="camon.html">Apri l\'app</a></div>';
       var sl = document.getElementById('slides');
       sl.onscroll = function () { var i = Math.round(sl.scrollLeft / (sl.clientWidth * 0.84)); document.querySelectorAll('#pallini i').forEach(function (p, j) { p.classList.toggle('on', j === i); }); };
     } else {
-      if (a.piano !== piano) cambiaPiano(a.piano);
-      setTimeout(function () { camera(strati[a.piano], a.x, a.y, a.z, 0.3); }, 0);
+      setTimeout(function () { camera(a.x, a.y, a.z, 0.3); }, 0);
       cartina.classList.add('zoom');
-      var az = a.vai ? '<button class="si" onclick="ferma();chiudi();cambiaPiano(\'' + a.vai + '\')">' + a.cta + '</button>'
-                     : '<a class="si" href="' + a.link + '">' + a.cta + '</a>';
-      d.innerHTML = '<div class="foto" style="background-image:url(\'' + a.foto + '\')"><em>' + a.tag + '</em></div><h2>' + a.tit + '</h2><p>' + a.txt + '</p>' +
+      var az = '<a class="si" href="' + a.link + '"' + (a.esterno ? ' target="_blank" rel="noopener"' : '') + '>' + a.cta + '</a>';
+      var come = a.passi ? '<h3>Come funziona</h3><ol class="passi">' + a.passi.map(function (t) { return '<li><span>' + t + '</span></li>'; }).join('') + '</ol>' : '';
+      d.innerHTML = '<div class="foto" style="background-image:url(\'' + a.foto + '\')"><em>' + a.tag + '</em></div><h2>' + a.tit + '</h2><p>' + a.txt + '</p>' + come +
         '<div class="azioni"><button class="no" onclick="ferma();chiudi()">Cartina</button>' + az + '</div>';
+      document.getElementById('scheda').scrollTop = 0;
     }
     app.classList.add('aperta'); chips();
   }
-  function chiudi() { aperta = null; app.classList.remove('aperta'); cartina.classList.remove('zoom'); panoramica(piano); chips(); }
+  function chiudi() { aperta = null; app.classList.remove('aperta'); cartina.classList.remove('zoom'); panoramica(); chips(); }
   document.getElementById('chiudi').onclick = function () { ferma(); chiudi(); };
   document.getElementById('velo').onclick = function () { ferma(); chiudi(); };
   /* chiude anche trascinando la schedina in giu' */
@@ -218,7 +223,7 @@
 
   /* giro guidato: passa da un'area all'altra, si ferma appena tocchi */
   var giro = null, giroI = 0, giroT0 = 0, PASSO = 4500;
-  var ORDINE = ['ingresso', 'spine', 'tavoli', 'gradinata', 'beerpong', 'terrazza'];
+  var ORDINE = ['ingresso', 'spine', 'tavoli', 'giochi', 'twitch'];
   function barra() {
     if (!giro) return;
     var f = Math.min(1, (performance.now() - giroT0) / PASSO);
@@ -242,10 +247,10 @@
     giroI = 0; passo(); giro && requestAnimationFrame(barra);
   };
 
-  window.addEventListener('resize', function () { misura(); if (aperta && !aperta.app) camera(strati[aperta.piano], aperta.x, aperta.y, aperta.z, 0.3); else panoramica(piano); });
+  window.addEventListener('resize', function () { misura(); if (aperta && !aperta.app) camera(aperta.x, aperta.y, aperta.z, 0.3); else panoramica(); });
   misura();
-  Object.keys(strati).forEach(function (k) { strati[k].style.transition = 'none'; panoramica(k); });
-  requestAnimationFrame(function () { Object.keys(strati).forEach(function (k) { strati[k].style.transition = ''; }); });
+  pianta.style.transition = 'none'; panoramica();
+  requestAnimationFrame(function () { pianta.style.transition = ''; });
   chips();
 </script>
 </body>
