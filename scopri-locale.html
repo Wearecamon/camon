@@ -369,6 +369,16 @@
       var b = document.getElementById('intro-nome'); b.style.opacity = 0;
       setTimeout(function () { document.getElementById('intro-sopra').textContent = sopra; b.innerHTML = testo; b.style.opacity = 1; }, 300);
     }
+    /* scarica subito le foto satellitari vicino al locale, cosi a fine volo sono gia pronte (niente buchi neri) */
+    (function () {
+      var lon = 7.69460, lat = 45.07485;
+      for (var z = 15; z <= 19; z++) {
+        var n = Math.pow(2, z), x = Math.floor((lon + 180) / 360 * n);
+        var y = Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n);
+        var r = z >= 18 ? 2 : 1;
+        for (var dx = -r; dx <= r; dx++) for (var dy = -r; dy <= r; dy++) { var im = new Image(); im.crossOrigin = 'anonymous'; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + (y + dy) + '/' + (x + dx); }
+      }
+    })();
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
     var js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
     js.onerror = function () { fine(true); };
@@ -383,12 +393,11 @@
           mappa.addLayer({ id: 'palazzi-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
             paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .9 } });
           /* foto satellitare: entra piano piano scendendo, dalla citta disegnata alla citta vera */
-          var primaScritta = (mappa.getStyle().layers.filter(function (l) { return l.type === 'symbol'; })[0] || {}).id;
+          var strati = mappa.getStyle().layers.filter(function (l) { return l.id !== 'palazzi-3d'; }), ultimo = -1;
+          strati.forEach(function (l, n) { if (l.type !== 'symbol') ultimo = n; });
+          var primaScritta = strati[ultimo + 1] ? strati[ultimo + 1].id : 'palazzi-3d';   /* sopra strade e palazzi disegnati, sotto i nomi */
           mappa.addSource('satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 });
-          mappa.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0 } }, primaScritta);
-          mappa.addSource('camon', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [EDIFICIO] } } });
-          mappa.addLayer({ id: 'camon-3d', type: 'fill-extrusion', source: 'camon',
-            paint: { 'fill-extrusion-color': '#F7CC49', 'fill-extrusion-height': 9, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 1 } });
+          mappa.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-contrast': 0.12, 'raster-saturation': 0.08, 'raster-brightness-max': 0.95 } }, primaScritta);
         } catch (e) {}
         var el = document.createElement('div'); el.className = 'pin-camon'; el.innerHTML = '<b>CamOn</b><i></i>';
         new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -40] }).setLngLat(FRONTE).addTo(mappa);
@@ -400,8 +409,8 @@
         function vediRif() { var z = mappa.getZoom(), o = cl((z - 12.6) / 0.8) * (1 - cl((z - 16.2) / 0.8)); rif.forEach(function (d) { d.style.opacity = o; }); }
         mappa.on('move', vediRif); vediRif();
         function realismo() {
-          var f = ease(cl((mappa.getZoom() - 13.6) / 2.8));
-          try { mappa.setPaintProperty('satellite', 'raster-opacity', f); mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', 0.9 * (1 - f) + 0.05); } catch (e) {}
+          var f = ease(cl((mappa.getZoom() - 12.6) / 1.5));
+          try { mappa.setPaintProperty('satellite', 'raster-opacity', f); mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', 0.9 * (1 - f)); } catch (e) {}
         }
         mappa.on('move', realismo); realismo();
         setTimeout(function () {
@@ -412,24 +421,24 @@
           var off = [T.x + T.w * 0.33 - b.width / 2, T.y + T.h * 0.86 - b.height / 2];
           /* prima il volo fino davanti al locale, poi l ultimo avvicinamento lento in cui diventa nitido */
           var ZONA = [7.69560, 45.07150];        /* tra il locale, il Campus e Palazzo Nuovo */
-          mappa.easeTo({ center: ZONA, zoom: 14.6, pitch: 35, bearing: 20, duration: 2300, easing: function (t) { return t * (2 - t); } });
+          mappa.easeTo({ center: ZONA, zoom: 14.6, pitch: 30, bearing: 20, duration: 1600, easing: function (t) { return t * (2 - t); } });
           mappa.once('moveend', function () {
             if (fatto) return;
-            mappa.easeTo({ center: ZONA, zoom: 14.9, pitch: 42, bearing: 45, duration: 1100, easing: function (t) { return t; } });
+            mappa.easeTo({ center: ZONA, zoom: 14.9, pitch: 36, bearing: 45, duration: 700, easing: function (t) { return t; } });
             mappa.once('moveend', function () {
               if (fatto) return;
-              mappa.flyTo({ center: FRONTE, zoom: Z_NITIDO - 0.1, pitch: 70, bearing: VERSO, offset: off, duration: 3200, curve: 1.2, essential: true });
+              mappa.flyTo({ center: FRONTE, zoom: Z_NITIDO - 0.1, pitch: 52, bearing: VERSO, offset: off, duration: 2400, curve: 1.2, essential: true });
               mappa.once('moveend', avvicina);
             });
           });
           function avvicina() {
             if (fatto) return;
-            mappa.easeTo({ center: FRONTE, zoom: Z_FINE, pitch: 74, bearing: VERSO, offset: off, duration: 2200, easing: function (t) { return 1 - Math.pow(1 - t, 3); } });
+            mappa.easeTo({ center: FRONTE, zoom: Z_FINE, pitch: 56, bearing: VERSO, offset: off, duration: 1700, easing: function (t) { return 1 - Math.pow(1 - t, 3); } });
             mappa.once('moveend', function () { disegna(); fine(); });
           }
-          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 1000);
-          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 3900);
-        }, 350);
+          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 700);
+          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 2700);
+        }, 250);
       });
     };
     document.head.appendChild(js);
