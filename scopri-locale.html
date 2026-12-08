@@ -167,11 +167,11 @@
      zoom 1 = immagine alta quanto lo schermo. p = tappe di scorrimento. */
   var K = {
     'L-tetto': [[0, .49, .58, .7, 1], [0.9, .5, .56, .78, 1], [1.4, .5, .56, .82, 0]],
-    'L-sopra': [[0.9, .5, .56, .78, 0], [1.4, .5, .56, .82, 1], [2.3, .5, .56, .82, 1], [2.9, .41, .44, 1.9, 1], [3.2, .41, .44, 2.2, 0],
-                [3.9, .5, .56, .82, 0], [4.2, .5, .56, .82, 1], [4.8, .58, .64, 1.9, 1], [5.1, .58, .64, 2.2, 0]],
+    'L-sopra': [[0.9, .5, .56, .78, 0], [1.4, .5, .56, .82, 1], [2.3, .5, .56, .82, 1], [3.2, .41, .44, 2.3, 0],
+                [3.9, .5, .56, .82, 0], [4.2, .5, .56, .82, 1], [5.1, .58, .64, 2.3, 0]],
     'L-bp':    [[2.9, .5, .5, 1.15, 0], [3.2, .5, .5, 1.05, 1], [3.9, .52, .5, 1.12, 1], [4.2, .52, .5, 1.15, 0]],
     'L-terr':  [[4.8, .5, .5, 1.15, 0], [5.1, .5, .5, 1.05, 1], [5.8, .48, .5, 1.12, 1], [6.1, .48, .5, 1.15, 0]],
-    'L-terra': [[5.8, .48, .55, .8, 0], [6.2, .48, .55, .8, 1], [7.1, .48, .55, .8, 1], [7.7, .34, .48, 1.9, 1], [8.0, .34, .48, 2.2, 0],
+    'L-terra': [[5.8, .48, .55, .8, 0], [6.2, .48, .55, .8, 1], [7.1, .48, .55, .8, 1], [8.0, .34, .48, 2.3, 0],
                 [8.6, .48, .55, .8, 0], [8.9, .48, .55, .8, 1], [9.5, .42, .69, 1.8, 1], [10.2, .42, .68, 1.9, 1], [11.0, .42, .68, 2.1, 1]],
     'L-spine': [[7.7, .5, .5, 1.15, 0], [8.0, .5, .5, 1.05, 1], [8.7, .5, .5, 1.12, 1], [9.0, .5, .5, 1.15, 0]]
   };
@@ -191,7 +191,7 @@
     if (p <= keys[0][0]) return keys[0];
     for (var i = 0; i < keys.length - 1; i++) {
       var a = keys[i], b = keys[i + 1];
-      if (p <= b[0]) { var t = dolce((p - a[0]) / (b[0] - a[0])); return a.map(function (v, k) { return k === 0 ? p : v + (b[k] - v) * t; }); }
+      if (p <= b[0]) { var t = (p - a[0]) / (b[0] - a[0]); return a.map(function (v, k) { if (k === 0) return p; if (k === 3) return Math.exp(Math.log(v) + (Math.log(b[k]) - Math.log(v)) * t); if (k === 4 && b[k] < v) { var to = Math.max(0, (t - 0.7) / 0.3); return v + (b[k] - v) * to; } return v + (b[k] - v) * t; }); }
     }
     return keys[keys.length - 1];
   }
@@ -199,8 +199,7 @@
     if (p < da || p > a) return 0;
     return Math.min(1, (p - da) / bordo, (a - p) / bordo);
   }
-  function disegna() {
-    var p = Math.max(0, Math.min(TOT, window.scrollY / U));
+  function disegna(p) {
     Object.keys(K).forEach(function (id) {
       var v = valori(K[id], p), el = strati[id], Lw = H * 16 / 9, s = v[3] * (ridotto ? 1 : 1);
       var tx = W / 2 - v[1] * Lw * s, ty = H / 2 - v[2] * H * s;
@@ -230,11 +229,20 @@
     var n = 0; TAPPE.forEach(function (x, i) { if (p >= x - 0.05) n = i; });
     document.getElementById('tappa').textContent = ('0' + (n + 1)).slice(-2) + ' / ' + ('0' + TAPPE.length).slice(-2);
   }
-  var pronto = false;
-  function frame() { pronto = false; disegna(); }
-  window.addEventListener('scroll', function () { if (!pronto) { pronto = true; requestAnimationFrame(frame); } }, { passive: true });
-  window.addEventListener('resize', function () { misura(); disegna(); });
-  misura(); disegna();
+  /* La telecamera insegue lo scroll con un po di inerzia: anche se il dito
+     scorre a scatti, il movimento resta continuo. */
+  var cur = 0, gira = false;
+  function obiettivo() { return Math.max(0, Math.min(TOT, window.scrollY / U)); }
+  function ciclo() {
+    var t = obiettivo(), d = t - cur;
+    cur = Math.abs(d) < 0.0008 || ridotto ? t : cur + d * 0.12;
+    disegna(cur);
+    if (cur !== t) requestAnimationFrame(ciclo); else gira = false;
+  }
+  function avvia() { if (!gira) { gira = true; requestAnimationFrame(ciclo); } }
+  window.addEventListener('scroll', avvia, { passive: true });
+  window.addEventListener('resize', function () { misura(); cur = obiettivo(); disegna(cur); });
+  misura(); cur = obiettivo(); disegna(cur);
 </script>
 </body>
 </html>
