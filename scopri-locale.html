@@ -311,46 +311,81 @@
   requestAnimationFrame(function () { pianta.style.transition = ''; });
   chips();
 
-  /* ---- intro: dalla citta dall'alto fino alla facciata ---- */
+  /* ---- intro: un unico movimento di camera dalla citta fino alla facciata ----
+     La mappa vola su via Catania 4 e intanto la foto della facciata, agganciata al punto del locale,
+     cresce con lo zoom fino a coincidere col punto esatto in cui sta nella cartina. Niente stacchi. */
   (function () {
     var intro = document.getElementById('intro'), fatto = false, mappa = null;
     var LOCALE = [7.69450, 45.07490];             /* via Catania 4, Vanchiglia */
-    function fine() {
-      if (fatto) return; fatto = true;
-      cartina.classList.add('arrivo');
-      intro.classList.add('via');
-      requestAnimationFrame(function () { requestAnimationFrame(function () { cartina.classList.remove('arrivo'); }); });
-      setTimeout(function () { intro.remove(); if (mappa) mappa.remove(); }, 1200);
+    var Z_FINE = 18.9, Z_VEDI = 15.6;               /* zoom finale; da quando si comincia a vedere la facciata */
+    var fac = document.createElement('div');        /* la facciata che cresce durante il volo */
+    fac.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:url(scopri/facciata.webp) 0 0/100% 100%;transform-origin:0 0;will-change:transform,opacity;border-radius:4px';
+    intro.appendChild(fac);
+    pianta.style.opacity = 0;                       /* la vera facciata compare solo quando quella in volo ci si posa sopra */
+    function meta() {                               /* dove sta la facciata nella cartina, rispetto all intro */
+      var r = pianta.getBoundingClientRect(), b = intro.getBoundingClientRect();
+      return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
     }
-    document.getElementById('salta').onclick = fine;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { intro.remove(); return; }
-    setTimeout(fine, 11000);                      /* rete lenta o mappa che non arriva: si va comunque alla facciata */
+    function cl(x) { return Math.max(0, Math.min(1, x)); }
+    function ease(x) { return x * x * (3 - 2 * x); }
+    function disegna() {
+      if (!mappa) return;
+      var T = meta(), z = mappa.getZoom(), P = mappa.project(LOCALE);
+      var w = T.w * Math.pow(2, z - Z_FINE), h = w * T.h / T.w;
+      var k = ease(cl((z - Z_VEDI) / (Z_FINE - Z_VEDI)));
+      /* il piede della facciata parte dal punto del locale e scivola fino al suo posto finale */
+      var bx = P.x + (T.x + T.w / 2 - P.x) * k, by = P.y + (T.y + T.h - P.y) * k;
+      fac.style.transform = 'translate(' + (bx - w / 2) + 'px,' + (by - h) + 'px) scale(' + (w / T.w) + ')';
+      fac.style.width = T.w + 'px'; fac.style.height = T.h + 'px';
+      fac.style.opacity = cl((z - Z_VEDI) / 1.4);
+      var buio = cl((z - 17.4) / (Z_FINE - 17.4));
+      document.getElementById('mappa').style.opacity = 1 - buio;
+      intro.style.backgroundColor = 'rgba(12,12,12,' + (1 - buio) + ')';
+      document.querySelector('.intro-tit').style.opacity = document.querySelector('.salta').style.opacity = document.querySelector('.crediti').style.opacity = 1 - buio;
+    }
+    function fine(diretto) {
+      if (fatto) return; fatto = true;
+      pianta.style.transition = 'none'; pianta.style.opacity = 1;
+      requestAnimationFrame(function () { pianta.style.transition = ''; });
+      if (diretto === true) { intro.classList.add('via'); setTimeout(chiudiIntro, 1000); return; }
+      chiudiIntro();
+    }
+    function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); }
+    document.getElementById('salta').onclick = function () { fine(true); };
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { fine(true); return; }
+    var scadenza = setTimeout(function () { fine(true); }, 14000);   /* rete lenta: si va comunque alla facciata */
     function nome(sopra, testo) {
       var b = document.getElementById('intro-nome'); b.style.opacity = 0;
       setTimeout(function () { document.getElementById('intro-sopra').textContent = sopra; b.innerHTML = testo; b.style.opacity = 1; }, 300);
     }
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
     var js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-    js.onerror = fine;
+    js.onerror = function () { fine(true); };
     js.onload = function () {
       try {
-        mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: -15, interactive: false, attributionControl: false, fadeDuration: 0 });
-      } catch (e) { fine(); return; }
-      mappa.on('error', function () { if (!mappa.loaded()) fine(); });
+        mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: -15, maxPitch: 80, interactive: false, attributionControl: false, fadeDuration: 0 });
+      } catch (e) { fine(true); return; }
+      mappa.on('error', function () { if (!mappa.loaded()) fine(true); });
+      mappa.on('move', disegna);
       mappa.on('load', function () {
         try {
           mappa.addLayer({ id: 'palazzi-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
             paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .9 } });
         } catch (e) {}
         var el = document.createElement('div'); el.className = 'pin-camon'; el.innerHTML = '<b>CamOn</b><i></i>';
-        new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(LOCALE).addTo(mappa);
+        var pin = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(LOCALE).addTo(mappa);
+        mappa.on('move', function () { el.style.opacity = 1 - cl((mappa.getZoom() - Z_VEDI) / 1.2); });
         setTimeout(function () {
           if (fatto) return;
-          mappa.flyTo({ center: LOCALE, zoom: 17.6, pitch: 62, bearing: 25, duration: 4600, curve: 1.3, essential: true });
-          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 1600);
-          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 3500);
-          mappa.once('moveend', function () { setTimeout(fine, 900); });
-        }, 700);
+          clearTimeout(scadenza); scadenza = setTimeout(function () { fine(true); }, 12000);
+          /* il locale deve arrivare proprio dove poggia la facciata nella cartina */
+          var T = meta(), b = intro.getBoundingClientRect();
+          var off = [T.x + T.w / 2 - b.width / 2, T.y + T.h - b.height / 2];
+          mappa.flyTo({ center: LOCALE, zoom: Z_FINE, pitch: 72, bearing: 20, offset: off, duration: 7000, curve: 1.35, essential: true });
+          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 2000);
+          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4000);
+          mappa.once('moveend', function () { disegna(); fine(); });
+        }, 600);
       });
     };
     document.head.appendChild(js);
