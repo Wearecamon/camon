@@ -6534,6 +6534,17 @@
         <div class="settings-row-val"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>
       </div>
 
+      <div class="settings-row" id="settings-spine" style="display:none" onclick="location.href='spine-staff.html'">
+        <div class="settings-row-left">
+          <div class="settings-row-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4H7z"/><path d="M12 7v5"/><path d="M8 12h8v2a4 4 0 0 1-8 0z"/><path d="M12 18v3"/></svg>
+          </div>
+          <div>
+            <div class="settings-row-lbl" style="color:var(--brand)">Spillatori</div>
+            <div class="settings-row-sub">Stato spine, contanti/POS, limiti e ricariche</div>
+          </div>
+        </div>
+      </div>
       <div class="settings-row" id="settings-admin" style="display:none" onclick="settingsClose(); goTo('admin')">
         <div class="settings-row-left">
           <div class="settings-row-ico">
@@ -13239,7 +13250,9 @@
       btn.disabled = false;
       if (error) {
         btn.textContent = old;
-        camonAvviso('Ricarica non riuscita: ' + error.message);
+        camonAvviso(/RICARICA_IN_CASSA/.test(error.message)
+          ? 'Per ora le ricariche si fanno in cassa o al totem: presto anche con la carta direttamente dall’app.'
+          : 'Ricarica non riuscita: ' + error.message);
         return;
       }
       await walletSyncFromServer(); // rilegge saldo/movimenti veri
@@ -19783,13 +19796,15 @@
   async function camonSyncStaffUI() {
     const row = document.getElementById('settings-admin');
     if (!row) return;
+    const rowSpine = document.getElementById('settings-spine');
     row.style.display = 'none';
+    if (rowSpine) rowSpine.style.display = 'none';
     if (!window.sb || !profileCreated) return;
     try {
       const { data: { user } } = await window.sb.auth.getUser();
       if (!user) return;
       const { data } = await window.sb.from('profiles').select('is_staff').eq('id', user.id).maybeSingle();
-      if (data && data.is_staff) { row.style.display = 'flex'; camonContaDaFare(); }
+      if (data && data.is_staff) { row.style.display = 'flex'; if (rowSpine) rowSpine.style.display = 'flex'; camonContaDaFare(); }
     } catch (e) { /* nel dubbio resta nascosta */ }
   }
 

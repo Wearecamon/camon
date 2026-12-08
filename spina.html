@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>CamOn · Spina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
+<style>
+  :root { --brand: #F7CC49; --bg: #0B0B0C; --ferro: #1A1A1C; --riga: rgba(255,255,255,.12); --testo: #F4F1EA; --smorto: rgba(244,241,234,.55); --ok: #4ADE80; --ko: #FF5A4E; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--testo); font-family: Manrope, system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; padding: max(4%, env(safe-area-inset-top)) 6% max(5%, env(safe-area-inset-bottom)); }
+  .testa { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--smorto); font-weight: 800; }
+  .testa b { color: var(--brand); }
+  .targa { margin-top: 6%; border: 1.5px solid var(--riga); border-radius: 18px; padding: 7% 6%; position: relative; overflow: hidden;
+           background: linear-gradient(160deg, #1d1d20, #121214); }
+  .targa::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px;
+           background: repeating-linear-gradient(-45deg, var(--brand) 0 10px, #111 10px 20px); opacity: .9; }
+  .num { font-family: Anton, sans-serif; font-size: 13px; letter-spacing: .2em; color: var(--brand); }
+  .bevanda { font-family: Anton, sans-serif; font-size: clamp(34px, 11vw, 52px); line-height: .95; text-transform: uppercase; margin-top: 3%; }
+  .dati { display: flex; gap: 8px; margin-top: 5%; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--riga); border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--smorto); }
+  .prezzo { font-family: Anton, sans-serif; font-size: 40px; color: var(--brand); margin-top: 6%; }
+  .saldo { display: flex; justify-content: space-between; margin-top: 5%; padding-top: 4%; border-top: 1px dashed var(--riga); font-size: 14px; color: var(--smorto); font-weight: 700; }
+  .saldo b { color: var(--testo); }
+
+  .zona { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding-top: 6%; }
+  .btn { width: 100%; border: 0; border-radius: 16px; padding: 20px; font-family: Anton, sans-serif; font-size: 22px; letter-spacing: .04em; text-transform: uppercase;
+         background: var(--brand); color: #111; cursor: pointer; box-shadow: 0 5px 0 #a8841d; transition: transform .08s, box-shadow .08s; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #a8841d; }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .btn.sec { background: transparent; color: var(--smorto); border: 1.5px solid var(--riga); box-shadow: none; font-size: 16px; padding: 14px; }
+  .nota { font-size: 13px; color: var(--smorto); text-align: center; line-height: 1.45; }
+
+  /* passo: premi il pulsante */
+  .passo { display: none; flex-direction: column; align-items: center; text-align: center; gap: 4%; flex: 1; justify-content: center; }
+  .passo.on { display: flex; }
+  .passo h2 { font-family: Anton, sans-serif; font-size: clamp(28px, 9vw, 40px); text-transform: uppercase; line-height: 1; }
+  .passo p { color: var(--smorto); font-size: 15px; line-height: 1.45; max-width: 30ch; }
+  .anello { width: 46vw; max-width: 200px; aspect-ratio: 1; position: relative; }
+  .anello svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .anello circle { fill: none; stroke-width: 9; }
+  .anello .fondo { stroke: var(--ferro); }
+  .anello .giro { stroke: var(--brand); stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
+  .anello .sec { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 54px; }
+  .anello .sec small { font-family: Manrope; font-size: 11px; letter-spacing: .2em; color: var(--smorto); font-weight: 800; }
+  .pulsantino { width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe38a, var(--brand) 55%, #a8841d); box-shadow: 0 0 0 6px #222, 0 0 0 7px var(--riga), 0 0 30px rgba(247,204,73,.5);
+              animation: pulsa 1.1s ease-in-out infinite; }
+  @keyframes pulsa { 50% { box-shadow: 0 0 0 6px #222, 0 0 0 7px var(--riga), 0 0 8px rgba(247,204,73,.15); } }
+
+  /* bicchiere che si riempie */
+  .bicchiere { width: 30vw; max-width: 130px; aspect-ratio: .72; border: 3px solid rgba(255,255,255,.75); border-top: 0; border-radius: 0 0 16px 16px; position: relative; overflow: hidden; clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%); }
+  .bicchiere .birra { position: absolute; inset: auto 0 0; height: 0; background: linear-gradient(#f9d65e, #e2a722); transition: height .6s; }
+  .bicchiere .birra::before { content: ""; position: absolute; inset: -14px 0 auto; height: 16px; background: #fff8e6; border-radius: 40% 40% 0 0; }
+  .passo.esito .icona { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 44px; color: #111; background: var(--ok); }
+  .passo.esito.male .icona { background: var(--ko); }
+
+  .avviso { display: none; border: 1.5px solid var(--ko); color: #ffd2cd; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.45; background: rgba(255,90,78,.08); }
+  .avviso.on { display: block; }
+  .nascosto { display: none !important; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+  <div class="testa"><span><b>CamOn</b> · self-service</span><span id="stato-rete">…</span></div>
+
+  <!-- scheda dello spillatore -->
+  <div id="vista-scheda" style="display:flex;flex-direction:column;flex:1">
+    <div class="targa">
+      <div class="num" id="t-num">SPINA</div>
+      <div class="bevanda" id="t-bev">Carico…</div>
+      <div class="dati" id="t-dati"></div>
+      <div class="prezzo" id="t-prezzo"></div>
+      <div class="saldo nascosto" id="t-saldo"><span>Il tuo saldo</span><b id="t-saldo-v"></b></div>
+    </div>
+    <div class="zona">
+      <div class="avviso" id="avviso"></div>
+      <button class="btn" id="b-conferma" disabled>Conferma</button>
+      <a class="btn sec nascosto" id="b-accedi" href="camon.html" style="text-align:center;text-decoration:none">Accedi a CamOn</a>
+      <div class="nota" id="nota">Dopo la conferma hai pochi secondi per mettere il bicchiere e premere il pulsante sullo spillatore.</div>
+    </div>
+  </div>
+
+  <!-- premi il pulsante -->
+  <div class="passo" id="vista-attesa">
+    <div class="anello">
+      <svg viewBox="0 0 100 100"><circle class="fondo" cx="50" cy="50" r="44"/><circle class="giro" id="giro" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+      <div class="sec"><span id="secondi">20</span><small>SECONDI</small></div>
+    </div>
+    <h2>Bicchiere sotto<br>e premi il pulsante</h2>
+    <p>Il pulsante giallo sullo spillatore <b id="a-num"></b> lampeggia. L'addebito parte solo quando lo premi.</p>
+    <div class="pulsantino"></div>
+    <button class="btn sec" id="b-annulla" style="max-width:240px">Annulla</button>
+  </div>
+
+  <!-- sta spillando -->
+  <div class="passo" id="vista-spilla">
+    <div class="bicchiere"><div class="birra" id="birra"></div></div>
+    <h2>Sto spillando…</h2>
+    <p>Tieni il bicchiere sotto finché la valvola si chiude.</p>
+  </div>
+
+  <!-- fatto / errore -->
+  <div class="passo esito" id="vista-esito">
+    <div class="icona" id="e-icona">✓</div>
+    <h2 id="e-titolo">Salute!</h2>
+    <p id="e-testo"></p>
+    <button class="btn sec" id="b-ancora" style="max-width:260px">Torna allo spillatore</button>
+  </div>
+
+<script src="spine-api.js"></script>
+<script>
+(function () {
+  var A = window.SpineAPI;
+  var cod = (new URLSearchParams(location.search).get('s') || '').toUpperCase();
+  var $ = function (id) { return document.getElementById(id); };
+  var info = null, aperta = null, timer = null;
+
+  function vista(n) {
+    $('vista-scheda').style.display = n === 'scheda' ? 'flex' : 'none';
+    ['attesa', 'spilla', 'esito'].forEach(function (k) { $('vista-' + k).classList.toggle('on', n === k); });
+  }
+  function avviso(t) { $('avviso').textContent = t || ''; $('avviso').classList.toggle('on', !!t); }
+
+  async function carica() {
+    if (!cod) { $('t-bev').textContent = 'Spillatore?'; avviso('Avvicina il telefono al tag dello spillatore.'); return; }
+    try {
+      info = await A.rpc('spina_info', { p_codice: cod });
+    } catch (e) { $('t-bev').textContent = 'Spillatore?'; avviso(A.messaggio(e)); $('stato-rete').textContent = ''; return; }
+    $('t-num').textContent = info.nome.toUpperCase() + ' · ' + info.codice;
+    $('a-num').textContent = info.codice;
+    $('t-bev').textContent = info.bevanda || info.nome;
+    $('t-prezzo').textContent = A.euro(info.prezzo_cents);
+    $('t-dati').innerHTML = '';
+    [info.ml + ' ml', info.alcolica ? 'Alcolico · 18+' : 'Analcolico'].forEach(function (t) {
+      var s = document.createElement('span'); s.className = 'chip'; s.textContent = t; $('t-dati').appendChild(s);
+    });
+    $('stato-rete').textContent = info.online ? '● collegato' : '○ non collegato';
+    $('stato-rete').style.color = info.online ? 'var(--ok)' : 'var(--ko)';
+
+    var dentro = await A.connesso();
+    var io = info.io;
+    $('b-accedi').classList.toggle('nascosto', dentro && !!io);
+    $('b-conferma').classList.toggle('nascosto', !(dentro && io));
+    $('t-saldo').classList.toggle('nascosto', !io);
+    avviso('');
+    if (!dentro || !io) {
+      $('nota').textContent = 'Accedi con il tuo account, poi riavvicina il telefono allo spillatore.';
+      return;
+    }
+    $('t-saldo-v').textContent = A.euro(io.saldo_cents);
+    $('b-conferma').textContent = 'Conferma · ' + A.euro(info.prezzo_cents);
+
+    // controlli "gentili" prima di chiedere (quelli veri li fa il server)
+    var motivo = '';
+    if (!info.attivo) motivo = A.messaggio('SPINA_FUORI_SERVIZIO');
+    else if (!info.online) motivo = A.messaggio('SPINA_OFFLINE');
+    else if (io.bloccato) motivo = A.messaggio('BLOCCATO');
+    else if (info.alcolica && !io.eta_verificata) motivo = A.messaggio('ETA_DA_VERIFICARE');
+    else if ((io.saldo_cents || 0) < info.prezzo_cents) motivo = A.messaggio('SALDO_INSUFFICIENTE');
+    else if (info.occupata && !io.aperta) motivo = A.messaggio('SPINA_OCCUPATA');
+    avviso(motivo);
+    $('b-conferma').disabled = !!motivo;
+
+    if (io.aperta) { aperta = io.aperta; segui(); }   // pagina riaperta a metà
+  }
+
+  $('b-conferma').onclick = async function () {
+    $('b-conferma').disabled = true;
+    try {
+      var e = await A.rpc('spina_richiedi', { p_codice: cod });
+      aperta = e.id;
+      mostra(e);
+      segui();
+    } catch (err) {
+      avviso(A.messaggio(err));
+      $('b-conferma').disabled = false;
+    }
+  };
+
+  $('b-annulla').onclick = async function () {
+    if (aperta) { try { await A.rpc('spina_annulla', { p_id: aperta }); } catch (e) {} }
+    ferma(); aperta = null; vista('scheda'); carica();
+  };
+  $('b-ancora').onclick = function () { ferma(); aperta = null; vista('scheda'); carica(); };
+
+  var totale = 20;
+  function mostra(e) {
+    if (e.stato === 'attesa') {
+      if (e.secondi > totale) totale = e.secondi;
+      vista('attesa');
+      $('secondi').textContent = e.secondi;
+      $('giro').style.strokeDashoffset = (276.5 * (1 - e.secondi / totale)).toFixed(1);
+    } else if (e.stato === 'in_corso') {
+      vista('spilla');
+      var b = $('birra'), h = parseFloat(b.style.height) || 0;
+      b.style.height = Math.min(88, h + 9) + '%';
+    } else {
+      ferma();
+      var bene = e.stato === 'fatta';
+      $('vista-esito').classList.toggle('male', !bene);
+      $('e-icona').textContent = bene ? '✓' : '!';
+      if (bene) {
+        $('e-titolo').textContent = 'Salute!';
+        $('e-testo').textContent = (e.ml ? e.ml + ' ml spillati · ' : '') + 'Addebitati ' + A.euro(e.prezzo_cents) +
+          (e.saldo_cents != null ? ' · Saldo ' + A.euro(e.saldo_cents) : '');
+      } else if (e.stato === 'scaduta') {
+        $('e-titolo').textContent = 'Tempo scaduto';
+        $('e-testo').textContent = 'Nessun addebito. Riavvicina il telefono quando sei pronto.';
+      } else {
+        $('e-titolo').textContent = 'Annullata';
+        $('e-testo').textContent = (e.nota === 'saldo insufficiente' ? A.messaggio('SALDO_INSUFFICIENTE') : (e.nota || 'La spillata è stata annullata.')) + ' Nessun addebito.';
+      }
+      vista('esito');
+      $('birra').style.height = '0';
+    }
+  }
+
+  function segui() {
+    ferma();
+    var giro = async function () {
+      if (!aperta) return;
+      try { mostra(await A.rpc('spina_stato', { p_id: aperta })); } catch (e) { /* rete: riprova al prossimo giro */ }
+      if (aperta && ($('vista-attesa').classList.contains('on') || $('vista-spilla').classList.contains('on'))) timer = setTimeout(giro, 800);
+    };
+    giro();
+  }
+  function ferma() { clearTimeout(timer); timer = null; }
+
+  vista('scheda');
+  carica();
+  // la scheda resta aggiornata (spillatore che si collega, saldo ricaricato in cassa)
+  setInterval(function () { if ($('vista-scheda').style.display !== 'none') carica(); }, 5000);
+})();
+</script>
+</body>
+</html>

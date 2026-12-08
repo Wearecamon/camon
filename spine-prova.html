@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CamOn · Prova spillatori self-service</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
+<style>
+  /* Pagina di PROVA: fa girare lo stesso SQL di Supabase (supabase/34_spillatori.sql)
+     in un database finto dentro il browser. Niente soldi veri, niente dati veri. */
+  :root { --brand: #F7CC49; --bg: #070708; --riga: rgba(255,255,255,.12); --testo: #F4F1EA; --smorto: rgba(244,241,234,.55); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--testo); font-family: Manrope, system-ui, sans-serif; min-height: 100dvh; padding: 18px 2% 24px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-family: Anton, sans-serif; font-size: clamp(26px, 3.4vw, 40px); text-transform: uppercase; line-height: 1; }
+  h1 small { display: block; font-family: Manrope; font-size: 11px; letter-spacing: .2em; color: var(--brand); font-weight: 800; margin-bottom: 4px; }
+  .passi { font-size: 13px; color: var(--smorto); line-height: 1.5; max-width: 640px; }
+  .passi b { color: var(--testo); }
+  .tavolo { display: grid; grid-template-columns: 375px 340px minmax(360px, 1fr); gap: 18px; align-items: start; }
+  .col h3 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--smorto); font-weight: 800; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .col h3 b { color: var(--brand); }
+  .telefono { width: 375px; height: 760px; border-radius: 44px; border: 10px solid #222; box-shadow: 0 0 0 2px #333, 0 30px 60px rgba(0,0,0,.6); overflow: hidden; background: #000; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #0B0B0C; }
+  .riquadro { height: 760px; border-radius: 18px; border: 1px solid var(--riga); overflow: hidden; }
+  .persona { display: flex; gap: 4px; }
+  .persona button { border: 1px solid var(--riga); background: transparent; color: var(--smorto); border-radius: 99px; padding: 4px 9px; font: 800 10px Manrope; letter-spacing: .04em; cursor: pointer; text-transform: none; }
+  .persona button.on { background: var(--brand); color: #111; border-color: var(--brand); }
+  .carica { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 9; font-weight: 700; color: var(--smorto); }
+  .carica b { font-family: Anton; font-size: 28px; color: var(--brand); letter-spacing: .02em; }
+  .b { border: 1px solid var(--riga); background: #17171a; color: var(--testo); border-radius: 10px; padding: 8px 12px; font: 800 12px Manrope; cursor: pointer; }
+  @media (max-width: 1150px) {
+    .tavolo { grid-template-columns: 1fr; justify-items: center; }
+    .col { width: min(100%, 420px); }
+    .telefono { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="carica" id="carica"><b>CAMON · SPINE</b><span id="carica-t">Preparo il database di prova…</span></div>
+
+  <header>
+    <h1><small>PROVA · NIENTE SOLDI VERI</small>Spillatori self-service</h1>
+    <div class="passi">
+      <b>1.</b> Sul telefono (Giulia) premi <b>Conferma</b>. &nbsp;<b>2.</b> Sullo spillatore premi il <b>pulsante giallo</b>: parte l'addebito e si apre la valvola.
+      &nbsp;<b>3.</b> Guarda lo staff aggiornarsi. Prova anche: <b>Luca</b> (età non verificata), il <b>braccialetto</b> senza telefono, i bottoni <b>Contanti/POS</b> dello staff, togliere il bicchiere a metà.
+      <button class="b" id="azzera" style="margin-left:6px">Ricomincia da capo</button>
+    </div>
+  </header>
+
+  <div class="tavolo">
+    <div class="col">
+      <h3><span><b>Telefono</b> · tag NFC dello spillatore</span>
+        <span class="persona" id="persona">
+          <button data-c="giulia" class="on">Giulia</button><button data-c="luca">Luca</button><button data-c="nessuno">Non connesso</button>
+        </span></h3>
+      <div class="telefono"><iframe id="f-tel" title="Telefono"></iframe></div>
+    </div>
+    <div class="col">
+      <h3><span><b>Spillatore S1</b> · centralina</span></h3>
+      <div class="riquadro"><iframe id="f-spina" title="Spillatore"></iframe></div>
+    </div>
+    <div class="col">
+      <h3><span><b>Staff</b> · telefono del barista</span></h3>
+      <div class="riquadro"><iframe id="f-staff" title="Staff"></iframe></div>
+    </div>
+  </div>
+
+<script type="module">
+  import { PGlite } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.16/dist/index.js';
+  import { pgcrypto } from 'https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.3.16/dist/contrib/pgcrypto.js';
+
+  const PERSONE = {
+    giulia: '11111111-1111-1111-1111-111111111111',
+    luca:   '22222222-2222-2222-2222-222222222222',
+    staff:  '33333333-3333-3333-3333-333333333333'
+  };
+  // gli stessi file che girano su Supabase, più due file solo-prova
+  const FILE = ['demo/00_supabase_finto.sql', '01_schema.sql', '02_security_rls.sql', '03_wallet_functions.sql',
+    '05_add_age.sql', '07_staff_area.sql', '17b_nfc_cards_table.sql', '19_nfc_reset_completo.sql',
+    '20_nfc_totem_anon_grants.sql', '34_spillatori.sql', 'demo/01_dati_prova.sql'];
+
+  let db;
+  async function prepara() {
+    db = new PGlite({ extensions: { pgcrypto } });
+    for (const f of FILE) {
+      document.getElementById('carica-t').textContent = 'Carico ' + f + '…';
+      const sql = await (await fetch('supabase/' + f, { cache: 'no-store' })).text();
+      await db.exec(sql);
+    }
+  }
+
+  // le pagine nei riquadri chiedono qui, come chiederebbero a Supabase
+  let coda = Promise.resolve();
+  window.addEventListener('message', (ev) => {
+    const m = ev.data || {};
+    if (m.tipo !== 'spine-rpc') return;
+    coda = coda.then(async () => {
+      let risposta = { tipo: 'spine-risposta', id: m.id };
+      try {
+        if (!/^[a-z_]+$/.test(m.fn) || m.fn.startsWith('_')) throw new Error('funzione non permessa');
+        const chiavi = Object.keys(m.args || {});
+        if (chiavi.some(k => !/^p_[a-z_]+$/.test(k))) throw new Error('parametro non valido');
+        const sub = m.ruolo === 'dispositivo' ? '' : (PERSONE[m.come] || '');
+        const ruolo = sub ? 'authenticated' : 'anon';
+        risposta.dati = await db.transaction(async (tx) => {
+          await tx.exec('set local role ' + ruolo);
+          await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [sub]);
+          const sql = 'select public.' + m.fn + '(' + chiavi.map((k, i) => k + ' => $' + (i + 1)).join(', ') + ') as r';
+          const r = await tx.query(sql, chiavi.map(k => m.args[k]));
+          return r.rows[0].r;
+        });
+      } catch (e) { risposta.errore = e.message; }
+      ev.source.postMessage(risposta, '*');
+    });
+  });
+
+  function apri(id, url) { document.getElementById(id).src = url; }
+  let persona = 'giulia';
+  function apriTelefono() { apri('f-tel', 'spina.html?s=S1&demo&come=' + persona); }
+  document.querySelectorAll('#persona button').forEach(b => b.onclick = () => {
+    persona = b.dataset.c;
+    document.querySelectorAll('#persona button').forEach(x => x.classList.toggle('on', x === b));
+    apriTelefono();
+  });
+
+  async function avvia() {
+    await prepara();
+    apri('f-spina', 'spine-simulatore.html?s=S1&k=prova-S1&demo');
+    apri('f-staff', 'spine-staff.html?demo&come=staff');
+    setTimeout(apriTelefono, 1300);   // lascia collegare lo spillatore prima
+    document.getElementById('carica').style.display = 'none';
+  }
+  document.getElementById('azzera').onclick = () => location.reload();
+  avvia().catch(e => { document.getElementById('carica-t').textContent = 'Errore: ' + e.message; });
+</script>
+</body>
+</html>

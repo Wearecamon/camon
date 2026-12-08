@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>CamOn · Spillatori (staff)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
+<style>
+  :root { --brand: #F7CC49; --bg: #0B0B0C; --ferro: #161618; --riga: rgba(255,255,255,.12); --testo: #F4F1EA; --smorto: rgba(244,241,234,.55); --ok: #4ADE80; --ko: #FF5A4E; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--testo); font-family: Manrope, system-ui, sans-serif; min-height: 100dvh; padding: max(3%, env(safe-area-inset-top)) 4% 90px; }
+  h1 { font-family: Anton, sans-serif; font-size: 30px; text-transform: uppercase; letter-spacing: .01em; }
+  h1 small { display: block; font-family: Manrope; font-size: 11px; letter-spacing: .18em; color: var(--brand); font-weight: 800; }
+  .schede { display: flex; gap: 6px; margin: 14px 0; overflow-x: auto; }
+  .schede button { flex-shrink: 0; border: 1px solid var(--riga); background: transparent; color: var(--smorto); border-radius: 99px; padding: 8px 14px; font: 800 12px Manrope; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .schede button.on { background: var(--brand); color: #111; border-color: var(--brand); }
+  .vista { display: none; flex-direction: column; gap: 10px; }
+  .vista.on { display: flex; }
+  .card { background: var(--ferro); border: 1px solid var(--riga); border-radius: 14px; padding: 12px 14px; }
+  .riga { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .nome { font-family: Anton, sans-serif; font-size: 20px; text-transform: uppercase; }
+  .sub { font-size: 12px; color: var(--smorto); font-weight: 700; margin-top: 2px; }
+  .pall { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--ko); }
+  .pall.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .bottoni { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .b { border: 1px solid var(--riga); background: #1f1f22; color: var(--testo); border-radius: 10px; padding: 9px 12px; font: 800 12px Manrope; cursor: pointer; }
+  .b.giallo { background: var(--brand); color: #111; border-color: var(--brand); }
+  .b.rosso { border-color: rgba(255,90,78,.5); color: #ffb3ac; }
+  .b.verde { border-color: rgba(74,222,128,.5); color: #b6f5cc; }
+  .b:disabled { opacity: .4; }
+  .aperta { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(247,204,73,.1); border: 1px dashed rgba(247,204,73,.5); font-size: 12px; font-weight: 700; }
+  input, select { width: 100%; background: #0f0f10; color: var(--testo); border: 1px solid var(--riga); border-radius: 10px; padding: 10px 12px; font: 600 14px Manrope; }
+  label { font-size: 11px; color: var(--smorto); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; display: grid; gap: 4px; }
+  .griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .storico .riga { padding: 9px 0; border-bottom: 1px solid var(--riga); font-size: 13px; }
+  .storico .riga:last-child { border: 0; }
+  .tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; background: #26262a; color: var(--smorto); }
+  .tag.fatta { background: rgba(74,222,128,.15); color: var(--ok); }
+  .tag.scaduta, .tag.annullata { background: rgba(255,90,78,.12); color: #ff9c93; }
+  .tag.attesa, .tag.in_corso { background: rgba(247,204,73,.15); color: var(--brand); }
+  .chiave { font: 600 12px ui-monospace, Consolas, monospace; word-break: break-all; background: #000; padding: 8px; border-radius: 8px; border: 1px solid var(--brand); margin-top: 6px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120%); background: var(--testo); color: #111; padding: 12px 18px; border-radius: 12px; font-weight: 800; font-size: 13px; transition: transform .25s; max-width: 90%; z-index: 9; }
+  .toast.on { transform: translateX(-50%) translateY(0); }
+  .toast.ko { background: var(--ko); color: #fff; }
+  .vuoto { color: var(--smorto); font-size: 13px; text-align: center; padding: 18px; }
+  .blocco { text-align: center; padding: 18% 6%; }
+  .blocco p { color: var(--smorto); margin: 10px 0 18px; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+  <h1><small>CAMON · STAFF</small>Spillatori</h1>
+
+  <div id="fuori" class="blocco" style="display:none">
+    <p id="fuori-t">Serve un account dello staff.</p>
+    <a class="b giallo" href="camon.html" style="text-decoration:none">Accedi a CamOn</a>
+  </div>
+
+  <div id="dentro" style="display:none">
+    <div class="schede">
+      <button data-v="spine" class="on">Spine</button>
+      <button data-v="storico">Storico</button>
+      <button data-v="clienti">Clienti</button>
+      <button data-v="imp">Impostazioni</button>
+    </div>
+
+    <!-- SPINE -->
+    <div class="vista on" id="v-spine">
+      <div id="lista-spine"></div>
+      <button class="b" id="b-nuovo">+ Nuovo spillatore o totem</button>
+      <div class="card" id="form-disp" style="display:none">
+        <div class="nome" id="fd-titolo">Nuovo dispositivo</div>
+        <div class="griglia2" style="margin-top:10px">
+          <label>Codice<input id="fd-cod" placeholder="S2" maxlength="16"></label>
+          <label>Tipo<select id="fd-tipo"><option value="spina">Spillatore</option><option value="totem">Totem</option></select></label>
+          <label>Nome<input id="fd-nome" placeholder="Spina 2"></label>
+          <label>Bevanda<input id="fd-bev" placeholder="Spritz"></label>
+          <label>Prezzo €<input id="fd-prezzo" inputmode="decimal" placeholder="5,00"></label>
+          <label>Porzione ml<input id="fd-ml" inputmode="numeric" placeholder="400"></label>
+          <label>Alcolica<select id="fd-alc"><option value="1">Sì (18+)</option><option value="0">No</option></select></label>
+          <label>Chiave<select id="fd-chiave"><option value="0">Tieni quella attuale</option><option value="1">Genera nuova</option></select></label>
+        </div>
+        <div class="bottoni"><button class="b giallo" id="fd-salva">Salva</button><button class="b" id="fd-chiudi">Chiudi</button></div>
+        <div id="fd-esito"></div>
+      </div>
+    </div>
+
+    <!-- STORICO -->
+    <div class="vista" id="v-storico">
+      <div class="card"><div class="riga"><span class="sub" id="st-tot"></span><button class="b" id="st-agg">Aggiorna</button></div></div>
+      <div class="card storico" id="lista-storico"></div>
+    </div>
+
+    <!-- CLIENTI -->
+    <div class="vista" id="v-clienti">
+      <input id="cerca" placeholder="Cerca per nome, seriale o etichetta tessera…">
+      <div id="lista-clienti"></div>
+      <div class="card">
+        <div class="nome">Nuovo braccialetto / tessera</div>
+        <div class="sub">Per chi non usa il telefono. Il saldo resta sulla tessera.</div>
+        <div class="griglia2" style="margin-top:10px">
+          <label>Seriale<input id="nt-uid" placeholder="04AABB…"></label>
+          <label>Etichetta<input id="nt-etich" placeholder="Braccialetto 14"></label>
+          <label>Importo €<input id="nt-imp" inputmode="decimal" placeholder="20"></label>
+          <label>Incasso<select id="nt-met"><option value="contanti">Contanti</option><option value="pos">POS</option></select></label>
+        </div>
+        <label style="flex-direction:row;display:flex;align-items:center;gap:8px;margin-top:10px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--testo)"><input type="checkbox" id="nt-eta" style="width:auto"> Documento visto: maggiorenne</label>
+        <div class="bottoni"><button class="b giallo" id="nt-ok">Attiva e ricarica</button></div>
+      </div>
+    </div>
+
+    <!-- IMPOSTAZIONI -->
+    <div class="vista" id="v-imp">
+      <div class="card">
+        <div class="griglia2">
+          <label>Drink alcolici all'ora (predefinito)<input id="im-lim" inputmode="numeric"></label>
+          <label>Secondi per premere il pulsante<input id="im-sec" inputmode="numeric"></label>
+        </div>
+        <div class="bottoni"><button class="b giallo" id="im-salva">Salva</button></div>
+        <div class="sub" style="margin-top:10px">Il limite si può cambiare anche per una singola persona dalla scheda Clienti.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script src="spine-api.js"></script>
+<script>
+(function () {
+  var A = window.SpineAPI;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(t, ko) { var x = $('toast'); x.textContent = t; x.classList.toggle('ko', !!ko); x.classList.add('on'); clearTimeout(x._t); x._t = setTimeout(function () { x.classList.remove('on'); }, 2600); }
+  function centesimi(v) { var n = parseFloat(String(v || '').replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n * 100) : null; }
+  async function chiama(fn, args, okTesto) {
+    try { var r = await A.rpc(fn, args || {}); if (okTesto) toast(okTesto); return r; }
+    catch (e) { toast(A.messaggio(e), true); throw e; }
+  }
+
+  /* schede */
+  var vistaOra = 'spine';
+  document.querySelectorAll('.schede button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.schede button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      vistaOra = b.dataset.v;
+      document.querySelectorAll('.vista').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + vistaOra); });
+      aggiorna();
+    };
+  });
+
+  /* ---------- SPINE ---------- */
+  var spine = [];
+  async function caricaSpine() {
+    spine = await A.rpc('staff_spine');
+    var box = $('lista-spine'); box.innerHTML = '';
+    if (!spine.length) box.innerHTML = '<div class="vuoto">Nessuno spillatore ancora.</div>';
+    spine.forEach(function (d) {
+      var c = document.createElement('div'); c.className = 'card'; c.style.marginBottom = '10px';
+      var ap = d.aperta;
+      c.innerHTML =
+        '<div class="riga"><div><div class="nome"><span class="pall ' + (d.online ? 'ok' : '') + '"></span>' + esc(d.nome) + ' · ' + esc(d.codice) + '</div>' +
+        '<div class="sub">' + (d.tipo === 'totem' ? 'Totem' : esc(d.bevanda || '—') + ' · ' + A.euro(d.prezzo_cents) + ' · ' + d.ml_porzione + ' ml' + (d.alcolica ? ' · 18+' : '')) +
+        (d.tipo === 'spina' ? ' · oggi ' + d.oggi : '') + '</div></div>' +
+        '<span class="tag ' + (d.attivo ? 'fatta' : 'annullata') + '">' + (d.attivo ? 'attivo' : 'fermo') + '</span></div>' +
+        (ap ? '<div class="aperta">In corso: ' + (ap.stato === 'attesa' ? 'aspetta il pulsante (' + ap.secondi + ' s)' : 'sta spillando') + ' · ' + esc(ap.canale) + (ap.nota ? ' · ' + esc(ap.nota) : '') + '</div>' : '') +
+        '<div class="bottoni"></div>';
+      var bt = c.querySelector('.bottoni');
+      function btn(t, cls, fn, dis) { var b = document.createElement('button'); b.className = 'b ' + (cls || ''); b.textContent = t; b.disabled = !!dis; b.onclick = fn; bt.appendChild(b); }
+      if (d.tipo === 'spina') {
+        btn('Contanti', 'giallo', function () { eroga(d, 'contanti'); }, !d.attivo || ap);
+        btn('POS', 'giallo', function () { eroga(d, 'pos'); }, !d.attivo || ap);
+        if (ap && ap.stato === 'attesa') btn('Annulla richiesta', 'rosso', async function () { await chiama('staff_annulla', { p_id: ap.id }, 'Annullata'); caricaSpine(); });
+        btn(d.attivo ? 'Ferma' : 'Riattiva', d.attivo ? 'rosso' : 'verde', async function () {
+          await chiama('staff_spina_attiva', { p_codice: d.codice, p_attivo: !d.attivo }, d.attivo ? 'Spillatore fermato' : 'Spillatore attivo'); caricaSpine();
+        });
+      }
+      btn('Modifica', '', function () { apriForm(d); });
+      box.appendChild(c);
+    });
+  }
+  async function eroga(d, metodo) {
+    if (!confirm('Hai incassato ' + A.euro(d.prezzo_cents) + ' in ' + (metodo === 'pos' ? 'POS' : 'contanti') + '?\nLo spillatore ' + d.codice + ' si sblocca: il cliente mette il bicchiere e preme il pulsante.')) return;
+    await chiama('staff_eroga', { p_codice: d.codice, p_metodo: metodo, p_nota: null }, d.codice + ' sbloccato');
+    caricaSpine();
+  }
+
+  var inModifica = null;
+  function apriForm(d) {
+    inModifica = d || null;
+    $('form-disp').style.display = 'block'; $('fd-esito').innerHTML = '';
+    $('fd-titolo').textContent = d ? 'Modifica ' + d.codice : 'Nuovo dispositivo';
+    $('fd-cod').value = d ? d.codice : ''; $('fd-cod').disabled = !!d;
+    $('fd-tipo').value = d ? d.tipo : 'spina'; $('fd-tipo').disabled = !!d;
+    $('fd-nome').value = d ? d.nome : '';
+    $('fd-bev').value = d ? (d.bevanda || '') : '';
+    $('fd-prezzo').value = d && d.prezzo_cents ? (d.prezzo_cents / 100).toFixed(2).replace('.', ',') : '';
+    $('fd-ml').value = d ? d.ml_porzione : 400;
+    $('fd-alc').value = d && !d.alcolica ? '0' : '1';
+    $('fd-chiave').value = '0'; $('fd-chiave').parentNode.style.display = d ? '' : 'none';
+    $('form-disp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('b-nuovo').onclick = function () { apriForm(null); };
+  $('fd-chiudi').onclick = function () { $('form-disp').style.display = 'none'; };
+  $('fd-salva').onclick = async function () {
+    var tipo = $('fd-tipo').value, cod = $('fd-cod').value.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{1,16}$/.test(cod)) { toast('Codice: solo lettere, numeri e trattino', true); return; }
+    if (!$('fd-nome').value.trim()) { toast('Manca il nome', true); return; }
+    var prezzo = centesimi($('fd-prezzo').value);
+    if (tipo === 'spina' && !prezzo) { toast('Manca il prezzo', true); return; }
+    var r = await chiama('staff_dispositivo_salva', {
+      p_codice: cod, p_tipo: tipo, p_nome: $('fd-nome').value.trim(),
+      p_bevanda: $('fd-bev').value.trim() || null, p_prezzo_cents: tipo === 'spina' ? prezzo : null,
+      p_alcolica: $('fd-alc').value === '1', p_ml_porzione: parseInt($('fd-ml').value, 10) || 400,
+      p_nuova_chiave: $('fd-chiave').value === '1'
+    }, 'Salvato');
+    var base = location.href.replace(/[^/]*$/, '');
+    var h = '';
+    if (r.chiave) {
+      h += '<div class="sub" style="margin-top:10px;color:var(--brand)">Chiave segreta: copiala ora nella centralina, non si potrà più rivedere.</div><div class="chiave">' + esc(r.chiave) + '</div>';
+      h += '<div class="sub" style="margin-top:8px">Prova subito con il <a target="_blank" href="spine-simulatore.html?s=' + esc(r.codice) + '&k=' + esc(r.chiave) + '">simulatore</a>.</div>';
+    }
+    if (tipo === 'spina') h += '<div class="sub" style="margin-top:10px">Indirizzo da scrivere nel tag NFC:</div><div class="chiave" style="border-color:var(--riga)">' + esc(base + 'spina.html?s=' + r.codice) + '</div>';
+    else if (r.chiave) h += '<div class="sub" style="margin-top:10px">Apri il totem una volta con:</div><div class="chiave" style="border-color:var(--riga)">' + esc(base + 'totem.html?dispositivo=' + r.codice + '&chiave=' + r.chiave) + '</div>';
+    $('fd-esito').innerHTML = h;
+    caricaSpine();
+  };
+
+  /* ---------- STORICO ---------- */
+  async function caricaStorico() {
+    var l = await A.rpc('staff_erogazioni', { p_limite: 80 });
+    var box = $('lista-storico'); box.innerHTML = '';
+    var tot = 0, n = 0;
+    l.forEach(function (e) {
+      if (e.stato === 'fatta') { n++; tot += e.prezzo_cents; }
+      var r = document.createElement('div'); r.className = 'riga';
+      var ora = new Date(e.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+      r.innerHTML = '<div><b>' + esc(e.chi) + '</b> · ' + esc(e.dispositivo) + '<div class="sub">' + ora + ' · ' + esc(e.bevanda || '') + ' · ' + esc(e.pagamento) + (e.ml != null ? ' · ' + e.ml + ' ml' : '') + (e.nota ? ' · ' + esc(e.nota) : '') + '</div></div>' +
+        '<div style="text-align:right"><span class="tag ' + e.stato + '">' + e.stato.replace('_', ' ') + '</span><div class="sub">' + A.euro(e.prezzo_cents) + '</div></div>';
+      box.appendChild(r);
+    });
+    if (!l.length) box.innerHTML = '<div class="vuoto">Ancora nessuna spillata.</div>';
+    $('st-tot').textContent = n + ' spillate fatte · ' + A.euro(tot) + ' (ultime 80)';
+  }
+  $('st-agg').onclick = caricaStorico;
+
+  /* ---------- CLIENTI ---------- */
+  var tCerca = null;
+  $('cerca').oninput = function () { clearTimeout(tCerca); tCerca = setTimeout(caricaClienti, 300); };
+  function minutiAChiusura() { var d = new Date(), f = new Date(d); f.setHours(6, 0, 0, 0); if (f <= d) f.setDate(f.getDate() + 1); return Math.ceil((f - d) / 60000); }
+  async function caricaClienti() {
+    var q = $('cerca').value.trim(), box = $('lista-clienti');
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    var l = await A.rpc('staff_clienti_cerca', { p_testo: q });
+    box.innerHTML = l.length ? '' : '<div class="vuoto">Nessun risultato.</div>';
+    l.forEach(function (c) {
+      var bloccato = c.bloccato_fino && new Date(c.bloccato_fino) > new Date();
+      var card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '10px';
+      card.innerHTML =
+        '<div class="riga"><div><div class="nome" style="font-size:18px">' + esc(c.nome || '(senza nome)') + '</div>' +
+        '<div class="sub">' + (c.tipo === 'tessera' ? 'Tessera ' + esc(c.id) + ' · ' : '') + 'Saldo ' + A.euro(c.saldo_cents) + ' · ultima ora ' + c.ultima_ora + (c.limite_ora != null ? '/' + c.limite_ora : '') + ' drink</div></div>' +
+        '<div style="display:grid;gap:4px;justify-items:end"><span class="tag ' + (c.eta_verificata ? 'fatta' : 'attesa') + '">' + (c.eta_verificata ? '18+ verificato' : 'età da verificare') + '</span>' +
+        (bloccato ? '<span class="tag annullata">in pausa fino alle ' + new Date(c.bloccato_fino).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</span>' : '') + '</div></div>' +
+        '<div class="bottoni"></div>' +
+        '<div class="griglia2" style="margin-top:8px"><input placeholder="Ricarica €" inputmode="decimal" class="ric-imp"><select class="ric-met"><option value="contanti">Contanti</option><option value="pos">POS</option></select></div>' +
+        '<div class="bottoni"><button class="b giallo ric-ok">Ricarica</button></div>';
+      var bt = card.querySelector('.bottoni');
+      function btn(t, cls, args, msg) {
+        var b = document.createElement('button'); b.className = 'b ' + (cls || ''); b.textContent = t;
+        b.onclick = async function () { await chiama('staff_cliente_imposta', Object.assign({ p_tipo: c.tipo, p_id: c.id, p_eta_verificata: null, p_blocco_minuti: null, p_limite_ora: null, p_limite_predefinito: false }, args), msg); caricaClienti(); };
+        bt.appendChild(b);
+      }
+      btn(c.eta_verificata ? 'Togli 18+' : 'Documento visto: 18+', c.eta_verificata ? '' : 'verde', { p_eta_verificata: !c.eta_verificata }, 'Aggiornato');
+      if (bloccato) btn('Sblocca', 'verde', { p_blocco_minuti: 0 }, 'Sbloccato');
+      else { btn('Pausa 1 ora', 'rosso', { p_blocco_minuti: 60 }, 'In pausa per 1 ora'); btn('Stop per stasera', 'rosso', { p_blocco_minuti: minutiAChiusura() }, 'Fermo fino a chiusura'); }
+      if (c.tipo === 'persona') {
+        var lim = c.limite_ora;
+        btn('Limite −', '', { p_limite_ora: Math.max(0, (lim == null ? 3 : lim) - 1) }, 'Limite aggiornato');
+        btn('Limite +', '', { p_limite_ora: Math.min(50, (lim == null ? 3 : lim) + 1) }, 'Limite aggiornato');
+        if (lim != null) btn('Limite normale', '', { p_limite_predefinito: true }, 'Limite predefinito');
+      }
+      card.querySelector('.ric-ok').onclick = async function () {
+        var cc = centesimi(card.querySelector('.ric-imp').value); if (!cc) { toast('Importo?', true); return; }
+        var met = card.querySelector('.ric-met').value;
+        if (!confirm('Hai incassato ' + A.euro(cc) + ' (' + met + ') da ' + (c.nome || c.id) + '?')) return;
+        await chiama('staff_ricarica', { p_tipo: c.tipo, p_id: c.id, p_importo_cents: cc, p_metodo: met, p_etichetta: null, p_eta_verificata: null }, 'Ricaricato ' + A.euro(cc));
+        caricaClienti();
+      };
+      box.appendChild(card);
+    });
+  }
+  $('nt-ok').onclick = async function () {
+    var uid = $('nt-uid').value.trim(), cc = centesimi($('nt-imp').value);
+    if (!uid) { toast('Manca il seriale', true); return; }
+    if (!cc) { toast('Importo?', true); return; }
+    if (!confirm('Hai incassato ' + A.euro(cc) + ' (' + $('nt-met').value + ')?')) return;
+    await chiama('staff_ricarica', { p_tipo: 'tessera', p_id: uid, p_importo_cents: cc, p_metodo: $('nt-met').value, p_etichetta: $('nt-etich').value.trim() || null, p_eta_verificata: $('nt-eta').checked }, 'Tessera attiva · ' + A.euro(cc));
+    $('cerca').value = uid; caricaClienti();
+    ['nt-uid', 'nt-etich', 'nt-imp'].forEach(function (i) { $(i).value = ''; }); $('nt-eta').checked = false;
+  };
+
+  /* ---------- IMPOSTAZIONI ---------- */
+  async function caricaImp() {
+    var r = await A.rpc('staff_impostazioni', { p_limite_ora_default: null, p_secondi_conferma: null });
+    $('im-lim').value = r.limite_ora_default; $('im-sec').value = r.secondi_conferma;
+  }
+  $('im-salva').onclick = async function () {
+    await chiama('staff_impostazioni', { p_limite_ora_default: parseInt($('im-lim').value, 10), p_secondi_conferma: parseInt($('im-sec').value, 10) }, 'Impostazioni salvate');
+  };
+
+  /* ---------- avvio ---------- */
+  async function aggiorna() {
+    try {
+      if (vistaOra === 'spine') await caricaSpine();
+      else if (vistaOra === 'storico') await caricaStorico();
+      else if (vistaOra === 'imp') await caricaImp();
+    } catch (e) { /* già mostrato */ }
+  }
+  (async function () {
+    try { await A.rpc('staff_spine'); }
+    catch (e) {
+      $('fuori').style.display = 'block';
+      $('fuori-t').textContent = (await A.connesso()) ? A.messaggio(e) : 'Accedi con un account dello staff.';
+      return;
+    }
+    $('dentro').style.display = 'block';
+    aggiorna();
+    setInterval(function () { if (vistaOra === 'spine' || vistaOra === 'storico') aggiorna(); }, 2500);
+  })();
+})();
+</script>
+</body>
+</html>

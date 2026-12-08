@@ -515,7 +515,26 @@ function goHome() {
   currentUser = null; currentFlow = null; cart = {};
   show('s-home');
 }
+/* Il totem si identifica con codice + chiave segreta del dispositivo
+   (creati dal pannello staff, spine-staff.html). Si impostano una volta
+   aprendo totem.html?dispositivo=T1&chiave=... e restano salvati. */
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get('dispositivo') && q.get('chiave')) {
+    localStorage.setItem('camon_totem', JSON.stringify({ codice: q.get('dispositivo').toUpperCase(), chiave: q.get('chiave') }));
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+function totemDispositivo() {
+  try { return JSON.parse(localStorage.getItem('camon_totem') || 'null'); } catch (e) { return null; }
+}
 async function rpc(fn, params) {
+  if (fn === 'nfc_lookup' || fn === 'nfc_spend' || fn === 'nfc_recharge') {
+    const d = totemDispositivo();
+    if (!d) throw new Error('Totem non configurato: apri totem.html?dispositivo=CODICE&chiave=CHIAVE (dal pannello staff)');
+    fn = 'disp_' + fn;
+    params = Object.assign({ p_codice: d.codice, p_chiave: d.chiave }, params);
+  }
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
