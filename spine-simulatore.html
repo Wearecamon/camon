@@ -3,77 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CamOn · Simulatore spillatore</title>
+<title>CamOn · Simulatore spillatore (reverse tap)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=VT323&display=swap">
 <style>
-  /* Fa esattamente quello che farà la centralina ESP32 (spillatore-esp32/):
-     chiede al server ogni secondo, legge tessere, pulsante, valvola, misuratore. */
+  /* Fa quello che farà la centralina (spillatore-esp32/), con la stessa logica
+     del banco di prova reverse_tap_test: relè che abilita la spina, bobina che si
+     accende quando il bicchiere è appoggiato, flussometro, fine fusto, selettore a chiave. */
   :root { --brand: #F7CC49; --bg: #0B0B0C; --riga: rgba(255,255,255,.12); --testo: #F4F1EA; --smorto: rgba(244,241,234,.55); --ok: #4ADE80; --ko: #FF5A4E; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--testo); font-family: Manrope, system-ui, sans-serif; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 4% 4% 6%; gap: 14px; }
+  body { background: var(--bg); color: var(--testo); font-family: Manrope, system-ui, sans-serif; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 4% 4% 6%; gap: 12px; }
   .titolo { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--smorto); font-weight: 800; align-self: stretch; display: flex; justify-content: space-between; }
   .titolo b { color: var(--brand); }
 
-  .colonna { width: min(100%, 300px); background: linear-gradient(90deg, #2a2a2e, #3c3c42 45%, #26262a); border-radius: 18px 18px 8px 8px; padding: 16px 14px 0; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-  .colonna::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; border-radius: 18px 18px 0 0; background: repeating-linear-gradient(-45deg, var(--brand) 0 9px, #111 9px 18px); }
-  .display { background: #0d1a10; border: 2px solid #000; border-radius: 6px; padding: 8px 10px; font-family: VT323, monospace; font-size: 21px; line-height: 1.05; color: #8dff9e; min-height: 62px; text-shadow: 0 0 6px rgba(141,255,158,.5); white-space: pre-line; }
+  .torre { width: min(100%, 300px); background: linear-gradient(90deg, #2a2a2e, #3c3c42 45%, #26262a); border-radius: 18px 18px 6px 6px; padding: 16px 14px 12px; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .torre::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; border-radius: 18px 18px 0 0; background: repeating-linear-gradient(-45deg, var(--brand) 0 9px, #111 9px 18px); }
+  .display { background: #0d1a10; border: 2px solid #000; border-radius: 6px; padding: 8px 10px; font-family: VT323, monospace; font-size: 21px; line-height: 1.05; color: #8dff9e; min-height: 64px; text-shadow: 0 0 6px rgba(141,255,158,.5); white-space: pre-line; }
   .display.ko { color: #ff8c84; text-shadow: 0 0 6px rgba(255,90,78,.5); }
-  .riga2 { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px; gap: 10px; }
-  .lettore { flex: 1; border: 1.5px dashed rgba(255,255,255,.3); border-radius: 10px; padding: 8px; text-align: center; font-size: 10px; letter-spacing: .14em; color: var(--smorto); font-weight: 800; }
-  .lettore .onde { font-size: 20px; letter-spacing: 0; color: #9ab; }
-  .pulsante { width: 70px; height: 70px; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle at 40% 35%, #555, #2b2b2b 60%, #1a1a1a); box-shadow: 0 0 0 5px #151515, 0 6px 0 #000; transition: transform .08s; font-family: Anton; font-size: 11px; color: #777; letter-spacing: .08em; }
-  .pulsante.acceso { background: radial-gradient(circle at 40% 35%, #ffe38a, var(--brand) 55%, #a8841d); color: #3a2c00; animation: pulsa 1s ease-in-out infinite; }
-  .pulsante:active { transform: translateY(4px); box-shadow: 0 0 0 5px #151515, 0 2px 0 #000; }
-  @keyframes pulsa { 50% { box-shadow: 0 0 0 5px #151515, 0 6px 0 #000, 0 0 26px rgba(247,204,73,.75); } }
-  .rubinetto { margin: 4px auto 0; width: 46px; height: 46px; background: linear-gradient(90deg, #888, #ddd, #888); border-radius: 6px 6px 14px 14px; position: relative; }
-  .rubinetto::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 12px; height: 16px; transform: translateX(-50%); background: linear-gradient(90deg, #777, #ccc, #777); border-radius: 0 0 4px 4px; }
-  .getto { width: 7px; height: 0; margin: 14px auto 0; background: linear-gradient(#f9d65e, #e2a722); transition: height .25s; }
-  .getto.on { height: 96px; }
-  .vano { height: 150px; display: flex; align-items: flex-end; justify-content: center; position: relative; margin-top: -96px; }
-  .bicchiere { width: 76px; height: 108px; border: 3px solid rgba(255,255,255,.8); border-top: 0; position: relative; overflow: hidden; clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%); cursor: pointer; transition: opacity .2s, transform .3s; }
-  .bicchiere.via { opacity: .15; transform: translateX(60px); }
+  .lettore { margin-top: 12px; border: 1.5px dashed rgba(255,255,255,.3); border-radius: 10px; padding: 8px; text-align: center; font-size: 10px; letter-spacing: .14em; color: var(--smorto); font-weight: 800; }
+  .lettore .onde { font-size: 18px; letter-spacing: 0; color: #9ab; }
+
+  /* banco con la base reverse tap */
+  .banco { width: min(100%, 300px); height: 190px; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+  .piano { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(#3a3a3f, #232326); border-radius: 6px; }
+  .base { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; border-radius: 50%; background: radial-gradient(ellipse at center, #777 0 18%, #2b2b2b 19% 46%, #555 47% 100%); box-shadow: 0 0 0 3px #222; }
+  .anello { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid transparent; transition: border-color .3s, box-shadow .3s; }
+  .anello.pronta { border-color: var(--ok); box-shadow: 0 0 18px var(--ok); animation: respira 1.4s ease-in-out infinite; }
+  .anello.spilla { border-color: var(--brand); box-shadow: 0 0 22px var(--brand); }
+  .anello.ko { border-color: var(--ko); box-shadow: 0 0 14px var(--ko); }
+  @keyframes respira { 50% { box-shadow: 0 0 4px var(--ok); } }
+  .bicchiere { position: absolute; bottom: 26px; width: 84px; height: 124px; border: 3px solid rgba(255,255,255,.82); border-top: 0; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); overflow: hidden; cursor: pointer; transition: left .45s cubic-bezier(.65,0,.25,1), bottom .45s; left: calc(50% - 42px); }
+  .bicchiere.fuori { left: calc(100% - 88px); bottom: 26px; }
+  .bicchiere::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 20px; height: 5px; transform: translateX(-50%); background: #666; border-radius: 3px 3px 0 0; } /* disco magnetico sul fondo */
   .birra { position: absolute; inset: auto 0 0; height: 0; background: linear-gradient(#f9d65e, #e2a722); }
   .birra::before { content: ""; position: absolute; inset: -10px 0 auto; height: 11px; background: #fff8e6; border-radius: 40% 40% 0 0; }
-  .griglia { height: 12px; margin: 0 -14px; background: repeating-linear-gradient(90deg, #444 0 6px, #222 6px 9px); border-radius: 0 0 8px 8px; }
+  .fontana { position: absolute; left: 50%; bottom: 0; width: 10px; height: 0; transform: translateX(-50%); background: radial-gradient(ellipse at bottom, rgba(255,255,255,.7), transparent 70%); transition: height .2s; }
+  .fontana.on { height: 60%; }
+  .aiuto { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--smorto); font-weight: 700; }
 
   .pannello { width: min(100%, 300px); display: grid; gap: 8px; }
-  .pannello h4 { font-size: 10px; letter-spacing: .18em; color: var(--smorto); text-transform: uppercase; margin-top: 4px; }
-  .tess { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tess button, .pannello input, .pannello .b { border: 1px solid var(--riga); background: #161618; color: var(--testo); border-radius: 10px; padding: 9px 11px; font: 700 12px Manrope; cursor: pointer; }
-  .tess button:hover { border-color: var(--brand); }
-  .pannello input { width: 100%; cursor: text; }
-  .stato { display: flex; gap: 10px; font-size: 11px; color: var(--smorto); font-weight: 700; flex-wrap: wrap; }
-  .stato span b { color: var(--testo); }
-  .log { font: 11px/1.4 ui-monospace, Consolas, monospace; color: var(--smorto); max-height: 120px; overflow: auto; background: #111; border-radius: 8px; padding: 8px; border: 1px solid var(--riga); }
+  .pannello h4 { font-size: 10px; letter-spacing: .18em; color: var(--smorto); text-transform: uppercase; margin-top: 4px; display: flex; gap: 8px; align-items: center; }
+  .riga { display: flex; gap: 6px; flex-wrap: wrap; }
+  .b, .pannello input { border: 1px solid var(--riga); background: #161618; color: var(--testo); border-radius: 10px; padding: 9px 11px; font: 700 12px Manrope; cursor: pointer; }
+  .b:hover { border-color: var(--brand); }
+  .b.giallo { background: var(--brand); color: #111; border-color: var(--brand); }
+  .b.on { background: rgba(255,90,78,.18); border-color: var(--ko); color: #ffc2bc; }
+  .pannello input { flex: 1; cursor: text; }
+  .stato { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 11px; color: var(--smorto); font-weight: 700; }
+  .stato b { color: var(--testo); }
+  .log { font: 11px/1.4 ui-monospace, Consolas, monospace; color: var(--smorto); max-height: 110px; overflow: auto; background: #111; border-radius: 8px; padding: 8px; border: 1px solid var(--riga); white-space: pre-wrap; }
   .imp { display: none; gap: 6px; }
   .imp.on { display: grid; }
 </style>
 </head>
 <body>
-  <div class="titolo"><span><b>Spillatore</b> · simulatore</span><span id="rete">…</span></div>
+  <div class="titolo"><span><b>Spillatore</b> · reverse tap</span><span id="rete">…</span></div>
 
-  <div class="colonna">
+  <div class="torre">
     <div class="display" id="display">AVVIO…</div>
-    <div class="riga2">
-      <div class="lettore"><div class="onde">)))</div>LETTORE NFC</div>
-      <button class="pulsante" id="pulsante" title="Pulsante sullo spillatore">PREMI</button>
-    </div>
-    <div class="rubinetto"></div>
-    <div class="getto" id="getto"></div>
-    <div class="vano"><div class="bicchiere" id="bicchiere" title="Tocca per togliere/mettere il bicchiere"><div class="birra" id="birra"></div></div></div>
-    <div class="griglia"></div>
+    <div class="lettore"><div class="onde">)))</div>LETTORE NFC · TAG PER IL TELEFONO</div>
+  </div>
+
+  <div class="banco">
+    <div class="aiuto" id="aiuto">Tocca il bicchiere per appoggiarlo sulla base</div>
+    <div class="piano"></div>
+    <div class="base"><div class="anello" id="anello"></div></div>
+    <div class="bicchiere fuori" id="bicchiere" title="Tocca per appoggiare / sollevare"><div class="birra" id="birra"></div><div class="fontana" id="fontana"></div></div>
   </div>
 
   <div class="pannello">
-    <div class="stato"><span>Valvola: <b id="valvola">chiusa</b></span><span>Flusso: <b id="ml">0 ml</b></span><span>Bicchiere: <b id="bic">sotto</b></span></div>
+    <div class="stato">
+      <span>Relè: <b id="s-rele">aperto</b></span><span>Bobina: <b id="s-bobina">spenta</b></span>
+      <span>Flussometro: <b id="s-ml">0 ml</b></span><span>Bicchiere: <b id="s-bic">di lato</b></span>
+    </div>
     <h4>Appoggia una tessera al lettore</h4>
-    <div class="tess" id="tessere"></div>
-    <div style="display:flex;gap:6px"><input id="uid" placeholder="Seriale tessera, es. 04AABB"><button class="b" id="b-uid">Appoggia</button></div>
+    <div class="riga" id="tessere"></div>
+    <div class="riga"><input id="uid" placeholder="Seriale tessera, es. 04AABB"><button class="b" id="b-uid">Appoggia</button></div>
+    <h4>Sensori</h4>
+    <div class="riga">
+      <button class="b" id="b-fusto">Fine fusto: pieno</button>
+      <button class="b" id="b-chiave">Selettore a chiave: normale</button>
+    </div>
     <h4>Collegamento <button class="b" id="b-imp" style="padding:3px 8px;font-size:10px">modifica</button></h4>
     <div class="imp" id="imp">
       <input id="i-cod" placeholder="Codice spillatore, es. S1">
       <input id="i-key" placeholder="Chiave segreta (dal pannello staff)">
-      <button class="b" id="b-salva">Salva e collega</button>
+      <button class="b giallo" id="b-salva">Salva e collega</button>
     </div>
     <div class="log" id="log"></div>
   </div>
@@ -88,51 +102,80 @@
   var KEY = qs.get('k') || localStorage.getItem('spina_sim_key_' + COD) || '';
   $('i-cod').value = COD; $('i-key').value = KEY;
 
-  // stesse costanti della centralina vera
-  var ML_AL_SECONDO = 85;     // portata della valvola
+  // stesse costanti della centralina
+  var ML_AL_SECONDO = 110;      // il reverse tap riempie una media in ~4 s
+  var PAUSA_MAX_MS = 3000;      // bicchiere sollevato: tempo per riappoggiarlo
   var POLL_MS = 1000;
 
-  var stato = { erogazione: null, valvola: false, ml: 0, porzione: 400, bicchiere: true, attivo: true, bevanda: '', prezzo: null, online: false, messaggio: null, msgFino: 0 };
+  var st = {
+    online: false, attivo: true, bevanda: '', prezzo: null, porzione: 400,
+    erogazione: null,          // richiesta aperta dal server (attesa)
+    sessione: null,            // spillata in corso: { id, avviata, ml, spentaDa }
+    rele: false, bicchiere: false, fustoVuoto: false, libera: false,
+    mlLibera: 0, msg: null, msgFino: 0
+  };
 
   function log(t) { var d = new Date().toTimeString().slice(0, 8); $('log').textContent = d + '  ' + t + '\n' + $('log').textContent.slice(0, 3000); }
-  function messaggio(t, ko, ms) { stato.messaggio = { t: t, ko: !!ko }; stato.msgFino = Date.now() + (ms || 3500); disegna(); }
+  function messaggio(t, ko, ms) { st.msg = { t: t, ko: !!ko }; st.msgFino = Date.now() + (ms || 3000); disegna(); }
+  function bobina() { return st.rele && st.bicchiere && !st.fustoVuoto; }   // il reverse tap eroga solo così
 
   function disegna() {
-    var d = $('display'), e = stato.erogazione, t, ko = false;
-    if (stato.messaggio && Date.now() < stato.msgFino) { t = stato.messaggio.t; ko = stato.messaggio.ko; }
-    else if (!stato.online) { t = 'NESSUNA RETE\nriprovo…'; ko = true; }
-    else if (!stato.attivo) { t = 'FUORI SERVIZIO\nchiedi al banco'; ko = true; }
-    else if (stato.valvola) t = 'SPILLO… ' + Math.round(stato.ml) + ' ml\ntieni il bicchiere';
-    else if (e && e.stato === 'attesa') t = 'BICCHIERE SOTTO\nE PREMI  · ' + e.secondi + 's\n' + (e.canale === 'staff' ? 'pagato al banco' : A.euro(e.prezzo_cents));
-    else t = (stato.bevanda || 'CAMON').toUpperCase() + '\n' + A.euro(stato.prezzo) + '\navvicina tel. o tessera';
-    d.textContent = t; d.classList.toggle('ko', ko);
-    $('pulsante').classList.toggle('acceso', !!(e && e.stato === 'attesa' && !stato.valvola));
-    $('valvola').textContent = stato.valvola ? 'APERTA' : 'chiusa';
-    $('valvola').style.color = stato.valvola ? 'var(--ok)' : '';
-    $('ml').textContent = Math.round(stato.ml) + ' ml';
-    $('getto').classList.toggle('on', stato.valvola && stato.bicchiere);
-    $('bic').textContent = stato.bicchiere ? 'sotto' : 'tolto';
-    $('bicchiere').classList.toggle('via', !stato.bicchiere);
-    $('birra').style.height = Math.min(92, stato.ml / stato.porzione * 92) + '%';
-    $('rete').textContent = stato.online ? '● ' + COD + ' collegato' : '○ ' + COD + ' offline';
-    $('rete').style.color = stato.online ? 'var(--ok)' : 'var(--ko)';
+    var t, ko = false, s = st.sessione, e = st.erogazione;
+    if (st.msg && Date.now() < st.msgFino) { t = st.msg.t; ko = st.msg.ko; }
+    else if (!st.online) { t = 'NESSUNA RETE\nspina bloccata'; ko = true; }
+    else if (st.libera) t = 'EROGAZIONE LIBERA\n(selettore a chiave)';
+    else if (st.fustoVuoto) { t = 'FUSTO VUOTO\nchiama il banco'; ko = true; }
+    else if (!st.attivo) { t = 'FUORI SERVIZIO\nchiedi al banco'; ko = true; }
+    else if (s && bobina()) t = 'SPILLO… ' + Math.round(s.ml) + ' ml';
+    else if (s && s.spentaDa) t = 'RIAPPOGGIA ENTRO ' + Math.max(0, Math.ceil((PAUSA_MAX_MS - (Date.now() - s.spentaDa)) / 1000)) + 's\n' + Math.round(s.ml) + ' ml';
+    else if (e && e.stato === 'attesa') t = 'APPOGGIA IL BICCHIERE\nsi riempie da solo · ' + e.secondi + 's\n' + (e.canale === 'staff' ? 'pagato al banco' : A.euro(e.prezzo_cents));
+    else t = (st.bevanda || 'CAMON').toUpperCase() + '  ' + A.euro(st.prezzo) + '\navvicina telefono\no tessera';
+    $('display').textContent = t; $('display').classList.toggle('ko', ko);
+
+    var an = $('anello'); an.className = 'anello';
+    if (bobina()) an.classList.add('spilla');
+    else if (st.rele) an.classList.add('pronta');
+    else if (!st.online || st.fustoVuoto) an.classList.add('ko');
+
+    $('s-rele').textContent = st.rele ? 'CHIUSO (abilitata)' : 'aperto (bloccata)';
+    $('s-rele').style.color = st.rele ? 'var(--ok)' : '';
+    $('s-bobina').textContent = bobina() ? 'ACCESA' : 'spenta';
+    $('s-bobina').style.color = bobina() ? 'var(--brand)' : '';
+    var ml = s ? s.ml : (st.libera ? st.mlLibera : (st.ultimoMl || 0));
+    $('s-ml').textContent = Math.round(ml) + ' ml';
+    $('s-bic').textContent = st.bicchiere ? 'sulla base' : 'di lato';
+    $('bicchiere').classList.toggle('fuori', !st.bicchiere);
+    $('fontana').classList.toggle('on', bobina());
+    $('birra').style.height = Math.min(90, ml / st.porzione * 90) + '%';
+    $('aiuto').textContent = st.bicchiere ? 'Tocca il bicchiere per sollevarlo' : 'Tocca il bicchiere per appoggiarlo sulla base';
+    $('rete').textContent = st.online ? '● ' + COD + ' collegato' : '○ ' + COD + ' offline';
+    $('rete').style.color = st.online ? 'var(--ok)' : 'var(--ko)';
+    $('b-fusto').textContent = 'Fine fusto: ' + (st.fustoVuoto ? 'VUOTO' : 'pieno'); $('b-fusto').classList.toggle('on', st.fustoVuoto);
+    $('b-chiave').textContent = 'Selettore a chiave: ' + (st.libera ? 'LIBERA' : 'normale'); $('b-chiave').classList.toggle('on', st.libera);
   }
 
+  function rele(chiudi) { st.rele = chiudi; }
+
+  /* ---------- server ---------- */
   async function poll() {
     try {
-      var r = await A.rpc('disp_poll', { p_codice: COD, p_chiave: KEY }, 'dispositivo');
-      if (!stato.online) log('collegato al server');
-      stato.online = true; stato.attivo = r.attivo; stato.bevanda = r.bevanda; stato.prezzo = r.prezzo_cents; stato.porzione = r.ml_porzione;
-      var prima = stato.erogazione && stato.erogazione.id;
-      if (!stato.valvola) stato.erogazione = r.erogazione;
-      if (r.erogazione && r.erogazione.id !== prima && r.erogazione.stato === 'attesa') {
-        log('richiesta ' + r.erogazione.canale + ' → pulsante acceso');
-        if (!stato.valvola) { stato.ml = 0; }
+      var r = await A.rpc('disp_poll', { p_codice: COD, p_chiave: KEY, p_fusto_vuoto: st.fustoVuoto, p_libera: st.libera }, 'dispositivo');
+      if (!st.online) log('collegato al server');
+      st.online = true; st.attivo = r.attivo; st.bevanda = r.bevanda; st.prezzo = r.prezzo_cents;
+      if (!st.sessione) st.porzione = r.ml_porzione;
+      if (st.libera) { rele(true); st.erogazione = null; }
+      else if (!st.sessione) {
+        var prima = st.erogazione && st.erogazione.id;
+        st.erogazione = r.erogazione && r.erogazione.stato === 'attesa' ? r.erogazione : null;
+        if (st.erogazione && st.erogazione.id !== prima) { log('pagamento ok (' + st.erogazione.canale + '): relè CHIUSO'); st.ultimoMl = 0; }
+        if (!st.erogazione && prima) log('richiesta scaduta o annullata: relè aperto');
+        rele(!!st.erogazione && !st.fustoVuoto);
       }
-    } catch (e) {
-      if (stato.online || !$('log').textContent) log('server: ' + A.messaggio(e));
-      stato.online = false;
-      if (A.codice(e) === 'DISPOSITIVO_NON_VALIDO') { $('imp').classList.add('on'); }
+    } catch (err) {
+      if (st.online || !$('log').textContent) log('server: ' + A.messaggio(err));
+      st.online = false;
+      if (!st.sessione && !st.libera) { rele(false); st.erogazione = null; }   // senza rete: bloccata
+      if (A.codice(err) === 'DISPOSITIVO_NON_VALIDO') $('imp').classList.add('on');
     }
     disegna();
   }
@@ -141,75 +184,92 @@
     uid = (uid || '').trim().toUpperCase();
     if (!uid) return;
     log('tessera ' + uid);
-    if (stato.valvola) return;
+    if (st.sessione || st.libera) return;
+    if (st.fustoVuoto) { messaggio('FUSTO VUOTO\nchiama il banco', true); return; }
     try {
       var e = await A.rpc('disp_tessera', { p_codice: COD, p_chiave: KEY, p_uid: uid }, 'dispositivo');
-      stato.erogazione = e; stato.ml = 0;
-      messaggio('OK ' + uid.slice(-4) + '\nora bicchiere\ne pulsante', false, 1600);
-    } catch (err) {
-      log('rifiutata: ' + A.codice(err));
-      messaggio(testoBreve(err), true);
-    }
+      st.erogazione = e; st.ultimoMl = 0; rele(true);
+      log('pagamento ok (tessera): relè CHIUSO');
+      messaggio('OK ' + uid.slice(-4) + '\nappoggia il bicchiere', false, 1500);
+    } catch (err) { log('rifiutata: ' + A.codice(err)); messaggio(testoBreve(err), true); }
   }
   function testoBreve(err) {
     var c = A.codice(err);
     return ({ SALDO_INSUFFICIENTE: 'SALDO\nINSUFFICIENTE', ETA_DA_VERIFICARE: 'ETA DA VERIFICARE\npassa in cassa', BLOCCATO: 'IN PAUSA\npassa dal banco',
               LIMITE_ORA: 'LIMITE ORARIO\nriprova piu tardi', TESSERA_SCONOSCIUTA: 'TESSERA\nNON RICONOSCIUTA', TESSERA_DISATTIVATA: 'TESSERA\nDISATTIVATA',
-              SPINA_OCCUPATA: 'OCCUPATO\nattendi', SPINA_FUORI_SERVIZIO: 'FUORI SERVIZIO' })[c] || 'ERRORE\n' + (c || 'rete');
+              SPINA_OCCUPATA: 'OCCUPATO\nattendi', SPINA_FUORI_SERVIZIO: 'FUORI SERVIZIO', SPINA_FUSTO_VUOTO: 'FUSTO VUOTO' })[c] || 'ERRORE\n' + (c || 'rete');
   }
 
-  $('pulsante').onclick = async function () {
-    var e = stato.erogazione;
-    if (stato.valvola) { chiudi('pulsante premuto'); return; }       // secondo tocco = stop
-    if (!e || e.stato !== 'attesa') { messaggio('AVVICINA PRIMA\ntelefono o tessera', true, 1800); return; }
-    if (!stato.bicchiere) { messaggio('METTI IL\nBICCHIERE SOTTO', true, 1800); return; }
-    try {
-      var r = await A.rpc('disp_pulsante', { p_codice: COD, p_chiave: KEY, p_id: e.id }, 'dispositivo');
-      if (r.errore) { log('rifiutata: ' + r.errore); stato.erogazione = null; messaggio(testoBreve(new Error(r.errore)), true); return; }
-      log('addebitata ' + A.euro(r.prezzo_cents) + ' → valvola aperta');
-      stato.erogazione = r; stato.porzione = r.ml_porzione || stato.porzione; stato.ml = 0; stato.valvola = true;
-      scorri();
-    } catch (err) { log('rifiutata: ' + A.codice(err)); stato.erogazione = null; messaggio(testoBreve(err), true); }
-  };
-
-  var ultimo = 0;
-  function scorri() {
-    ultimo = performance.now();
-    (function passo(t) {
-      if (!stato.valvola) return;
-      var dt = (t - ultimo) / 1000; ultimo = t;
-      stato.ml += ML_AL_SECONDO * dt;               // gli impulsi del misuratore di flusso
-      if (stato.ml >= stato.porzione) { stato.ml = stato.porzione; chiudi('porzione completa'); return; }
-      disegna();
-      requestAnimationFrame(passo);
-    })(ultimo);
-  }
-
-  async function chiudi(perche) {
-    stato.valvola = false;
-    var e = stato.erogazione, ml = Math.round(stato.ml);
-    log('valvola chiusa (' + perche + '), ' + ml + ' ml');
-    disegna();
+  /* ---------- la spina ---------- */
+  // la bobina si accende (bicchiere appoggiato con relè chiuso): parte la spillata
+  async function bobinaAccesa() {
+    if (st.libera) return;
+    var s = st.sessione;
+    if (s) { s.spentaDa = 0; log('bicchiere riappoggiato: riprende'); return; }
+    var e = st.erogazione;
     if (!e) return;
-    for (var i = 0; i < 5; i++) {   // la fine va comunicata: riprova se la rete manca
-      try { await A.rpc('disp_fine', { p_codice: COD, p_chiave: KEY, p_id: e.id, p_ml: ml }, 'dispositivo'); break; }
+    s = st.sessione = { id: e.id, ml: 0, spentaDa: 0 };
+    st.porzione = st.porzione || 400;
+    log('bobina ACCESA: sta erogando → addebito');
+    try {
+      var r = await A.rpc('disp_avvia', { p_codice: COD, p_chiave: KEY, p_id: e.id }, 'dispositivo');
+      if (r.errore) { log('rifiutata: ' + r.errore); rele(false); st.sessione = null; st.erogazione = null; messaggio(testoBreve(new Error(r.errore)), true); return; }
+      st.porzione = r.ml_porzione || st.porzione;
+      log('addebitata ' + A.euro(r.prezzo_cents));
+    } catch (err) {
+      log('addebito non riuscito: ' + A.messaggio(err) + ' → relè aperto');
+      rele(false); st.sessione = null; st.erogazione = null; messaggio(testoBreve(err), true);
+    }
+  }
+
+  async function fine(motivo) {
+    var s = st.sessione; if (!s) return;
+    st.sessione = null; st.erogazione = null; rele(false);
+    var ml = Math.round(s.ml); st.ultimoMl = ml;
+    log('relè APERTO (' + motivo + '), ' + ml + ' ml');
+    disegna();
+    for (var i = 0; i < 5; i++) {
+      try { await A.rpc('disp_fine', { p_codice: COD, p_chiave: KEY, p_id: s.id, p_ml: ml, p_motivo: motivo }, 'dispositivo'); break; }
       catch (err) { log('fine non inviata: ' + A.messaggio(err)); await new Promise(function (r) { setTimeout(r, 1000); }); }
     }
-    stato.erogazione = null;
-    var tolto = perche === 'bicchiere tolto';
-    messaggio((tolto ? 'STOP: BICCHIERE\nTOLTO · ' : 'SALUTE!\n') + ml + ' ml', tolto, 2500);
-    setTimeout(function () { stato.ml = 0; disegna(); }, 2600);
+    if (motivo === 'dose') messaggio('PIENO! ' + ml + ' ml\nsolleva il bicchiere', false, 3500);
+    else if (motivo === 'fusto_vuoto') messaggio('FUSTO FINITO\n' + ml + ' ml · rimborso al banco', true, 4000);
+    else messaggio('FATTO · ' + ml + ' ml', false, 2500);
   }
 
-  $('bicchiere').onclick = function () {
-    stato.bicchiere = !stato.bicchiere;
-    if (!stato.bicchiere && stato.valvola) chiudi('bicchiere tolto');   // sensore: niente sprechi
-    disegna();
-  };
+  // ciclo veloce: flussometro e controlli, come il loop() della centralina
+  var ultimo = performance.now(), bobinaPrima = false;
+  function ciclo(t) {
+    var dt = Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
+    var b = bobina();
+    if (b && !bobinaPrima) bobinaAccesa();
+    if (!b && bobinaPrima && st.sessione) { st.sessione.spentaDa = Date.now(); log('bobina SPENTA (bicchiere sollevato)'); }
+    bobinaPrima = b;
 
-  // tessere di prova
+    if (b && st.libera) st.mlLibera = Math.min(st.porzione, st.mlLibera + ML_AL_SECONDO * dt);
+    if (!st.bicchiere && st.libera) st.mlLibera = 0;
+    var s = st.sessione;
+    if (s) {
+      if (b) s.ml += ML_AL_SECONDO * dt;
+      if (s.ml >= st.porzione) { s.ml = st.porzione; fine('dose'); }
+      else if (st.fustoVuoto) fine('fusto_vuoto');
+      else if (s.spentaDa && Date.now() - s.spentaDa >= PAUSA_MAX_MS) fine(s.ml > 0 ? 'bicchiere_tolto' : 'bicchiere_tolto');
+    }
+    if (!st.bicchiere && !st.sessione && !st.erogazione) st.ultimoMl = 0;
+    disegna();
+    requestAnimationFrame(ciclo);
+  }
+
+  /* ---------- comandi ---------- */
+  $('bicchiere').onclick = function () { st.bicchiere = !st.bicchiere; };
+  $('b-fusto').onclick = function () { st.fustoVuoto = !st.fustoVuoto; log('fine fusto: ' + (st.fustoVuoto ? 'VUOTO' : 'pieno')); if (st.fustoVuoto && !st.sessione) rele(false); poll(); };
+  $('b-chiave').onclick = function () {
+    st.libera = !st.libera; log('selettore a chiave: ' + (st.libera ? 'EROGAZIONE LIBERA, relè chiuso' : 'normale, relè aperto'));
+    if (st.libera) { if (st.sessione) fine('selettore'); rele(true); } else { rele(false); st.mlLibera = 0; }
+    poll();
+  };
   [['04AABB', 'Braccialetto 12'], ['04CCDD', 'Tessera di Luca'], ['04FFFF', 'Sconosciuta']].forEach(function (t) {
-    var b = document.createElement('button'); b.textContent = t[1]; b.title = t[0];
+    var b = document.createElement('button'); b.className = 'b'; b.textContent = t[1]; b.title = t[0];
     b.onclick = function () { tessera(t[0]); }; $('tessere').appendChild(b);
   });
   $('b-uid').onclick = function () { tessera($('uid').value); };
@@ -217,12 +277,12 @@
   $('b-salva').onclick = function () {
     COD = $('i-cod').value.trim().toUpperCase(); KEY = $('i-key').value.trim();
     localStorage.setItem('spina_sim_cod', COD); localStorage.setItem('spina_sim_key_' + COD, KEY);
-    stato.online = false; log('collego ' + COD + '…'); poll();
+    st.online = false; log('collego ' + COD + '…'); poll();
   };
   if (!KEY) $('imp').classList.add('on');
 
   poll(); setInterval(poll, POLL_MS);
-  setInterval(disegna, 500);
+  requestAnimationFrame(ciclo);
 })();
 </script>
 </body>

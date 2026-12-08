@@ -35,7 +35,7 @@
   .btn.sec { background: transparent; color: var(--smorto); border: 1.5px solid var(--riga); box-shadow: none; font-size: 16px; padding: 14px; }
   .nota { font-size: 13px; color: var(--smorto); text-align: center; line-height: 1.45; }
 
-  /* passo: premi il pulsante */
+  /* passo: appoggia il bicchiere */
   .passo { display: none; flex-direction: column; align-items: center; text-align: center; gap: 4%; flex: 1; justify-content: center; }
   .passo.on { display: flex; }
   .passo h2 { font-family: Anton, sans-serif; font-size: clamp(28px, 9vw, 40px); text-transform: uppercase; line-height: 1; }
@@ -47,9 +47,9 @@
   .anello .giro { stroke: var(--brand); stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
   .anello .sec { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 54px; }
   .anello .sec small { font-family: Manrope; font-size: 11px; letter-spacing: .2em; color: var(--smorto); font-weight: 800; }
-  .pulsantino { width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe38a, var(--brand) 55%, #a8841d); box-shadow: 0 0 0 6px #222, 0 0 0 7px var(--riga), 0 0 30px rgba(247,204,73,.5);
-              animation: pulsa 1.1s ease-in-out infinite; }
-  @keyframes pulsa { 50% { box-shadow: 0 0 0 6px #222, 0 0 0 7px var(--riga), 0 0 8px rgba(247,204,73,.15); } }
+  .base-verde { width: 120px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse at center, #777 0 18%, #2b2b2b 19% 46%, #555 47% 100%);
+              box-shadow: 0 0 0 4px #4ADE80, 0 0 26px #4ADE80; animation: respira 1.3s ease-in-out infinite; }
+  @keyframes respira { 50% { box-shadow: 0 0 0 4px #4ADE80, 0 0 6px rgba(74,222,128,.3); } }
 
   /* bicchiere che si riempie */
   .bicchiere { width: 30vw; max-width: 130px; aspect-ratio: .72; border: 3px solid rgba(255,255,255,.75); border-top: 0; border-radius: 0 0 16px 16px; position: relative; overflow: hidden; clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%); }
@@ -80,27 +80,27 @@
       <div class="avviso" id="avviso"></div>
       <button class="btn" id="b-conferma" disabled>Conferma</button>
       <a class="btn sec nascosto" id="b-accedi" href="camon.html" style="text-align:center;text-decoration:none">Accedi a CamOn</a>
-      <div class="nota" id="nota">Dopo la conferma hai pochi secondi per mettere il bicchiere e premere il pulsante sullo spillatore.</div>
+      <div class="nota" id="nota">Dopo la conferma appoggi il bicchiere sulla spina: si riempie da solo dal basso. Paghi solo quando inizia a spillare.</div>
     </div>
   </div>
 
-  <!-- premi il pulsante -->
+  <!-- appoggia il bicchiere -->
   <div class="passo" id="vista-attesa">
     <div class="anello">
       <svg viewBox="0 0 100 100"><circle class="fondo" cx="50" cy="50" r="44"/><circle class="giro" id="giro" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
-      <div class="sec"><span id="secondi">20</span><small>SECONDI</small></div>
+      <div class="sec"><span id="secondi">60</span><small>SECONDI</small></div>
     </div>
-    <h2>Bicchiere sotto<br>e premi il pulsante</h2>
-    <p>Il pulsante giallo sullo spillatore <b id="a-num"></b> lampeggia. L'addebito parte solo quando lo premi.</p>
-    <div class="pulsantino"></div>
+    <h2>Appoggia il bicchiere<br>sulla spina</h2>
+    <p>La base dello spillatore <b id="a-num"></b> è accesa in verde: appoggia il bicchiere e si riempie da solo. Paghi solo quando inizia a spillare.</p>
+    <div class="base-verde"></div>
     <button class="btn sec" id="b-annulla" style="max-width:240px">Annulla</button>
   </div>
 
   <!-- sta spillando -->
   <div class="passo" id="vista-spilla">
     <div class="bicchiere"><div class="birra" id="birra"></div></div>
-    <h2>Sto spillando…</h2>
-    <p>Tieni il bicchiere sotto finché la valvola si chiude.</p>
+    <h2>Si riempie…</h2>
+    <p>Quando è pieno la spina si ferma da sola: solleva il bicchiere e salute.</p>
   </div>
 
   <!-- fatto / errore -->
@@ -156,7 +156,8 @@
 
     // controlli "gentili" prima di chiedere (quelli veri li fa il server)
     var motivo = '';
-    if (!info.attivo) motivo = A.messaggio('SPINA_FUORI_SERVIZIO');
+    if (info.fusto_vuoto) motivo = A.messaggio('SPINA_FUSTO_VUOTO');
+    else if (!info.attivo) motivo = A.messaggio('SPINA_FUORI_SERVIZIO');
     else if (!info.online) motivo = A.messaggio('SPINA_OFFLINE');
     else if (io.bloccato) motivo = A.messaggio('BLOCCATO');
     else if (info.alcolica && !io.eta_verificata) motivo = A.messaggio('ETA_DA_VERIFICARE');
@@ -187,7 +188,7 @@
   };
   $('b-ancora').onclick = function () { ferma(); aperta = null; vista('scheda'); carica(); };
 
-  var totale = 20;
+  var totale = 60;
   function mostra(e) {
     if (e.stato === 'attesa') {
       if (e.secondi > totale) totale = e.secondi;
@@ -203,13 +204,18 @@
       var bene = e.stato === 'fatta';
       $('vista-esito').classList.toggle('male', !bene);
       $('e-icona').textContent = bene ? '✓' : '!';
-      if (bene) {
+      if (bene && e.da_rimborsare) {
+        $('vista-esito').classList.add('male');
+        $('e-icona').textContent = '!';
+        $('e-titolo').textContent = 'Fusto finito';
+        $('e-testo').textContent = (e.ml ? 'Sono usciti ' + e.ml + ' ml. ' : '') + 'Passa dal banco: ti rimborsiamo o ti spilliamo il resto.';
+      } else if (bene) {
         $('e-titolo').textContent = 'Salute!';
         $('e-testo').textContent = (e.ml ? e.ml + ' ml spillati · ' : '') + 'Addebitati ' + A.euro(e.prezzo_cents) +
           (e.saldo_cents != null ? ' · Saldo ' + A.euro(e.saldo_cents) : '');
       } else if (e.stato === 'scaduta') {
         $('e-titolo').textContent = 'Tempo scaduto';
-        $('e-testo').textContent = 'Nessun addebito. Riavvicina il telefono quando sei pronto.';
+        $('e-testo').textContent = 'Non hai appoggiato il bicchiere in tempo: nessun addebito. Riavvicina il telefono quando sei pronto.';
       } else {
         $('e-titolo').textContent = 'Annullata';
         $('e-testo').textContent = (e.nota === 'saldo insufficiente' ? A.messaggio('SALDO_INSUFFICIENTE') : (e.nota || 'La spillata è stata annullata.')) + ' Nessun addebito.';

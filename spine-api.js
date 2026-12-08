@@ -76,6 +76,7 @@
     SPINA_SCONOSCIUTA:    'Questo spillatore non esiste. Riprova ad avvicinare il telefono.',
     SPINA_OFFLINE:        'Lo spillatore non è collegato in questo momento. Chiedi al banco.',
     SPINA_FUORI_SERVIZIO: 'Spillatore fermo. Chiedi al banco.',
+    SPINA_FUSTO_VUOTO:    'Fusto finito: lo stiamo cambiando. Riprova tra qualche minuto o prova un\'altra spina.',
     SPINA_OCCUPATA:       'Qualcuno sta già usando questo spillatore. Aspetta qualche secondo.',
     ETA_DA_VERIFICARE:    'Prima volta? Passa dalla cassa con un documento: verifichiamo l\'età una volta sola.',
     BLOCCATO:             'Per stasera lo spillatore è in pausa per te. Passa dal banco.',
@@ -92,6 +93,8 @@
     SOLO_STAFF:           'Serve un account dello staff.',
     RICARICA_IN_CASSA:    'Per ora le ricariche si fanno in cassa o al totem.',
     NON_IN_ATTESA:        'Tempo scaduto: riavvicina il telefono o la tessera.',
+    GIA_RIMBORSATA:       'Questa spillata è già stata rimborsata.',
+    NIENTE_DA_RIMBORSARE: 'Niente da rimborsare (pagata al banco o non partita).',
     NON_TROVATA:          'Spillata non trovata.'
   };
   function messaggio(err) {

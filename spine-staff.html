@@ -116,7 +116,7 @@
       <div class="card">
         <div class="griglia2">
           <label>Drink alcolici all'ora (predefinito)<input id="im-lim" inputmode="numeric"></label>
-          <label>Secondi per premere il pulsante<input id="im-sec" inputmode="numeric"></label>
+          <label>Secondi per appoggiare il bicchiere<input id="im-sec" inputmode="numeric"></label>
         </div>
         <div class="bottoni"><button class="b giallo" id="im-salva">Salva</button></div>
         <div class="sub" style="margin-top:10px">Il limite si può cambiare anche per una singola persona dalla scheda Clienti.</div>
@@ -163,14 +163,16 @@
         '<div class="riga"><div><div class="nome"><span class="pall ' + (d.online ? 'ok' : '') + '"></span>' + esc(d.nome) + ' · ' + esc(d.codice) + '</div>' +
         '<div class="sub">' + (d.tipo === 'totem' ? 'Totem' : esc(d.bevanda || '—') + ' · ' + A.euro(d.prezzo_cents) + ' · ' + d.ml_porzione + ' ml' + (d.alcolica ? ' · 18+' : '')) +
         (d.tipo === 'spina' ? ' · oggi ' + d.oggi : '') + '</div></div>' +
-        '<span class="tag ' + (d.attivo ? 'fatta' : 'annullata') + '">' + (d.attivo ? 'attivo' : 'fermo') + '</span></div>' +
-        (ap ? '<div class="aperta">In corso: ' + (ap.stato === 'attesa' ? 'aspetta il pulsante (' + ap.secondi + ' s)' : 'sta spillando') + ' · ' + esc(ap.canale) + (ap.nota ? ' · ' + esc(ap.nota) : '') + '</div>' : '') +
+        '<div style="display:grid;gap:4px;justify-items:end"><span class="tag ' + (d.attivo ? 'fatta' : 'annullata') + '">' + (d.attivo ? 'attivo' : 'fermo') + '</span>' +
+        (d.fusto_vuoto ? '<span class="tag annullata">fusto vuoto</span>' : '') + (d.libera ? '<span class="tag attesa">erogazione libera</span>' : '') + '</div></div>' +
+        (ap ? '<div class="aperta">In corso: ' + (ap.stato === 'attesa' ? 'aspetta il bicchiere (' + ap.secondi + ' s)' : 'sta spillando') + ' · ' + esc(ap.canale) + (ap.nota ? ' · ' + esc(ap.nota) : '') + '</div>' : '') +
         '<div class="bottoni"></div>';
       var bt = c.querySelector('.bottoni');
       function btn(t, cls, fn, dis) { var b = document.createElement('button'); b.className = 'b ' + (cls || ''); b.textContent = t; b.disabled = !!dis; b.onclick = fn; bt.appendChild(b); }
       if (d.tipo === 'spina') {
-        btn('Contanti', 'giallo', function () { eroga(d, 'contanti'); }, !d.attivo || ap);
-        btn('POS', 'giallo', function () { eroga(d, 'pos'); }, !d.attivo || ap);
+        var nonPuo = !d.attivo || ap || d.fusto_vuoto || d.libera;
+        btn('Contanti', 'giallo', function () { eroga(d, 'contanti'); }, nonPuo);
+        btn('POS', 'giallo', function () { eroga(d, 'pos'); }, nonPuo);
         if (ap && ap.stato === 'attesa') btn('Annulla richiesta', 'rosso', async function () { await chiama('staff_annulla', { p_id: ap.id }, 'Annullata'); caricaSpine(); });
         btn(d.attivo ? 'Ferma' : 'Riattiva', d.attivo ? 'rosso' : 'verde', async function () {
           await chiama('staff_spina_attiva', { p_codice: d.codice, p_attivo: !d.attivo }, d.attivo ? 'Spillatore fermato' : 'Spillatore attivo'); caricaSpine();
@@ -181,7 +183,7 @@
     });
   }
   async function eroga(d, metodo) {
-    if (!confirm('Hai incassato ' + A.euro(d.prezzo_cents) + ' in ' + (metodo === 'pos' ? 'POS' : 'contanti') + '?\nLo spillatore ' + d.codice + ' si sblocca: il cliente mette il bicchiere e preme il pulsante.')) return;
+    if (!confirm('Hai incassato ' + A.euro(d.prezzo_cents) + ' in ' + (metodo === 'pos' ? 'POS' : 'contanti') + '?\nLo spillatore ' + d.codice + ' si abilita: il cliente appoggia il bicchiere e si riempie.')) return;
     await chiama('staff_eroga', { p_codice: d.codice, p_metodo: metodo, p_nota: null }, d.codice + ' sbloccato');
     caricaSpine();
   }
@@ -237,7 +239,12 @@
       var r = document.createElement('div'); r.className = 'riga';
       var ora = new Date(e.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
       r.innerHTML = '<div><b>' + esc(e.chi) + '</b> · ' + esc(e.dispositivo) + '<div class="sub">' + ora + ' · ' + esc(e.bevanda || '') + ' · ' + esc(e.pagamento) + (e.ml != null ? ' · ' + e.ml + ' ml' : '') + (e.nota ? ' · ' + esc(e.nota) : '') + '</div></div>' +
-        '<div style="text-align:right"><span class="tag ' + e.stato + '">' + e.stato.replace('_', ' ') + '</span><div class="sub">' + A.euro(e.prezzo_cents) + '</div></div>';
+        '<div style="text-align:right"><span class="tag ' + e.stato + '">' + e.stato.replace('_', ' ') + '</span><div class="sub">' + A.euro(e.prezzo_cents) + (e.rimborsata ? ' · rimborsata' : '') + '</div></div>';
+      if (e.da_rimborsare) {
+        var rb = document.createElement('button'); rb.className = 'b rosso'; rb.style.marginTop = '6px'; rb.textContent = 'Rimborsa ' + A.euro(e.prezzo_cents);
+        rb.onclick = async function () { if (!confirm('Rimborsare ' + A.euro(e.prezzo_cents) + ' a ' + e.chi + '?')) return; await chiama('staff_rimborsa', { p_id: e.id }, 'Rimborsata'); caricaStorico(); };
+        r.firstChild.appendChild(rb);
+      }
       box.appendChild(r);
     });
     if (!l.length) box.innerHTML = '<div class="vuoto">Ancora nessuna spillata.</div>';

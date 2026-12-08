@@ -1,28 +1,25 @@
 /* ============================================================
-   CamOn · centralina spillatore (ESP32) — BOZZA DI PARTENZA
-   NON ancora provata su una scheda vera: va compilata e collaudata
-   al banco prima di collegare una valvola sotto pressione.
+   CamOn · centralina spillatore REVERSE TAP (ESP32) — BOZZA
+   Parte dal banco di prova reverse_tap_test.ino (stessi pin, stessa
+   logica di relè/bobina/flussometro/fine fusto/selettore) e aggiunge
+   il collegamento al server. NON ancora compilata né provata: prima
+   di metterla sotto pressione va collaudata al banco.
 
-   Fa la stessa cosa di spine-simulatore.html:
-     - ogni secondo chiede al server se c'è una spillata da fare (disp_poll)
-     - legge tessere/braccialetti con il PN532 (disp_tessera)
-     - pulsante premuto + bicchiere sotto -> disp_pulsante -> apre la valvola
-     - conta i ml con il misuratore di flusso, chiude a porzione finita
-       o se il bicchiere viene tolto o se si ripreme il pulsante -> disp_fine
-     - senza rete o senza risposta: la valvola resta CHIUSA
+   Come funziona (uguale a spine-simulatore.html):
+     - ogni secondo chiede al server se qualcuno ha pagato (disp_poll),
+       e intanto gli dice se il fusto è vuoto o il selettore è su "libera"
+     - tessera al lettore -> disp_tessera
+     - pagato -> relè CHIUSO: la spina è abilitata
+     - il cliente appoggia il bicchiere -> la bobina del reverse tap si
+       accende -> disp_avvia: QUI si addebita (se fallisce: relè aperto)
+     - fine sessione (relè aperto + disp_fine con i ml del flussometro):
+         dose raggiunta / bicchiere tolto da 3 s / fusto vuoto /
+         tempo massimo
+     - pagato ma nessun bicchiere entro il tempo: il server scade la
+       richiesta, nessun addebito, relè aperto
+     - senza rete: relè APERTO (spina bloccata), tranne erogazione libera
 
-   Librerie (Gestione librerie di Arduino IDE):
-     - ArduinoJson (Benoit Blanchon) 7.x
-     - Adafruit PN532
-   Scheda: "ESP32 Dev Module".
-
-   Collegamenti (cambiabili qui sotto):
-     PN532 (modalità I2C) SDA 21, SCL 22, IRQ 4, RST 5
-     Relè/MOSFET elettrovalvola  -> PIN_VALVOLA (HIGH = aperta)
-     Pulsante (a massa)          -> PIN_PULSANTE (pull-up interno)
-     LED del pulsante            -> PIN_LED
-     Misuratore di flusso (impulsi) -> PIN_FLUSSO
-     Sensore bicchiere IR (LOW = bicchiere presente) -> PIN_BICCHIERE
+   Librerie: ArduinoJson 7.x, Adafruit PN532.  Scheda: ESP32 Dev Module.
    ============================================================ */
 
 #include <WiFi.h>
@@ -40,39 +37,68 @@ const char* SUPABASE_KEY  = "sb_publishable_7iZyVXYEmYL6Ne1nf5R9Cg_gTgrMKWv";  /
 const char* CODICE        = "S1";                    // dal pannello staff
 const char* CHIAVE        = "INCOLLA-QUI-LA-CHIAVE"; // dal pannello staff (segreta!)
 
-// ---------- PIN ----------
-const int PIN_VALVOLA   = 26;
-const int PIN_PULSANTE  = 27;
-const int PIN_LED       = 25;
-const int PIN_FLUSSO    = 34;
-const int PIN_BICCHIERE = 33;
-const int PN532_IRQ = 4, PN532_RST = 5;
+// ---------- PIN (come il banco di prova) ----------
+const int PIN_RELE   = 26;   // IN del relè (ponticello su H: HIGH = relè chiuso = spina abilitata)
+const int PIN_BOBINA = 27;   // V1 dell'optoisolatore sulla bobina del reverse tap
+const int PIN_FLUSSO = 25;   // flussometro -> 47k -> D25
+const int PIN_FUSTO  = 32;   // a GND = fusto vuoto
+const int PIN_LIBERA = 33;   // a GND = erogazione libera (selettore a chiave)
+// PN532 in I2C su D21 (SDA) e D22 (SCL), senza IRQ e RESET
 
 // ---------- TARATURA ----------
-const float IMPULSI_PER_LITRO = 450.0;   // YF-S201 circa 450; tarare con un bicchiere graduato
-const unsigned long POLL_MS   = 1000;
-const unsigned long MAX_EROGAZIONE_MS = 60000;  // sicurezza: oltre questo chiude comunque
-const bool USA_SENSORE_BICCHIERE = true;
+const float    IMPULSI_PER_LITRO = 450.0;  // da tarare con il comando "z" del banco di prova
+const bool     BOBINA_ATTIVA_BASSA = true; // come "i" nel banco di prova
+const uint32_t PAUSA_MAX_MS = 3000;        // bicchiere sollevato: tempo per riappoggiarlo
+const uint32_t TEMPO_MAX_MS = 30000;       // sicurezza: bobina accesa in tutto
+const uint32_t STABILE_MS   = 40;          // anti-rimbalzo
+const uint32_t POLL_MS      = 1000;
 
-Adafruit_PN532 nfc(PN532_IRQ, PN532_RST);
-volatile unsigned long impulsi = 0;
-void IRAM_ATTR suImpulso() { impulsi++; }
+Adafruit_PN532 nfc(-1, -1);
+bool nfcPresente = false;
 
-String idErogazione = "";     // richiesta in attesa del pulsante
-bool valvolaAperta = false;
-int porzioneMl = 400;
-unsigned long aperturaMs = 0, ultimoPoll = 0;
-String ultimoUid = ""; unsigned long ultimoUidMs = 0;
-
-// ------------------------------------------------------------
-void valvola(bool apri) {
-  digitalWrite(PIN_VALVOLA, apri ? HIGH : LOW);
-  valvolaAperta = apri;
+// ---------- flussometro ----------
+volatile uint32_t impulsi = 0;
+volatile uint32_t ultimoImpulsoUs = 0;
+// Sicurezza: la dose si ferma QUI, dentro il conteggio degli impulsi, così
+// funziona anche mentre la scheda è bloccata ad aspettare il server.
+volatile bool     doseAttiva = false;
+volatile uint32_t doseFinoA = 0;
+void IRAM_ATTR suImpulso() {
+  uint32_t ora = micros();
+  if (ora - ultimoImpulsoUs >= 1000) {
+    impulsi = impulsi + 1; ultimoImpulsoUs = ora;
+    if (doseAttiva && impulsi >= doseFinoA) { digitalWrite(26 /* PIN_RELE */, LOW); doseAttiva = false; }
+  }
 }
-bool bicchiereSotto() { return !USA_SENSORE_BICCHIERE || digitalRead(PIN_BICCHIERE) == LOW; }
-int mlErogati() { return (int)(impulsi * 1000.0 / IMPULSI_PER_LITRO); }
 
-// chiamata al server: POST /rest/v1/rpc/<fn> con JSON, risposta JSON
+// ---------- ingressi con anti-rimbalzo ----------
+struct Ingresso { int pin; bool basso; bool grezzo; uint32_t cambio; };
+Ingresso inBobina = {PIN_BOBINA, false, false, 0};
+Ingresso inFusto  = {PIN_FUSTO,  false, false, 0};
+Ingresso inLibera = {PIN_LIBERA, false, false, 0};
+bool aggiorna(Ingresso &in) {
+  bool g = digitalRead(in.pin) == LOW;
+  uint32_t ora = millis();
+  if (g != in.grezzo) { in.grezzo = g; in.cambio = ora; }
+  if (g != in.basso && ora - in.cambio >= STABILE_MS) { in.basso = g; return true; }
+  return false;
+}
+bool bobinaAccesa()    { return BOBINA_ATTIVA_BASSA ? inBobina.basso : !inBobina.basso; }
+bool fustoVuoto()      { return inFusto.basso; }
+bool selettoreLibero() { return inLibera.basso; }
+
+// ---------- stato ----------
+String idRichiesta = "";     // pagato, in attesa del bicchiere
+String idSessione  = "";     // spillata partita (addebitata)
+int    doseMl = 400;
+uint32_t impulsiInizio = 0, tempoBobinaMs = 0, bobinaAccesaDa = 0, bobinaSpentaDa = 0, ultimoPoll = 0;
+bool online = false;
+
+void rele(bool chiudi) { digitalWrite(PIN_RELE, chiudi ? HIGH : LOW); }
+int mlSessione() { return (int)((impulsi - impulsiInizio) * 1000.0 / IMPULSI_PER_LITRO); }
+void mostra(const String& t) { Serial.println("[display] " + t); }   // TODO: display OLED/LCD
+
+// ---------- server ----------
 bool rpc(const char* fn, JsonDocument& args, JsonDocument& risposta, String& errore) {
   if (WiFi.status() != WL_CONNECTED) { errore = "rete"; return false; }
   WiFiClientSecure client;
@@ -90,116 +116,167 @@ bool rpc(const char* fn, JsonDocument& args, JsonDocument& risposta, String& err
   String testo = http.getString();
   http.end();
   if (codice <= 0) { errore = "rete"; return false; }
-  if (codice >= 300) {
-    JsonDocument e; deserializeJson(e, testo);
-    errore = e["message"] | testo;
-    return false;
-  }
+  if (codice >= 300) { JsonDocument e; deserializeJson(e, testo); errore = e["message"] | testo; return false; }
   if (deserializeJson(risposta, testo)) { errore = "json"; return false; }
   return true;
 }
 
-void mostra(const String& riga) { Serial.println("[display] " + riga); }  // TODO: display LCD/OLED
-
-// ------------------------------------------------------------
 void poll() {
   JsonDocument a, r; String err;
-  if (!rpc("disp_poll", a, r, err)) { mostra("NESSUNA RETE"); idErogazione = ""; return; }
-  if (!(r["attivo"] | false)) { mostra("FUORI SERVIZIO"); idErogazione = ""; return; }
-  porzioneMl = r["ml_porzione"] | 400;
+  a["p_fusto_vuoto"] = fustoVuoto();
+  a["p_libera"] = selettoreLibero();
+  online = rpc("disp_poll", a, r, err);
+  if (selettoreLibero()) return;                      // erogazione libera: decide la chiave
+  if (idSessione != "") return;                       // sta spillando: non toccare il relè
+  if (!online) { idRichiesta = ""; rele(false); mostra("NESSUNA RETE - spina bloccata"); return; }
+  doseMl = r["ml_porzione"] | 400;
   JsonVariant e = r["erogazione"];
-  if (!e.isNull() && String((const char*)e["stato"]) == "attesa") {
-    idErogazione = (const char*)e["id"];
-    mostra("BICCHIERE SOTTO E PREMI " + String((int)(e["secondi"] | 0)) + "s");
+  if (!e.isNull() && String((const char*)e["stato"]) == "attesa" && !fustoVuoto()) {
+    if (idRichiesta == "") Serial.println("Pagamento OK: rele' CHIUSO, si puo' spillare");
+    idRichiesta = (const char*)e["id"];
+    rele(true);
+    mostra("APPOGGIA IL BICCHIERE " + String((int)(e["secondi"] | 0)) + "s");
   } else {
-    idErogazione = "";
-    mostra(String((const char*)(r["bevanda"] | "CAMON")) + " - avvicina tel. o tessera");
+    if (idRichiesta != "") Serial.println("Richiesta scaduta o annullata: rele' aperto");
+    idRichiesta = "";
+    rele(false);
+    if (fustoVuoto()) mostra("FUSTO VUOTO");
+    else if (!(r["attivo"] | false)) mostra("FUORI SERVIZIO");
+    else mostra(String((const char*)(r["bevanda"] | "CAMON")) + " - avvicina telefono o tessera");
   }
 }
 
 void tessera(const String& uid) {
+  if (idSessione != "" || selettoreLibero()) return;
+  if (fustoVuoto()) { mostra("FUSTO VUOTO"); return; }
   JsonDocument a, r; String err;
   a["p_uid"] = uid;
   if (!rpc("disp_tessera", a, r, err)) { mostra("RIFIUTATA: " + err); return; }
-  idErogazione = (const char*)r["id"];
-  mostra("OK - bicchiere e pulsante");
+  idRichiesta = (const char*)r["id"];
+  rele(true);
+  mostra("OK - APPOGGIA IL BICCHIERE");
 }
 
-void pulsante() {
-  if (valvolaAperta) { chiudi("pulsante"); return; }          // secondo tocco = stop
-  if (idErogazione == "") { mostra("AVVICINA PRIMA TEL. O TESSERA"); return; }
-  if (!bicchiereSotto()) { mostra("METTI IL BICCHIERE"); return; }
+// la bobina si è accesa con una richiesta pagata: parte la spillata e si addebita
+void avvia() {
+  idSessione = idRichiesta; idRichiesta = "";
+  noInterrupts();
+  impulsiInizio = impulsi;
+  doseFinoA = impulsiInizio + (uint32_t)(doseMl * IMPULSI_PER_LITRO / 1000.0);
+  doseAttiva = true;
+  interrupts();
+  tempoBobinaMs = 0; bobinaAccesaDa = millis(); bobinaSpentaDa = 0;
   JsonDocument a, r; String err;
-  a["p_id"] = idErogazione;
-  if (!rpc("disp_pulsante", a, r, err)) { mostra("RIFIUTATA: " + err); idErogazione = ""; return; }
-  if (!r["errore"].isNull()) { mostra("SALDO INSUFFICIENTE"); idErogazione = ""; return; }
-  porzioneMl = r["ml_porzione"] | porzioneMl;
-  noInterrupts(); impulsi = 0; interrupts();
-  aperturaMs = millis();
-  valvola(true);                       // l'addebito è già avvenuto sul server
+  a["p_id"] = idSessione;
+  if (!rpc("disp_avvia", a, r, err) || !r["errore"].isNull()) {
+    doseAttiva = false;
+    rele(false);                                       // addebito non riuscito: si ferma subito
+    mostra("RIFIUTATA: " + (err.length() ? err : String((const char*)r["errore"])));
+    idSessione = "";
+    return;
+  }
+  doseMl = r["ml_porzione"] | doseMl;
+  noInterrupts(); doseFinoA = impulsiInizio + (uint32_t)(doseMl * IMPULSI_PER_LITRO / 1000.0); interrupts();
   mostra("SPILLO...");
 }
 
-void chiudi(const char* perche) {
-  valvola(false);                      // prima si chiude, poi si parla col server
-  int ml = mlErogati();
-  mostra(String("CHIUSA (") + perche + ") " + ml + " ml");
-  for (int i = 0; i < 5; i++) {        // la fine va comunicata: riprova
+void fine(const char* motivo) {
+  doseAttiva = false;
+  rele(false);                                         // prima si blocca la spina, poi il server
+  if (bobinaAccesaDa) { tempoBobinaMs += millis() - bobinaAccesaDa; bobinaAccesaDa = 0; }
+  int ml = mlSessione();
+  Serial.printf("Rele' APERTO (%s), %d ml, bobina %lu ms\n", motivo, ml, (unsigned long)tempoBobinaMs);
+  for (int i = 0; i < 5; i++) {                        // la fine va comunicata: riprova
     JsonDocument a, r; String err;
-    a["p_id"] = idErogazione; a["p_ml"] = ml;
+    a["p_id"] = idSessione; a["p_ml"] = ml; a["p_motivo"] = motivo;
     if (rpc("disp_fine", a, r, err)) break;
     delay(1000);
   }
-  idErogazione = "";
+  idSessione = "";
+  if (String(motivo) == "dose") mostra("PIENO! solleva il bicchiere");
+  else if (String(motivo) == "fusto_vuoto") mostra("FUSTO FINITO - rimborso al banco");
+  else mostra("FATTO");
 }
 
-// ------------------------------------------------------------
-void setup() {
-  Serial.begin(115200);
-  pinMode(PIN_VALVOLA, OUTPUT); valvola(false);
-  pinMode(PIN_PULSANTE, INPUT_PULLUP);
-  pinMode(PIN_LED, OUTPUT);
-  pinMode(PIN_BICCHIERE, INPUT_PULLUP);
-  pinMode(PIN_FLUSSO, INPUT);
-  attachInterrupt(digitalPinToInterrupt(PIN_FLUSSO), suImpulso, FALLING);
+void gestisciBobina(bool cambiata) {
+  if (!cambiata || selettoreLibero()) return;
+  if (bobinaAccesa()) {
+    if (idSessione != "") { bobinaAccesaDa = millis(); bobinaSpentaDa = 0; }      // riappoggiato
+    else if (idRichiesta != "") avvia();                                       // primo appoggio
+  } else if (idSessione != "" && bobinaAccesaDa) {
+    tempoBobinaMs += millis() - bobinaAccesaDa; bobinaAccesaDa = 0; bobinaSpentaDa = millis();
+    mostra("RIAPPOGGIA ENTRO 3s");
+  }
+}
 
+void gestisciSessione() {
+  if (idSessione == "") return;
+  uint32_t tempo = tempoBobinaMs + (bobinaAccesaDa ? millis() - bobinaAccesaDa : 0);
+  if (fustoVuoto())                                        fine("fusto_vuoto");
+  else if (mlSessione() >= doseMl)                         fine("dose");
+  else if (tempo >= TEMPO_MAX_MS)                          fine("tempo");
+  else if (!bobinaAccesaDa && bobinaSpentaDa && millis() - bobinaSpentaDa >= PAUSA_MAX_MS) fine("bicchiere_tolto");
+}
+
+void gestisciSelettore(bool cambiato) {
+  if (!cambiato) return;
+  if (selettoreLibero()) {
+    if (idSessione != "") fine("selettore");
+    idRichiesta = "";
+    rele(true);
+    mostra("EROGAZIONE LIBERA (chiave)");
+  } else {
+    rele(false);
+    mostra("Selettore normale");
+  }
+  ultimoPoll = 0;   // avvisa subito il server
+}
+
+// ---------- tessera ----------
+uint8_t ultimoUid[7]; uint8_t ultimoUidLen = 0; uint32_t ultimaTessera = 0, ultimaLetturaNfc = 0;
+void controllaTessera() {
+  if (!nfcPresente || millis() - ultimaLetturaNfc < 250) return;
+  ultimaLetturaNfc = millis();
+  uint8_t uid[7]; uint8_t len = 0;
+  if (!nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A, uid, &len, 50)) return;
+  bool stessa = len == ultimoUidLen && memcmp(uid, ultimoUid, len) == 0;
+  if (stessa && millis() - ultimaTessera < 3000) return;   // tessera lasciata appoggiata
+  memcpy(ultimoUid, uid, len); ultimoUidLen = len; ultimaTessera = millis();
+  String s = ""; for (uint8_t i = 0; i < len; i++) { if (uid[i] < 16) s += "0"; s += String(uid[i], HEX); }
+  s.toUpperCase();
+  tessera(s);
+}
+
+// ---------- avvio ----------
+void setup() {
+  pinMode(PIN_RELE, OUTPUT); rele(false);
+  pinMode(PIN_BOBINA, INPUT_PULLUP);
+  pinMode(PIN_FUSTO, INPUT_PULLUP);
+  pinMode(PIN_LIBERA, INPUT_PULLUP);
+  pinMode(PIN_FLUSSO, INPUT);
+  attachInterrupt(digitalPinToInterrupt(PIN_FLUSSO), suImpulso, RISING);
+  Serial.begin(115200);
+  delay(500);
+  Serial.println("=== CamOn - spillatore reverse tap ===");
+
+  Wire.begin(21, 22);
   nfc.begin();
-  if (!nfc.getFirmwareVersion()) mostra("LETTORE NFC NON TROVATO");
-  nfc.SAMConfig();
+  if (nfc.getFirmwareVersion()) { nfcPresente = true; nfc.SAMConfig(); }
+  else Serial.println("Lettore NFC non trovato");
+
+  for (Ingresso *in : {&inBobina, &inFusto, &inLibera}) { in->grezzo = in->basso = digitalRead(in->pin) == LOW; in->cambio = millis(); }
+  if (selettoreLibero()) gestisciSelettore(true);
 
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_NOME, WIFI_PASSWORD);
-  mostra("CONNESSIONE...");
 }
 
-bool pulsantePrima = HIGH; unsigned long pulsanteMs = 0;
-
 void loop() {
-  // 1) valvola aperta: controlli di sicurezza continui
-  if (valvolaAperta) {
-    if (mlErogati() >= porzioneMl)                    chiudi("porzione");
-    else if (!bicchiereSotto())                       chiudi("bicchiere tolto");
-    else if (millis() - aperturaMs > MAX_EROGAZIONE_MS) chiudi("tempo massimo");
-  }
-
-  // 2) pulsante (con antirimbalzo)
-  bool p = digitalRead(PIN_PULSANTE);
-  if (p == LOW && pulsantePrima == HIGH && millis() - pulsanteMs > 250) { pulsanteMs = millis(); pulsante(); }
-  pulsantePrima = p;
-
-  // 3) LED: lampeggia quando aspetta il pulsante, fisso mentre spilla
-  digitalWrite(PIN_LED, valvolaAperta ? HIGH : (idErogazione != "" ? ((millis() / 400) % 2) : LOW));
-
-  if (valvolaAperta) return;   // mentre spilla niente rete né lettore: solo sicurezza
-
-  // 4) tessera al lettore (attesa breve per non bloccare il resto)
-  uint8_t uid[7]; uint8_t len = 0;
-  if (nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A, uid, &len, 50)) {
-    String s = ""; for (int i = 0; i < len; i++) { if (uid[i] < 16) s += "0"; s += String(uid[i], HEX); }
-    s.toUpperCase();
-    if (s != ultimoUid || millis() - ultimoUidMs > 3000) { ultimoUid = s; ultimoUidMs = millis(); tessera(s); }
-  }
-
-  // 5) ogni secondo: chiedi al server
+  gestisciBobina(aggiorna(inBobina));
+  aggiorna(inFusto);
+  gestisciSelettore(aggiorna(inLibera));
+  gestisciSessione();
+  if (idSessione != "") return;          // mentre spilla: solo sensori, niente rete né lettore
+  controllaTessera();
   if (millis() - ultimoPoll > POLL_MS) { ultimoPoll = millis(); poll(); }
 }

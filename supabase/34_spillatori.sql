@@ -23,18 +23,22 @@
 --       non usa il telefono (ricarica in cassa)
 --     - limiti: età verificata in cassa, blocco, max drink all'ora
 --
---  Flusso di una spillata:
+--  Flusso di una spillata (spina REVERSE TAP: si riempie dal basso
+--  appoggiando il bicchiere, niente leve né pulsanti):
 --     1. il cliente tocca il tag col telefono -> spina.html?s=S1
---        -> spina_richiedi('S1')         (stato: attesa, 20 s)
+--        -> spina_richiedi('S1')         (stato: attesa, 60 s)
 --        oppure appoggia la tessera -> disp_tessera(...)
 --     2. lo spillatore (che chiede al server ogni secondo con
---        disp_poll) vede la richiesta e accende il pulsante
---     3. bicchiere sotto + pulsante -> disp_pulsante(...)
---        -> qui si addebita, stato: in_corso, la valvola si apre
+--        disp_poll) vede la richiesta e chiude il relè: spina abilitata
+--     3. il cliente appoggia il bicchiere, la bobina si accende e
+--        lo spillatore chiama disp_avvia(...)
+--        -> qui si addebita, stato: in_corso
 --        (se nel frattempo il saldo non basta risponde con
---         "errore": "SALDO_INSUFFICIENTE" e la valvola resta chiusa)
---     4. a fine erogazione disp_fine(..., ml) -> stato: fatta
---     Se nessuno preme entro il tempo: scaduta, nessun addebito.
+--         "errore": "SALDO_INSUFFICIENTE" e lo spillatore riapre il relè)
+--     4. dose raggiunta, oppure bicchiere tolto da 3 secondi:
+--        disp_fine(..., ml) -> stato: fatta
+--     Se nessuno appoggia il bicchiere entro il tempo: scaduta, nessun addebito.
+--     Fusto vuoto a metà: la spillata resta "da rimborsare" per lo staff.
 --
 --  Il prezzo lo decide SEMPRE il server (tabella dispositivi).
 -- ============================================================
@@ -45,7 +49,7 @@
 create table if not exists public.spine_impostazioni (
   id                 smallint primary key default 1 check (id = 1),
   limite_ora_default smallint not null default 3 check (limite_ora_default between 0 and 50),
-  secondi_conferma   smallint not null default 20 check (secondi_conferma between 5 and 120),
+  secondi_conferma   smallint not null default 60 check (secondi_conferma between 10 and 180),
   secondi_erogazione smallint not null default 90 check (secondi_erogazione between 10 and 600)
 );
 insert into public.spine_impostazioni (id) values (1) on conflict do nothing;
@@ -61,8 +65,13 @@ create table if not exists public.dispositivi (
   attivo       boolean not null default true,
   chiave_hash  text not null,                     -- sha256 della chiave segreta
   visto_il     timestamptz,                       -- ultimo contatto del dispositivo
+  fusto_vuoto  boolean not null default false,    -- dal sensore di fine fusto
+  libera       boolean not null default false,    -- selettore a chiave: erogazione libera
   created_at   timestamptz not null default now()
 );
+alter table public.dispositivi
+  add column if not exists fusto_vuoto boolean not null default false,
+  add column if not exists libera      boolean not null default false;
 
 alter table public.profiles
   add column if not exists eta_verificata   boolean not null default false,
@@ -93,8 +102,13 @@ create table if not exists public.erogazioni (
   finita_il     timestamptz,
   ml            integer,
   nota          text,
+  da_rimborsare boolean not null default false,  -- es. fusto finito a metà
+  rimborsata    boolean not null default false,
   created_at    timestamptz not null default now()
 );
+alter table public.erogazioni
+  add column if not exists da_rimborsare boolean not null default false,
+  add column if not exists rimborsata    boolean not null default false;
 -- una sola spillata aperta per spillatore
 create unique index if not exists erogazioni_una_aperta
   on public.erogazioni (dispositivo) where stato in ('attesa', 'in_corso');
@@ -192,7 +206,8 @@ declare
 begin
   select * into imp from public.spine_impostazioni where id = 1;
 
-  if not d.attivo or d.prezzo_cents is null then raise exception 'SPINA_FUORI_SERVIZIO'; end if;
+  if not d.attivo or d.prezzo_cents is null or d.libera then raise exception 'SPINA_FUORI_SERVIZIO'; end if;
+  if d.fusto_vuoto then raise exception 'SPINA_FUSTO_VUOTO'; end if;
   if d.visto_il is null or d.visto_il < now() - interval '20 seconds' then
     raise exception 'SPINA_OFFLINE';
   end if;
@@ -258,7 +273,8 @@ returns jsonb language sql stable as $$
     'id', e.id, 'stato', e.stato, 'canale', e.canale, 'pagamento', e.pagamento,
     'bevanda', e.bevanda, 'prezzo_cents', e.prezzo_cents,
     'secondi', greatest(0, ceil(extract(epoch from (e.scade_il - now()))))::int,
-    'ml', e.ml, 'nota', e.nota)
+    'ml', e.ml, 'nota', e.nota,
+    'da_rimborsare', e.da_rimborsare and not e.rimborsata, 'rimborsata', e.rimborsata)
 $$;
 
 -- ------------------------------------------------------------
@@ -277,7 +293,8 @@ begin
   return jsonb_build_object(
     'codice', d.codice, 'nome', d.nome, 'bevanda', d.bevanda,
     'prezzo_cents', d.prezzo_cents, 'alcolica', d.alcolica, 'ml', d.ml_porzione,
-    'attivo', d.attivo and d.prezzo_cents is not null,
+    'attivo', d.attivo and d.prezzo_cents is not null and not d.libera,
+    'fusto_vuoto', d.fusto_vuoto,
     'online', d.visto_il is not null and d.visto_il > now() - interval '20 seconds',
     'occupata', exists (select 1 from public.erogazioni
                          where dispositivo = d.codice and stato in ('attesa', 'in_corso')),
@@ -349,17 +366,35 @@ end $$;
 -- ------------------------------------------------------------
 
 -- chiamata ogni secondo: "ci sono io" + "c'è qualcosa da fare?"
-create or replace function public.disp_poll(p_codice text, p_chiave text)
+-- p_fusto_vuoto / p_libera: come stanno il sensore di fine fusto e il
+-- selettore a chiave (null = non lo so, lascia com'era)
+drop function if exists public.disp_poll(text, text);
+create or replace function public.disp_poll(
+  p_codice text, p_chiave text,
+  p_fusto_vuoto boolean default null, p_libera boolean default null
+)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare d public.dispositivi; e public.erogazioni;
 begin
   d := public._disp_auth(p_codice, p_chiave, 'spina');
+  if p_fusto_vuoto is not null or p_libera is not null then
+    update public.dispositivi set
+      fusto_vuoto = coalesce(p_fusto_vuoto, fusto_vuoto),
+      libera      = coalesce(p_libera, libera)
+     where codice = d.codice returning * into d;
+    if d.fusto_vuoto or d.libera then
+      update public.erogazioni set stato = 'annullata', finita_il = now(),
+             nota = case when d.fusto_vuoto then 'fusto vuoto' else 'erogazione libera' end
+       where dispositivo = d.codice and stato = 'attesa';
+    end if;
+  end if;
   perform public._spine_pulizia();
   select * into e from public.erogazioni
    where dispositivo = d.codice and stato in ('attesa', 'in_corso');
   return jsonb_build_object(
     'attivo', d.attivo and d.prezzo_cents is not null,
+    'fusto_vuoto', d.fusto_vuoto, 'libera', d.libera,
     'bevanda', d.bevanda, 'prezzo_cents', d.prezzo_cents, 'ml_porzione', d.ml_porzione,
     'erogazione', case when e.id is null then null else public._erogazione_json(e) end);
 end $$;
@@ -395,8 +430,9 @@ begin
   return public._erogazione_json(e);
 end $$;
 
--- bicchiere sotto + pulsante: QUI si addebita e si apre la valvola
-create or replace function public.disp_pulsante(p_codice text, p_chiave text, p_id uuid)
+-- bicchiere appoggiato, la bobina si è accesa: QUI si addebita
+drop function if exists public.disp_pulsante(text, text, uuid);
+create or replace function public.disp_avvia(p_codice text, p_chiave text, p_id uuid)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -442,15 +478,24 @@ begin
   return public._erogazione_json(e) || jsonb_build_object('ml_porzione', d.ml_porzione);
 end $$;
 
--- valvola chiusa: quanto è uscito davvero (dal misuratore di flusso)
-create or replace function public.disp_fine(p_codice text, p_chiave text, p_id uuid, p_ml integer)
+-- spillata finita: quanto è uscito davvero (dal flussometro) e perché.
+-- p_motivo: 'dose' | 'bicchiere_tolto' | 'fusto_vuoto' | 'tempo' | altro
+drop function if exists public.disp_fine(text, text, uuid, integer);
+create or replace function public.disp_fine(
+  p_codice text, p_chiave text, p_id uuid, p_ml integer, p_motivo text default null
+)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare d public.dispositivi; e public.erogazioni;
 begin
   d := public._disp_auth(p_codice, p_chiave, 'spina');
   update public.erogazioni
-     set stato = 'fatta', finita_il = now(), ml = greatest(0, least(coalesce(p_ml, 0), 5000))
+     set stato = 'fatta', finita_il = now(), ml = greatest(0, least(coalesce(p_ml, 0), 5000)),
+         nota = case p_motivo
+                  when 'fusto_vuoto' then 'fusto finito durante la spillata'
+                  when 'tempo'       then 'tempo massimo raggiunto'
+                  else nota end,
+         da_rimborsare = coalesce(p_motivo = 'fusto_vuoto' and pagamento in ('saldo', 'tessera'), false)
    where id = p_id and dispositivo = d.codice and stato = 'in_corso'
   returning * into e;
   if e.id is null then raise exception 'NON_IN_CORSO'; end if;
@@ -561,7 +606,7 @@ begin
     select jsonb_agg(jsonb_build_object(
       'codice', d.codice, 'tipo', d.tipo, 'nome', d.nome, 'bevanda', d.bevanda,
       'prezzo_cents', d.prezzo_cents, 'alcolica', d.alcolica, 'ml_porzione', d.ml_porzione,
-      'attivo', d.attivo,
+      'attivo', d.attivo, 'fusto_vuoto', d.fusto_vuoto, 'libera', d.libera,
       'online', d.visto_il is not null and d.visto_il > now() - interval '20 seconds',
       'visto_il', d.visto_il,
       'aperta', (select public._erogazione_json(e) from public.erogazioni e
@@ -626,7 +671,8 @@ begin
   if p_metodo not in ('contanti', 'pos') then raise exception 'Metodo non valido'; end if;
   select * into d from public.dispositivi where codice = upper(trim(p_codice)) and tipo = 'spina';
   if d.codice is null then raise exception 'SPINA_SCONOSCIUTA'; end if;
-  if not d.attivo or d.prezzo_cents is null then raise exception 'SPINA_FUORI_SERVIZIO'; end if;
+  if not d.attivo or d.prezzo_cents is null or d.libera then raise exception 'SPINA_FUORI_SERVIZIO'; end if;
+  if d.fusto_vuoto then raise exception 'SPINA_FUSTO_VUOTO'; end if;
   e := public._spine_apri(d, 'staff', p_metodo, null, null, auth.uid(), p_nota);
   return public._erogazione_json(e);
 end $$;
@@ -655,6 +701,7 @@ begin
         'id', e.id, 'dispositivo', e.dispositivo, 'canale', e.canale, 'pagamento', e.pagamento,
         'bevanda', e.bevanda, 'prezzo_cents', e.prezzo_cents, 'stato', e.stato, 'ml', e.ml,
         'nota', e.nota, 'created_at', e.created_at,
+        'da_rimborsare', e.da_rimborsare and not e.rimborsata, 'rimborsata', e.rimborsata,
         'chi', coalesce(nullif(trim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), ''),
                         t.etichetta, e.tessera_uid, 'Banco')) as x
         from public.erogazioni e
@@ -795,6 +842,34 @@ begin
   return to_jsonb(imp);
 end $$;
 
+-- rimborso di una spillata (fusto finito a metà, problema allo spillatore…)
+create or replace function public.staff_rimborsa(p_id uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare e public.erogazioni;
+begin
+  perform public._solo_staff();
+  select * into e from public.erogazioni where id = p_id for update;
+  if e.id is null then raise exception 'NON_TROVATA'; end if;
+  if e.rimborsata then raise exception 'GIA_RIMBORSATA'; end if;
+  if e.stato not in ('fatta', 'in_corso') or e.pagamento not in ('saldo', 'tessera') then
+    raise exception 'NIENTE_DA_RIMBORSARE';
+  end if;
+  if e.pagamento = 'saldo' then
+    update public.wallets set balance_cents = balance_cents + e.prezzo_cents, updated_at = now()
+     where user_id = e.user_id;
+    insert into public.transactions (user_id, type, amount_cents, description)
+    values (e.user_id, 'refund', e.prezzo_cents, 'Rimborso spillata: ' || coalesce(e.bevanda, e.dispositivo));
+  else
+    update public.nfc_cards set saldo_cents = saldo_cents + e.prezzo_cents where uid = e.tessera_uid;
+    insert into public.tessere_movimenti (tessera_uid, tipo, importo_cents, descrizione, staff_id)
+    values (e.tessera_uid, 'ricarica', e.prezzo_cents, 'Rimborso spillata', auth.uid());
+  end if;
+  update public.erogazioni set rimborsata = true, da_rimborsare = false,
+         nota = coalesce(nota || ' · ', '') || 'rimborsata'
+   where id = e.id;
+end $$;
+
 -- ------------------------------------------------------------
 -- 7. CHIUSURA DEI BUCHI ESISTENTI
 -- ------------------------------------------------------------
@@ -869,10 +944,10 @@ begin
 
   -- dispositivi (spillatori, totem): chiave pubblica + chiave del dispositivo
   foreach f in array array[
-    'public.disp_poll(text, text)',
+    'public.disp_poll(text, text, boolean, boolean)',
     'public.disp_tessera(text, text, text)',
-    'public.disp_pulsante(text, text, uuid)',
-    'public.disp_fine(text, text, uuid, integer)',
+    'public.disp_avvia(text, text, uuid)',
+    'public.disp_fine(text, text, uuid, integer, text)',
     'public.disp_nfc_lookup(text, text, text)',
     'public.disp_nfc_spend(text, text, text, integer, text)',
     'public.disp_nfc_recharge(text, text, text, integer, text)',
@@ -892,6 +967,7 @@ begin
     'public.staff_spina_attiva(text, boolean)',
     'public.staff_eroga(text, text, text)',
     'public.staff_annulla(uuid)',
+    'public.staff_rimborsa(uuid)',
     'public.staff_erogazioni(integer)',
     'public.staff_clienti_cerca(text)',
     'public.staff_cliente_imposta(text, text, boolean, integer, integer, boolean)',
