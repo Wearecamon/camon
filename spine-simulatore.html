@@ -73,7 +73,7 @@
   <div class="pannello">
     <div class="stato">
       <span>Relè: <b id="s-rele">aperto</b></span><span>Bobina: <b id="s-bobina">spenta</b></span>
-      <span>Flussometro: <b id="s-ml">0 ml</b></span><span>Bicchiere: <b id="s-bic">di lato</b></span>
+      <span>Flussometro: <b id="s-ml">0 ml</b></span><span>Sensore base: <b id="s-bic">vuota</b></span>
     </div>
     <h4>Appoggia una tessera al lettore</h4>
     <div class="riga" id="tessere"></div>
@@ -147,7 +147,7 @@
     $('s-bobina').style.color = bobina() ? 'var(--brand)' : '';
     var ml = s ? s.ml : (st.libera ? st.mlLibera : (st.ultimoMl || 0));
     $('s-ml').textContent = Math.round(ml) + ' ml';
-    $('s-bic').textContent = st.bicchiere ? 'sulla base' : 'di lato';
+    $('s-bic').textContent = st.bicchiere ? 'bicchiere presente' : 'vuota';
     $('bicchiere').classList.toggle('fuori', !st.bicchiere);
     $('fontana').classList.toggle('on', bobina());
     $('birra').style.height = Math.min(90, ml / st.porzione * 90) + '%';

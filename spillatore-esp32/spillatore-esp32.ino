@@ -18,12 +18,10 @@
      - pagato ma nessun bicchiere entro il tempo: il server scade la
        richiesta, nessun addebito, relè aperto
      - senza rete: relè APERTO (spina bloccata), tranne erogazione libera
-     - DA FARE: bicchiere lasciato sulla base quando arriva il pagamento.
-       Deve partire solo appoggiandolo DOPO l'abilitazione (come nel
-       simulatore). La bobina si legge solo a relè chiuso, quindi serve un
-       sensore di presenza sulla base (IR o reed magnetico): se segna
-       "bicchiere presente" al pagamento, il relè resta aperto finché non
-       vede il bicchiere tolto e riappoggiato.
+     - bicchiere lasciato sulla base quando arriva il pagamento: il relè
+       resta aperto finché il sensore di presenza (D14) non vede il
+       bicchiere sollevato; poi si chiude e parte solo riappoggiandolo.
+       Vale per telefono, tessera, braccialetto e contanti/POS.
 
    Librerie: ArduinoJson 7.x, Adafruit PN532.  Scheda: ESP32 Dev Module.
    ============================================================ */
@@ -49,6 +47,8 @@ const int PIN_BOBINA = 27;   // V1 dell'optoisolatore sulla bobina del reverse t
 const int PIN_FLUSSO = 25;   // flussometro -> 47k -> D25
 const int PIN_FUSTO  = 32;   // a GND = fusto vuoto
 const int PIN_LIBERA = 33;   // a GND = erogazione libera (selettore a chiave)
+const int PIN_BASE   = 14;   // sensore presenza bicchiere sulla base: a GND = bicchiere presente
+                             // (reed magnetico sotto la base, o IR con uscita a collettore aperto)
 // PN532 in I2C su D21 (SDA) e D22 (SCL), senza IRQ e RESET
 
 // ---------- TARATURA ----------
@@ -58,6 +58,7 @@ const uint32_t PAUSA_MAX_MS = 3000;        // bicchiere sollevato: tempo per ria
 const uint32_t TEMPO_MAX_MS = 30000;       // sicurezza: bobina accesa in tutto
 const uint32_t STABILE_MS   = 40;          // anti-rimbalzo
 const uint32_t POLL_MS      = 1000;
+const bool     USA_SENSORE_BASE = true;    // false = senza sensore (il bicchiere già sopra partirebbe subito)
 
 Adafruit_PN532 nfc(-1, -1);
 bool nfcPresente = false;
@@ -82,6 +83,7 @@ struct Ingresso { int pin; bool basso; bool grezzo; uint32_t cambio; };
 Ingresso inBobina = {PIN_BOBINA, false, false, 0};
 Ingresso inFusto  = {PIN_FUSTO,  false, false, 0};
 Ingresso inLibera = {PIN_LIBERA, false, false, 0};
+Ingresso inBase   = {PIN_BASE,   false, false, 0};
 bool aggiorna(Ingresso &in) {
   bool g = digitalRead(in.pin) == LOW;
   uint32_t ora = millis();
@@ -92,10 +94,12 @@ bool aggiorna(Ingresso &in) {
 bool bobinaAccesa()    { return BOBINA_ATTIVA_BASSA ? inBobina.basso : !inBobina.basso; }
 bool fustoVuoto()      { return inFusto.basso; }
 bool selettoreLibero() { return inLibera.basso; }
+bool bicchiereSullaBase() { return USA_SENSORE_BASE && inBase.basso; }
 
 // ---------- stato ----------
 String idRichiesta = "";     // pagato, in attesa del bicchiere
 String idSessione  = "";     // spillata partita (addebitata)
+bool   attendiSollevamento = false;  // pagato con il bicchiere già sopra: va sollevato e riappoggiato
 int    doseMl = 400;
 uint32_t impulsiInizio = 0, tempoBobinaMs = 0, bobinaAccesaDa = 0, bobinaSpentaDa = 0, ultimoPoll = 0;
 bool online = false;
@@ -138,17 +142,37 @@ void poll() {
   doseMl = r["ml_porzione"] | 400;
   JsonVariant e = r["erogazione"];
   if (!e.isNull() && String((const char*)e["stato"]) == "attesa" && !fustoVuoto()) {
-    if (idRichiesta == "") Serial.println("Pagamento OK: rele' CHIUSO, si puo' spillare");
-    idRichiesta = (const char*)e["id"];
-    rele(true);
-    mostra("APPOGGIA IL BICCHIERE " + String((int)(e["secondi"] | 0)) + "s");
+    String id = (const char*)e["id"];
+    if (id != idRichiesta) { idRichiesta = id; abilitata(); }
+    rele(!attendiSollevamento);
+    if (attendiSollevamento) mostra("SOLLEVA IL BICCHIERE E RIAPPOGGIALO");
+    else mostra("APPOGGIA IL BICCHIERE " + String((int)(e["secondi"] | 0)) + "s");
   } else {
     if (idRichiesta != "") Serial.println("Richiesta scaduta o annullata: rele' aperto");
     idRichiesta = "";
+    attendiSollevamento = false;
     rele(false);
     if (fustoVuoto()) mostra("FUSTO VUOTO");
     else if (!(r["attivo"] | false)) mostra("FUORI SERVIZIO");
     else mostra(String((const char*)(r["bevanda"] | "CAMON")) + " - avvicina telefono o tessera");
+  }
+}
+
+// appena pagato: se il bicchiere è già sulla base non deve partire da solo
+void abilitata() {
+  attendiSollevamento = bicchiereSullaBase();
+  if (attendiSollevamento) Serial.println("Pagamento OK, bicchiere gia' sulla base: rele' aperto finche' non lo sollevano");
+  else Serial.println("Pagamento OK: rele' CHIUSO, si puo' spillare");
+}
+
+void gestisciBase(bool cambiato) {
+  if (!cambiato) return;
+  if (!bicchiereSullaBase() && attendiSollevamento) {
+    attendiSollevamento = false;
+    if (idRichiesta != "" && idSessione == "") {
+      rele(true);                                     // ora sì: si parte riappoggiandolo
+      mostra("APPOGGIA IL BICCHIERE");
+    }
   }
 }
 
@@ -159,8 +183,9 @@ void tessera(const String& uid) {
   a["p_uid"] = uid;
   if (!rpc("disp_tessera", a, r, err)) { mostra("RIFIUTATA: " + err); return; }
   idRichiesta = (const char*)r["id"];
-  rele(true);
-  mostra("OK - APPOGGIA IL BICCHIERE");
+  abilitata();
+  rele(!attendiSollevamento);
+  mostra(attendiSollevamento ? "OK - SOLLEVA IL BICCHIERE E RIAPPOGGIALO" : "OK - APPOGGIA IL BICCHIERE");
 }
 
 // la bobina si è accesa con una richiesta pagata: parte la spillata e si addebita
@@ -259,6 +284,7 @@ void setup() {
   pinMode(PIN_BOBINA, INPUT_PULLUP);
   pinMode(PIN_FUSTO, INPUT_PULLUP);
   pinMode(PIN_LIBERA, INPUT_PULLUP);
+  pinMode(PIN_BASE, INPUT_PULLUP);
   pinMode(PIN_FLUSSO, INPUT);
   attachInterrupt(digitalPinToInterrupt(PIN_FLUSSO), suImpulso, RISING);
   Serial.begin(115200);
@@ -270,7 +296,7 @@ void setup() {
   if (nfc.getFirmwareVersion()) { nfcPresente = true; nfc.SAMConfig(); }
   else Serial.println("Lettore NFC non trovato");
 
-  for (Ingresso *in : {&inBobina, &inFusto, &inLibera}) { in->grezzo = in->basso = digitalRead(in->pin) == LOW; in->cambio = millis(); }
+  for (Ingresso *in : {&inBobina, &inFusto, &inLibera, &inBase}) { in->grezzo = in->basso = digitalRead(in->pin) == LOW; in->cambio = millis(); }
   if (selettoreLibero()) gestisciSelettore(true);
 
   WiFi.mode(WIFI_STA);
@@ -278,6 +304,7 @@ void setup() {
 }
 
 void loop() {
+  gestisciBase(aggiorna(inBase));
   gestisciBobina(aggiorna(inBobina));
   aggiorna(inFusto);
   gestisciSelettore(aggiorna(inLibera));

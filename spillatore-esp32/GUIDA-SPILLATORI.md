@@ -16,7 +16,7 @@
 1. Il cliente tocca il tag col telefono e preme **Conferma**. In alternativa appoggia la tessera o il braccialetto al lettore.
 2. Il relè si chiude e la base della spina si accende in verde. Il cliente ha 60 secondi per appoggiare il bicchiere.
 3. Il cliente appoggia il bicchiere: la bobina del reverse tap si accende e si riempie dal basso. **Solo ora** il server scala il saldo.
-   Vale anche con tessera o braccialetto. Se il bicchiere era già sulla base quando è arrivato il pagamento, non parte: va sollevato e riappoggiato. Sulla centralina vera serve un sensore di presenza sulla base (IR o reed), perché la bobina si legge solo a relè chiuso.
+   Vale anche con tessera, braccialetto e contanti/POS. Se il bicchiere era già sulla base quando è arrivato il pagamento, non parte: va sollevato e riappoggiato. Lo vede il sensore di presenza sulla base (D14), perché la bobina si legge solo a relè chiuso.
 4. La spina si ferma da sola in uno di questi casi:
    - dose raggiunta (dal flussometro);
    - bicchiere sollevato e non riappoggiato entro 3 secondi;
@@ -53,6 +53,7 @@ La dose si ferma anche dentro il conteggio degli impulsi del flussometro, quindi
 - flussometro su D25;
 - fine fusto su D32;
 - selettore a chiave su D33;
+- **nuovo:** sensore di presenza bicchiere sulla base su D14 (a GND = bicchiere presente). Va bene un reed magnetico sotto la base (il bicchiere reverse tap ha già il disco magnetico) oppure un sensore IR con uscita a collettore aperto. Senza sensore basta mettere `USA_SENSORE_BASE = false`, ma allora un bicchiere lasciato sopra parte subito;
 - PN532 in I2C su D21/D22.
 
 Si aggiungono il Wi-Fi (rete separata da quella dei clienti), un display (OLED o LCD) e il tag NFC NTAG213/215 per il telefono.
