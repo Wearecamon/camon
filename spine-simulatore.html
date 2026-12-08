@@ -117,7 +117,10 @@
 
   function log(t) { var d = new Date().toTimeString().slice(0, 8); $('log').textContent = d + '  ' + t + '\n' + $('log').textContent.slice(0, 3000); }
   function messaggio(t, ko, ms) { st.msg = { t: t, ko: !!ko }; st.msgFino = Date.now() + (ms || 3000); disegna(); }
-  function bobina() { return st.rele && st.bicchiere && !st.fustoVuoto; }   // il reverse tap eroga solo così
+  // il reverse tap eroga solo così. "daSollevare": il bicchiere era già sulla base
+  // quando è arrivato il pagamento -> non parte finché non lo sollevi e lo riappoggi
+  function bobina() { return st.rele && st.bicchiere && !st.fustoVuoto && !st.daSollevare; }
+  function abilitata() { if (st.bicchiere) { st.daSollevare = true; log('bicchiere già sulla base: va sollevato e riappoggiato'); } }
 
   function disegna() {
     var t, ko = false, s = st.sessione, e = st.erogazione;
@@ -128,6 +131,7 @@
     else if (!st.attivo) { t = 'FUORI SERVIZIO\nchiedi al banco'; ko = true; }
     else if (s && bobina()) t = 'SPILLO… ' + Math.round(s.ml) + ' ml';
     else if (s && s.spentaDa) t = 'RIAPPOGGIA ENTRO ' + Math.max(0, Math.ceil((PAUSA_MAX_MS - (Date.now() - s.spentaDa)) / 1000)) + 's\n' + Math.round(s.ml) + ' ml';
+    else if (e && e.stato === 'attesa' && st.daSollevare) t = 'SOLLEVA IL BICCHIERE\nE RIAPPOGGIALO · ' + e.secondi + 's';
     else if (e && e.stato === 'attesa') t = 'APPOGGIA IL BICCHIERE\nsi riempie da solo · ' + e.secondi + 's\n' + (e.canale === 'staff' ? 'pagato al banco' : A.euro(e.prezzo_cents));
     else t = (st.bevanda || 'CAMON').toUpperCase() + '  ' + A.euro(st.prezzo) + '\navvicina telefono\no tessera';
     $('display').textContent = t; $('display').classList.toggle('ko', ko);
@@ -167,7 +171,8 @@
       else if (!st.sessione) {
         var prima = st.erogazione && st.erogazione.id;
         st.erogazione = r.erogazione && r.erogazione.stato === 'attesa' ? r.erogazione : null;
-        if (st.erogazione && st.erogazione.id !== prima) { log('pagamento ok (' + st.erogazione.canale + '): relè CHIUSO'); st.ultimoMl = 0; }
+        if (st.erogazione && st.erogazione.id !== prima) { log('pagamento ok (' + st.erogazione.canale + '): relè CHIUSO'); st.ultimoMl = 0; abilitata(); }
+        if (!st.erogazione) st.daSollevare = false;
         if (!st.erogazione && prima) log('richiesta scaduta o annullata: relè aperto');
         rele(!!st.erogazione && !st.fustoVuoto);
       }
@@ -188,7 +193,7 @@
     if (st.fustoVuoto) { messaggio('FUSTO VUOTO\nchiama il banco', true); return; }
     try {
       var e = await A.rpc('disp_tessera', { p_codice: COD, p_chiave: KEY, p_uid: uid }, 'dispositivo');
-      st.erogazione = e; st.ultimoMl = 0; rele(true);
+      st.erogazione = e; st.ultimoMl = 0; abilitata(); rele(true);
       log('pagamento ok (tessera): relè CHIUSO');
       messaggio('OK ' + uid.slice(-4) + '\nappoggia il bicchiere', false, 1500);
     } catch (err) { log('rifiutata: ' + A.codice(err)); messaggio(testoBreve(err), true); }
@@ -239,8 +244,9 @@
 
   // ciclo veloce: flussometro e controlli, come il loop() della centralina
   var ultimo = performance.now(), bobinaPrima = false;
-  function ciclo(t) {
-    var dt = Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
+  function ciclo() {
+    var t = performance.now();
+    var dt = Math.min(0.2, (t - ultimo) / 1000); ultimo = t;
     var b = bobina();
     if (b && !bobinaPrima) bobinaAccesa();
     if (!b && bobinaPrima && st.sessione) { st.sessione.spentaDa = Date.now(); log('bobina SPENTA (bicchiere sollevato)'); }
@@ -257,11 +263,10 @@
     }
     if (!st.bicchiere && !st.sessione && !st.erogazione) st.ultimoMl = 0;
     disegna();
-    requestAnimationFrame(ciclo);
   }
 
   /* ---------- comandi ---------- */
-  $('bicchiere').onclick = function () { st.bicchiere = !st.bicchiere; };
+  $('bicchiere').onclick = function () { st.bicchiere = !st.bicchiere; if (!st.bicchiere) st.daSollevare = false; };
   $('b-fusto').onclick = function () { st.fustoVuoto = !st.fustoVuoto; log('fine fusto: ' + (st.fustoVuoto ? 'VUOTO' : 'pieno')); if (st.fustoVuoto && !st.sessione) rele(false); poll(); };
   $('b-chiave').onclick = function () {
     st.libera = !st.libera; log('selettore a chiave: ' + (st.libera ? 'EROGAZIONE LIBERA, relè chiuso' : 'normale, relè aperto'));
@@ -282,7 +287,7 @@
   if (!KEY) $('imp').classList.add('on');
 
   poll(); setInterval(poll, POLL_MS);
-  requestAnimationFrame(ciclo);
+  setInterval(ciclo, 40);   // come il loop() della centralina: non dipende dal disegno
 })();
 </script>
 </body>

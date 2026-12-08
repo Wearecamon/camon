@@ -16,6 +16,7 @@
 1. Il cliente tocca il tag col telefono e preme **Conferma**. In alternativa appoggia la tessera o il braccialetto al lettore.
 2. Il relè si chiude e la base della spina si accende in verde. Il cliente ha 60 secondi per appoggiare il bicchiere.
 3. Il cliente appoggia il bicchiere: la bobina del reverse tap si accende e si riempie dal basso. **Solo ora** il server scala il saldo.
+   Vale anche con tessera o braccialetto. Se il bicchiere era già sulla base quando è arrivato il pagamento, non parte: va sollevato e riappoggiato. Sulla centralina vera serve un sensore di presenza sulla base (IR o reed), perché la bobina si legge solo a relè chiuso.
 4. La spina si ferma da sola in uno di questi casi:
    - dose raggiunta (dal flussometro);
    - bicchiere sollevato e non riappoggiato entro 3 secondi;

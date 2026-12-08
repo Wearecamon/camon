@@ -18,6 +18,12 @@
      - pagato ma nessun bicchiere entro il tempo: il server scade la
        richiesta, nessun addebito, relè aperto
      - senza rete: relè APERTO (spina bloccata), tranne erogazione libera
+     - DA FARE: bicchiere lasciato sulla base quando arriva il pagamento.
+       Deve partire solo appoggiandolo DOPO l'abilitazione (come nel
+       simulatore). La bobina si legge solo a relè chiuso, quindi serve un
+       sensore di presenza sulla base (IR o reed magnetico): se segna
+       "bicchiere presente" al pagamento, il relè resta aperto finché non
+       vede il bicchiere tolto e riappoggiato.
 
    Librerie: ArduinoJson 7.x, Adafruit PN532.  Scheda: ESP32 Dev Module.
    ============================================================ */
