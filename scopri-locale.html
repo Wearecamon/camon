@@ -127,6 +127,9 @@
   .pin-camon { display: flex; flex-direction: column; align-items: center; }
   .pin-camon b { font: 400 16px 'Anton', sans-serif; color: #111; background: var(--brand); padding: 5px 10px 4px; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.6); letter-spacing: .5px; }
   .pin-camon i { width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; background: var(--brand); border: 2px solid #111; animation: pulsa 1.8s ease-out infinite; }
+  .rif { display: flex; align-items: center; gap: 6px; font: 800 11px 'Manrope', sans-serif; color: #fff; background: rgba(12,12,12,.88); border: 1px solid rgba(247,204,73,.45); padding: 5px 8px; border-radius: 9px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.5); transition: opacity .3s; }
+  .rif::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; flex-shrink: 0; }
+  .rif small { font: 800 10px 'Manrope', sans-serif; color: var(--brand); }
   .cartina.arrivo { transform: scale(1.3); filter: blur(6px); opacity: 0; }
   .cartina { transition: transform 1.1s var(--curva), filter .9s ease, opacity .9s ease; }
   @media (prefers-reduced-motion: reduce) { :root { --dur: 0s; } .punto i { animation: none; } }
@@ -319,7 +322,17 @@
     var intro = document.getElementById('intro'), fatto = false, mappa = null;
     var EDIFICIO = [[7.694403, 45.074877], [7.694555, 45.074943], [7.694651, 45.074839], [7.694496, 45.074774], [7.694486, 45.074785], [7.694403, 45.074877]];
     var FRONTE = [7.694479, 45.074910];            /* meta del lato che da su via Catania */
-    var VERSO = 148;                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
+    var VERSO = 148;
+    /* punti che uno studente riconosce subito, con i minuti a piedi dal locale */
+    var RIFERIMENTI = [
+      ['Campus Einaudi', '6 min', [7.69903, 45.07380]],
+      ['Ponte Rossini', '2 min', [7.69426, 45.07391]],
+      ['Palazzo Nuovo', '10 min', [7.69519, 45.06923]],
+      ['Piazza Santa Giulia', '12 min', [7.69980, 45.06961]],
+      ['Mole Antonelliana', '11 min', [7.69319, 45.06899]],
+      ['Porta Palazzo', '14 min', [7.68396, 45.07614]],
+      ['Piazza Vittorio', '18 min', [7.69489, 45.06514]]
+    ];                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
     var Z_FINE = 19.6, Z_NITIDO = 18.4;              /* zoom finale; da quando l edificio comincia a diventare la foto */
     var fac = document.createElement('div');
     fac.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:url(scopri/facciata.webp) 0 0/100% 100%;transform-origin:50% 100%;will-change:transform,opacity,filter';
@@ -351,7 +364,7 @@
     function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); }
     document.getElementById('salta').onclick = function () { fine(true); };
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { fine(true); return; }
-    var scadenza = setTimeout(function () { fine(true); }, 14000);
+    var scadenza = setTimeout(function () { fine(true); }, 15000);
     function nome(sopra, testo) {
       var b = document.getElementById('intro-nome'); b.style.opacity = 0;
       setTimeout(function () { document.getElementById('intro-sopra').textContent = sopra; b.innerHTML = testo; b.style.opacity = 1; }, 300);
@@ -361,7 +374,7 @@
     js.onerror = function () { fine(true); };
     js.onload = function () {
       try {
-        mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: 110, maxPitch: 80, maxZoom: 21, interactive: false, attributionControl: false, fadeDuration: 0 });
+        mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: 0, maxPitch: 80, maxZoom: 21, interactive: false, attributionControl: false, fadeDuration: 0 });
       } catch (e) { fine(true); return; }
       mappa.on('error', function () { if (!mappa.loaded()) fine(true); });
       mappa.on('move', disegna);
@@ -376,21 +389,37 @@
         var el = document.createElement('div'); el.className = 'pin-camon'; el.innerHTML = '<b>CamOn</b><i></i>';
         new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -40] }).setLngLat(FRONTE).addTo(mappa);
         mappa.on('move', function () { el.style.opacity = 1 - cl((mappa.getZoom() - 17.2) / 1); });
+        var rif = RIFERIMENTI.map(function (r) {
+          var d = document.createElement('div'); d.className = 'rif'; d.innerHTML = r[0] + ' <small>' + r[1] + '</small>';
+          new maplibregl.Marker({ element: d, anchor: 'bottom' }).setLngLat(r[2]).addTo(mappa); return d;
+        });
+        function vediRif() { var z = mappa.getZoom(), o = cl((z - 12.6) / 0.8) * (1 - cl((z - 16.2) / 0.8)); rif.forEach(function (d) { d.style.opacity = o; }); }
+        mappa.on('move', vediRif); vediRif();
         setTimeout(function () {
           if (fatto) return;
-          clearTimeout(scadenza); scadenza = setTimeout(function () { fine(true); }, 12000);
+          clearTimeout(scadenza); scadenza = setTimeout(function () { fine(true); }, 16000);
           /* il lato su strada arriva dove nella foto c e la base dell edificio */
           var T = meta(), b = intro.getBoundingClientRect();
           var off = [T.x + T.w * 0.33 - b.width / 2, T.y + T.h * 0.86 - b.height / 2];
           /* prima il volo fino davanti al locale, poi l ultimo avvicinamento lento in cui diventa nitido */
-          mappa.flyTo({ center: FRONTE, zoom: Z_NITIDO - 0.1, pitch: 70, bearing: VERSO, offset: off, duration: 6000, curve: 1.4, essential: true });
+          var ZONA = [7.69560, 45.07150];        /* tra il locale, il Campus e Palazzo Nuovo */
+          mappa.easeTo({ center: ZONA, zoom: 14.6, pitch: 35, bearing: 20, duration: 3200, easing: function (t) { return t * (2 - t); } });
           mappa.once('moveend', function () {
+            if (fatto) return;
+            mappa.easeTo({ center: ZONA, zoom: 14.9, pitch: 42, bearing: 45, duration: 1800, easing: function (t) { return t; } });
+            mappa.once('moveend', function () {
+              if (fatto) return;
+              mappa.flyTo({ center: FRONTE, zoom: Z_NITIDO - 0.1, pitch: 70, bearing: VERSO, offset: off, duration: 4000, curve: 1.2, essential: true });
+              mappa.once('moveend', avvicina);
+            });
+          });
+          function avvicina() {
             if (fatto) return;
             mappa.easeTo({ center: FRONTE, zoom: Z_FINE, pitch: 74, bearing: VERSO, offset: off, duration: 2600, easing: function (t) { return 1 - Math.pow(1 - t, 3); } });
             mappa.once('moveend', function () { disegna(); fine(); });
-          });
-          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 2000);
-          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4200);
+          }
+          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 1400);
+          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 5600);
         }, 600);
       });
     };
