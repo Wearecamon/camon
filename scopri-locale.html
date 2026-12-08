@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
-<link rel="preload" as="image" href="scopri/pianta-terra.webp">
+<link rel="preload" as="image" href="scopri/pianta-locale.webp">
 <style>
   :root { --brand: #F7CC49; --live: #FF4040; --dur: .65s; --curva: cubic-bezier(.65,0,.25,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -105,7 +105,7 @@
   </div>
 
   <div class="cartina" id="cartina">
-    <div class="strato" id="pianta" style="background-image:url('scopri/pianta-terra.webp')"></div>
+    <div class="strato" id="pianta" style="background-image:url('scopri/pianta-locale.webp')"></div>
     <div class="suggerimento">Tocca un punto giallo</div>
   </div>
 
@@ -122,35 +122,38 @@
   /* Indietro: se si arriva dall app torna dov era, altrimenti apre la home */
   function indietro() { if (document.referrer && document.referrer.indexOf(location.host) >= 0 && history.length > 1) { history.back(); return false; } return true; }
   /* Inquadratura della pianta: rettangolo dell'immagine (0-1) che deve stare tutto nella cartina */
-  var BOX = [0.24, 0.14, 0.80, 0.94];
+  var BOX = [0.02, 0.03, 0.98, 0.97];
+  var R = 1220 / 1690; /* larghezza / altezza della pianta: piano sopra in alto, piano terra sotto */
   /* Aree: posizione sulla pianta (x, y in 0-1), zoom, foto, testi, come funziona in 3 passi, azione */
   var AREE = [
-    { id: 'spine', x: .34, y: .48, z: 2.4, nome: 'Spine self-service', tit: 'Spine <span>self-service</span>', tag: 'Ti servi da solo', foto: 'scopri/spine.webp',
+    { id: 'spine', x: .221, y: .68, z: 2.4, nome: 'Spine self-service', tit: 'Spine <span>self-service</span>', tag: 'Ti servi da solo', foto: 'scopri/spine.webp',
       txt: 'Una parete di spine dove la birra te la spilli tu, senza fila al bancone. Paghi con il credito CamOn, solo quello che esce davvero.',
       passi: ['<b>Ricarichi il credito</b> in cassa o al totem. La prima volta ti chiediamo un documento: si beve solo da 18 anni.',
               '<b>Attivi la spina</b>: avvicini il telefono al tag e confermi, oppure appoggi tessera o braccialetto al lettore.',
               '<b>Appoggi il bicchiere</b> quando la base diventa verde: si riempie dal basso da solo. Il credito scala solo quando parte la spillata.'],
       cta: 'Il mio credito', link: 'camon.html#carta' },
-    { id: 'tavoli', x: .43, y: .66, z: 2.1, nome: 'Tavoli sociali', tit: 'Tavoli <span>sociali</span>', tag: 'Anche se vieni da solo', foto: 'scopri/tavoli.webp',
+    { id: 'tavoli', x: .344, y: .80, z: 2.2, nome: 'Tavoli sociali', tit: 'Tavoli <span>sociali</span>', tag: 'Anche se vieni da solo', foto: 'scopri/tavoli.webp',
       txt: 'Tavoloni lunghi pensati per conoscere gente nuova. Vieni con gli amici o da solo: al tavolo aperto nessuno resta in disparte.',
       passi: ['<b>Prenoti dall\'app</b> la sera e l\'ora, e scegli: tavolo privato solo per voi o tavolo aperto.',
               '<b>Tavolo aperto</b>: ti mettiamo insieme ad altri ragazzi. Puoi venire anche da solo.',
               '<b>Un gioco rompe il ghiaccio</b>, lo trovi nell\'app. Poi si brinda tutti insieme.'],
       cta: 'Prenota un tavolo', link: 'camon.html#book' },
-    { id: 'giochi', x: .63, y: .57, z: 2.3, nome: 'Party games', tit: 'Party <span>games</span>', tag: 'Vibes college americano', foto: 'scopri/beer-pong.webp',
+    { id: 'giochi', x: .385, y: .172, z: 2.3, nome: 'Party games', tit: 'Party <span>games</span>', tag: 'Piano sopra · vibes college', foto: 'scopri/beer-pong.webp',
       txt: 'I giochi delle feste dei college americani, con tavoli fatti apposta. Si gioca in squadra, si ride, si fa amicizia.',
       passi: ['<b>Scegli il gioco</b>: Beer Pong, Flip Cup, Kings, Shot Quest. I tavoli sono già pronti.',
               '<b>Le regole sono nell\'app</b>. La prima volta te le spiega lo staff.',
               '<b>Ogni martedì c\'è il torneo</b>: ti iscrivi con la tua squadra dall\'app.'],
       cta: 'Vedi i giochi', link: 'camon.html#games' },
-    { id: 'twitch', live: true, x: .56, y: .40, z: 2.4, nome: 'Sala Twitch', tit: 'Sala <span>Twitch</span>', tag: '● Live dal locale', foto: 'scopri/twitch.webp',
+    { id: 'twitch', live: true, x: .828, y: .645, z: 2.6, nome: 'Sala Twitch', tit: 'Sala <span>Twitch</span>', tag: '● Live · lato strada', foto: 'scopri/twitch.webp',
       txt: 'Il nostro studio con la regia: da qui andiamo in diretta su Twitch con serate, tornei ed eventi. È il "cam on" del nome: le telecamere accese sulla serata.',
       passi: ['<b>Ci segui su Twitch</b> e vedi le dirette delle serate, anche da casa.',
               '<b>I tornei vanno in onda</b>: le finali dei party games si giocano davanti alla telecamera.',
               '<b>Vuoi andare in diretta?</b> Chiedi allo staff: ospiti, sfide e interviste si fanno qui.'],
       cta: 'Seguici su Twitch', link: 'https://www.twitch.tv/', esterno: true },
-    { id: 'ingresso', x: .515, y: .82, z: 2.0, nome: 'Ingresso', tit: '<span>Ingresso</span>', tag: 'Via Catania 4, Torino', foto: 'scopri/ingresso.webp',
-      txt: 'Aperto da martedì a domenica, dalle 18:00 alle 03:00. Il lunedì siamo chiusi.', cta: 'Prenota un tavolo', link: 'camon.html#book' }
+    { id: 'ingresso', x: .492, y: .876, z: 2.2, nome: 'Ingresso', tit: '<span>Ingresso</span>', tag: 'Via Catania 4, Torino', foto: 'scopri/ingresso.webp',
+      txt: 'Aperto da martedì a domenica, dalle 18:00 alle 03:00. Il lunedì siamo chiusi.', cta: 'Prenota un tavolo', link: 'camon.html#book' },
+    { id: 'terrazza', x: .656, y: .296, z: 2.0, nome: 'Terrazza', tit: '<span>Terrazza</span>', tag: 'Piano sopra · all’aperto', foto: 'scopri/terrazza.webp',
+      txt: 'Divani, lucine e aria aperta al piano di sopra, accanto ai tavoli dei party games. Il posto per staccare tra una partita e l’altra.', cta: 'Prenota un tavolo', link: 'camon.html#book' }
   ];
   var APP = { id: 'app', nome: 'L\'app', app: true };
 
@@ -173,15 +176,15 @@
   }
 
   /* telecamera */
-  function misura() { W = cartina.clientWidth; H = cartina.clientHeight; pianta.style.width = (H * 16 / 9) + 'px'; }
+  function misura() { W = cartina.clientWidth; H = cartina.clientHeight; pianta.style.width = (H * R) + 'px'; }
   function camera(fx, fy, s, cy) {
     cy = cy == null ? 0.5 : cy;
-    var Lw = H * 16 / 9;
+    var Lw = H * R;
     pianta.style.transform = 'translate3d(' + (W / 2 - fx * Lw * s) + 'px,' + (H * cy - fy * H * s) + 'px,0) scale(' + s + ')';
     pianta.style.setProperty('--inv', (1 / s).toFixed(3));
   }
   function panoramica() {
-    var b = BOX, Lw = H * 16 / 9;
+    var b = BOX, Lw = H * R;
     var s = Math.min(W / ((b[2] - b[0]) * Lw), H / ((b[3] - b[1]) * H));
     camera((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, s);
   }
@@ -223,7 +226,7 @@
 
   /* giro guidato: passa da un'area all'altra, si ferma appena tocchi */
   var giro = null, giroI = 0, giroT0 = 0, PASSO = 4500;
-  var ORDINE = ['ingresso', 'spine', 'tavoli', 'giochi', 'twitch'];
+  var ORDINE = ['ingresso', 'spine', 'tavoli', 'twitch', 'giochi', 'terrazza'];
   function barra() {
     if (!giro) return;
     var f = Math.min(1, (performance.now() - giroT0) / PASSO);
