@@ -6538,21 +6538,12 @@
   .mp-sx small { font: 600 12.5px 'Manrope', sans-serif; color: #9c9c9c; margin-top: 6px; }
 
   /* intestazione di sezione: titolo grande, filetto, quante voci */
-  #page-menu .menu-sez { display: flex; align-items: baseline; gap: 12px; margin: 34px 0 14px; }
-  #page-menu .menu-sez .mc-foto { display: none; }
-  #page-menu .menu-sez .mc-testo { display: contents; }
-  /* con la copertina: foto larga della categoria, titolo sopra */
-  #page-menu .menu-sez.menu-cop { position: relative; display: block; margin: 30px 0 6px; border-radius: 16px; overflow: hidden; }
-  #page-menu .menu-sez.menu-cop::after { display: none; }
-  #page-menu .menu-cop .mc-foto { display: block; position: relative; aspect-ratio: 16 / 9; background: #151515; }
-  #page-menu .menu-cop .mc-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  #page-menu .menu-cop .mc-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.8) 100%); }
-  #page-menu .menu-cop .mc-testo { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  #page-menu .menu-cop h3 { font-size: 40px; }
-  #page-menu .menu-cop span { font: 700 12.5px 'Manrope', sans-serif; letter-spacing: .3px; color: rgba(255,255,255,.75); }
-  #page-menu .menu-sez h3 { font: 400 34px/0.9 'Anton', sans-serif; letter-spacing: .4px; text-transform: uppercase; color: #fff; margin: 0; }
-  #page-menu .menu-sez::after { content: ''; order: 2; flex: 1; height: 1px; background: rgba(255,255,255,.14); transform: translateY(-6px); }
-  #page-menu .menu-sez span { order: 3; font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.4px; color: #F7CC49; font-variant-numeric: tabular-nums; }
+  #page-menu .menu-sez { display: flex; align-items: center; gap: 14px; margin: 34px 0 10px; padding: 0 0 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  #page-menu .menu-sez .mc-ico { flex: none; width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #F7CC49; background: rgba(247,204,73,.1); border: 1px solid rgba(247,204,73,.28); }
+  #page-menu .menu-sez .mc-ico svg { width: 26px; height: 26px; }
+  #page-menu .menu-sez .mc-testo { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #page-menu .menu-sez h3 { font: 400 32px/0.95 'Anton', sans-serif; letter-spacing: .4px; text-transform: uppercase; color: #fff; margin: 0; }
+  #page-menu .menu-sez span { font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* riga prodotto */
   #page-menu .drink-card.mrow, #page-menu .drink-card.mvetrina {
@@ -20361,6 +20352,26 @@
     pizza: 'Pizza', burger: 'Burger', panuozzo: 'Panuozzi', fritto: 'Fritti', tagliere: 'Taglieri',
     speciale: 'Veg & senza glutine', primo: 'Primi', dolce: 'Dolci' };
 
+  var MENU_ICO = (function () {
+    var w = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+    return {
+      cocktail: w('<path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8M15 4l3-2"/>'),
+      shot: w('<path d="M7 5h10l-1.4 14H8.4z"/><path d="M7.6 10h8.8"/>'),
+      birra: w('<path d="M6 7h10v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M6 7a3 3 0 0 1 3-3 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 3"/><path d="M9.5 11v6M12.5 11v6"/>'),
+      vino: w('<path d="M8 3h8v5a4 4 0 0 1-8 0z"/><path d="M12 12v8M8.5 21h7M8 7h8"/>'),
+      analcolico: w('<path d="M7 7h10l-1.2 13H8.2z"/><path d="M13 7l2-4h3M7.5 12h9"/>'),
+      pizza: w('<path d="M12 21 3.5 6.5a14 14 0 0 1 17 0z"/><path d="M5.5 9.6a10 10 0 0 1 13 0"/><circle cx="10" cy="12" r="1"/><circle cx="14" cy="13.5" r="1"/><circle cx="12" cy="17" r=".9"/>'),
+      burger: w('<path d="M4 10a8 6 0 0 1 16 0z"/><path d="M3.5 13.5h17M4 17h16v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>'),
+      panuozzo: w('<path d="M3 13c0-3 4-5 9-5s9 2 9 5-4 4-9 4-9-1-9-4z"/><path d="M3.5 12.5h17M8 9.5l1 2M12 9l1 2.5M16 9.5l1 2"/>'),
+      fritto: w('<path d="M6 10h12l-1.5 10h-9z"/><path d="M8 10 7 3M11 10V2M14 10l1-7M17 10l1.5-5"/>'),
+      tagliere: w('<rect x="3" y="8" width="15" height="11" rx="2"/><path d="M18 13.5h3"/><circle cx="8" cy="13" r="1.6"/><path d="M12 11.5l3 3"/>'),
+      speciale: w('<path d="M5 19C5 11 10 5 20 4c-1 10-7 15-15 15z"/><path d="M5 19l8-8"/>'),
+      primo: w('<path d="M3 12h18a9 6 0 0 1-18 0z"/><path d="M8 12c0-3 1-5 1-7M12 12c0-3 1-5 1-8M16 12c0-2 1-4 1-6"/>'),
+      dolce: w('<path d="M4 20h16v-7H4z"/><path d="M4 16c2 1.5 4-1.5 6 0s4-1.5 6 0 4-1.5 4 0M12 13V9M12 6.5v.5"/>'),
+      _: w('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>')
+    };
+  })();
+
   // Sezioni nell'ordine delle categorie; in cima a ogni sezione una sola
   // voce "in vetrina" con la foto: quella che il locale segna come
   // consigliata, altrimenti la prima ordinabile che ha una foto vera.
@@ -20375,15 +20386,10 @@
       var sez = document.createElement('div');
       sez.className = 'menu-sez'; sez.dataset.macro = macro; sez.dataset.cat = cat;
       var titolo = '<div class="mc-testo"><h3>' + psEsc(MENU_CATS[cat] || cat) + '</h3><span>' + disp.length + (disp.length === 1 ? ' voce' : ' voci') + '</span></div>';
-      // Copertina della categoria: una foto che rappresenta TUTTA la sezione
-      // (es. piu' cocktail insieme), non un singolo prodotto. Basta mettere
-      // "categoria-<nome>.jpg" nel progetto; finche' manca si usa la foto
-      // di un prodotto della sezione come segnaposto.
-      var segnaposto = (disp.find(function (p) { return p.image_url; }) || {}).image_url || '';
-      sez.classList.add('menu-cop');
-      sez.innerHTML = '<div class="mc-foto"><img src="categoria-' + cat + '.jpg" alt="" decoding="async" loading="lazy" onerror="'
-        + (segnaposto ? "this.onerror=function(){this.closest('.menu-sez').classList.remove('menu-cop')};this.src='" + segnaposto + "'" : "this.closest('.menu-sez').classList.remove('menu-cop')")
-        + '"></div>' + titolo;
+      // Intestazione uguale per tutte le categorie: niente foto (finche' non
+      // ci sono foto vere per tutte, meta' con e meta' senza e' peggio di nessuna).
+      // Icona disegnata nel giallo CamOn, nome grande, numero di voci.
+      sez.innerHTML = '<div class="mc-ico">' + (MENU_ICO[cat] || MENU_ICO._) + '</div>' + titolo;
       if (macro === 'cibo') sez.style.display = 'none';
       grid.appendChild(sez);
       lista.forEach(function (p) { grid.appendChild(camonBuildCard(p, false)); });
