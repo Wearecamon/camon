@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CamOn · Eventi e offerte: 6 opzioni</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --g: #F7CC49; --n: #0f0f0f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0b0b; color: #fff; font-family: 'Manrope', sans-serif; padding: 4% 0 10%; }
+  .wrap { width: 100%; max-width: 430px; margin: 0 auto; padding: 0 4%; }
+  h1 { font: 400 30px 'Anton', sans-serif; letter-spacing: .5px; }
+  h1 span { color: var(--g); }
+  .intro { color: rgba(255,255,255,.7); font-size: 14px; line-height: 1.5; margin: 8px 0 26px; }
+  .op { border-top: 1px solid rgba(255,255,255,.1); padding: 26px 0 10px; }
+  .op-tit { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .op-tit b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--g); color: #111; font: 400 17px 'Anton', sans-serif; flex-shrink: 0; }
+  .op-tit h2 { font: 400 22px 'Anton', sans-serif; letter-spacing: .4px; }
+  .op-txt { font-size: 13px; color: rgba(255,255,255,.68); line-height: 1.5; margin-bottom: 16px; }
+  .op-txt em { font-style: normal; color: var(--g); font-weight: 800; }
+  .eyebrow { font: 700 12px 'Space Mono', monospace; letter-spacing: 2px; color: var(--g); text-transform: uppercase; margin: 4px 0 12px; display: flex; justify-content: space-between; }
+  .eyebrow a { font: 800 12px 'Manrope', sans-serif; letter-spacing: 1px; color: var(--g); text-decoration: none; text-transform: none; }
+  .foto { background-size: cover; background-position: center; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font: 800 11px 'Manrope', sans-serif; letter-spacing: 1px; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; }
+  .chip.ev { background: var(--g); color: #111; }
+  .chip.of { background: #fff; color: #111; }
+  .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- 1. separati di nuovo ---------- */
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+  .term { background: linear-gradient(160deg, #c9c9c9, #8d8d8d); border-radius: 12px; padding: 8px 8px 26px; position: relative; }
+  .term .scr { aspect-ratio: 3/4; border-radius: 6px; border: 4px solid #111; position: relative; overflow: hidden; }
+  .term .scr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.85)); }
+  .term .nm { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1; font: 400 17px/1.05 'Anton', sans-serif; text-align: center; }
+  .term .tes { position: absolute; left: 25%; right: 25%; bottom: -20px; height: 44px; background: var(--g); color: #111; border-radius: 0 0 7px 7px; display: flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 6px 12px rgba(0,0,0,.5); }
+  .term .tes b { font: 400 24px 'Anton', sans-serif; }
+  .term .tes small { font: 800 10px/1.1 'Manrope', sans-serif; }
+  .prezzi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cartellino { position: relative; background: var(--g); color: #111; border-radius: 10px 10px 10px 10px; padding: 26px 12px 14px; clip-path: polygon(14% 0, 86% 0, 100% 12%, 100% 100%, 0 100%, 0 12%); }
+  .cartellino::before { content: ""; position: absolute; top: 8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0b0b0b; }
+  .cartellino .tp { font: 800 11px 'Manrope', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; }
+  .cartellino .pr { font: 400 40px/1 'Anton', sans-serif; margin: 6px 0 4px; }
+  .cartellino .ds { font: 700 13px/1.3 'Manrope', sans-serif; }
+  .cartellino .qd { margin-top: 10px; padding-top: 8px; border-top: 2px dashed rgba(0,0,0,.35); font: 800 12px 'Manrope', sans-serif; }
+
+  /* ---------- 2. biglietto e buono ---------- */
+  .lista { display: flex; flex-direction: column; gap: 12px; }
+  .bigl { display: grid; grid-template-columns: 1fr 86px; background: var(--g); color: #111; border-radius: 12px; overflow: hidden; position: relative; min-height: 112px; }
+  .bigl .sx { display: grid; grid-template-columns: 84px 1fr; }
+  .bigl .ft { height: 100%; }
+  .bigl .tx { padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .bigl .tx .k { font: 800 11px 'Manrope', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; }
+  .bigl .tx .n { font: 400 21px/1.05 'Anton', sans-serif; }
+  .bigl .tx .w { font: 700 13px 'Manrope', sans-serif; }
+  .bigl .dx { border-left: 2px dashed rgba(0,0,0,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .bigl .dx b { font: 400 34px/1 'Anton', sans-serif; }
+  .bigl .dx small { font: 800 11px 'Manrope', sans-serif; letter-spacing: 1px; }
+  .bigl::before, .bigl::after { content: ""; position: absolute; right: 78px; width: 16px; height: 16px; border-radius: 50%; background: #0b0b0b; }
+  .bigl::before { top: -8px; } .bigl::after { bottom: -8px; }
+  .buono { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; background: #141414; border: 2px dashed var(--g); border-radius: 12px; overflow: hidden; min-height: 96px; }
+  .buono .ft { height: 100%; }
+  .buono .tx { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .buono .tx .k { font: 800 11px 'Manrope', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--g); }
+  .buono .tx .n { font: 400 19px/1.05 'Anton', sans-serif; }
+  .buono .tx .w { font: 700 13px 'Manrope', sans-serif; color: rgba(255,255,255,.75); }
+  .buono .pr { font: 400 30px 'Anton', sans-serif; color: var(--g); padding-right: 14px; }
+
+  /* ---------- 3. agenda a righe ---------- */
+  .giorno { font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,.55); margin: 14px 0 8px; }
+  .riga { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 12px; background: #151515; margin-bottom: 8px; border-left: 5px solid var(--g); }
+  .riga.of { border-left-color: #fff; }
+  .riga .ft { width: 64px; height: 64px; border-radius: 8px; }
+  .riga .n { font: 400 19px/1.05 'Anton', sans-serif; margin: 5px 0 3px; }
+  .riga .w { font: 700 13px 'Manrope', sans-serif; color: rgba(255,255,255,.7); }
+
+  /* ---------- 4. due file con titoli grandi ---------- */
+  .fila-tit { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
+  .fila-tit .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; }
+  .fila-tit .ico.ev { background: var(--g); } .fila-tit .ico.of { background: #fff; }
+  .fila-tit h3 { font: 400 22px 'Anton', sans-serif; letter-spacing: .4px; }
+  .fila-tit small { font: 700 12px 'Manrope', sans-serif; color: rgba(255,255,255,.6); display: block; }
+  .fila { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 14px; margin: 0 -4% 10px; padding-left: 4%; padding-right: 4%; scrollbar-width: none; }
+  .fila::-webkit-scrollbar { display: none; }
+  .card { flex: 0 0 62%; border-radius: 14px; overflow: hidden; background: #151515; }
+  .card .ft { aspect-ratio: 16/10; position: relative; }
+  .card .data { position: absolute; left: 10px; top: 10px; background: var(--g); color: #111; border-radius: 8px; padding: 4px 8px; text-align: center; }
+  .card .data b { display: block; font: 400 22px/1 'Anton', sans-serif; }
+  .card .data small { font: 800 10px 'Manrope', sans-serif; letter-spacing: 1px; }
+  .card .prz { position: absolute; left: 10px; top: 10px; background: #fff; color: #111; border-radius: 8px; padding: 5px 9px; font: 400 22px 'Anton', sans-serif; }
+  .card .bd { padding: 10px 12px 12px; }
+  .card .n { font: 400 18px/1.05 'Anton', sans-serif; }
+  .card .w { font: 700 13px 'Manrope', sans-serif; color: rgba(255,255,255,.7); margin-top: 4px; }
+
+  /* ---------- 5. lettori con codice colore ---------- */
+  .term2 { border-radius: 12px; padding: 34px 8px 26px; position: relative; }
+  .term2.ev { background: linear-gradient(160deg, #c9c9c9, #8d8d8d); }
+  .term2.of { background: linear-gradient(160deg, #3a3a3a, #1c1c1c); outline: 2px solid var(--g); outline-offset: -2px; }
+  .term2 .targa { position: absolute; left: 8px; right: 8px; top: 7px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.6px; }
+  .term2.ev .targa { background: #111; color: var(--g); }
+  .term2.of .targa { background: var(--g); color: #111; }
+  .term2 .scr { aspect-ratio: 3/4; border-radius: 6px; border: 4px solid #111; position: relative; overflow: hidden; }
+  .term2 .scr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.85)); }
+  .term2 .nm { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1; font: 400 17px/1.05 'Anton', sans-serif; text-align: center; }
+  .term2 .tes { position: absolute; left: 22%; right: 22%; bottom: -20px; height: 44px; border-radius: 0 0 7px 7px; display: flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 6px 12px rgba(0,0,0,.5); }
+  .term2.ev .tes { background: var(--g); color: #111; }
+  .term2.of .tes { background: #fff; color: #111; }
+  .term2 .tes b { font: 400 24px 'Anton', sans-serif; }
+  .term2 .tes small { font: 800 10px/1.1 'Manrope', sans-serif; }
+
+  /* ---------- 6. stasera in evidenza + elenco ---------- */
+  .hero { border-radius: 16px; overflow: hidden; position: relative; aspect-ratio: 16/11; margin-bottom: 12px; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(0,0,0,.9)); }
+  .hero .in { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1; }
+  .hero .n { font: 400 28px/1.05 'Anton', sans-serif; margin: 8px 0 4px; }
+  .hero .w { font: 700 14px 'Manrope', sans-serif; color: rgba(255,255,255,.85); }
+  .hero .ora { position: absolute; right: 14px; top: 14px; z-index: 1; background: var(--g); color: #111; font: 400 18px 'Anton', sans-serif; padding: 4px 10px; border-radius: 8px; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .mini > div { background: #151515; border-radius: 12px; padding: 10px; border-top: 4px solid var(--g); }
+  .mini > div.of { border-top-color: #fff; }
+  .mini .k { font: 800 10px 'Manrope', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .mini .n { font: 400 15px/1.05 'Anton', sans-serif; margin: 5px 0 3px; }
+  .mini .w { font: 700 12px 'Manrope', sans-serif; color: var(--g); }
+  .mini .of .w { color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>EVENTI E OFFERTE <span>· 6 OPZIONI</span></h1>
+  <p class="intro">Con lo stesso lettore per tutti non si capisce cosa è un evento e cosa è un'offerta. Qui ci sono 6 modi diversi di risolverlo, tutti con scritte grandi e leggibili. Dimmi il numero che ti piace.</p>
+
+  <!-- 1 -->
+  <section class="op">
+    <div class="op-tit"><b>1</b><h2>DI NUOVO SEPARATI</h2></div>
+    <p class="op-txt">Due sezioni in home. Gli <em>eventi</em> restano nei lettori con la tessera della data; le <em>offerte</em> diventano cartellini del prezzo gialli, appesi come in un magazzino. Forme diverse, si capisce al volo.</p>
+    <div class="eyebrow">01 // Prossimi eventi <a>Vedi tutti ›</a></div>
+    <div class="row2">
+      <div class="term"><div class="scr foto" style="background-image:url('scopri/beer-pong.webp')"><span class="nm">TORNEO BEER PONG</span></div><div class="tes"><b>14</b><small>GIU<br>LUN</small></div></div>
+      <div class="term"><div class="scr foto" style="background-image:url('evento-notte-erasmus.jpg')"><span class="nm">NOTTE ERASMUS</span></div><div class="tes"><b>20</b><small>GIU<br>DOM</small></div></div>
+    </div>
+    <div class="eyebrow">02 // Offerte <a>Vedi tutte ›</a></div>
+    <div class="prezzi">
+      <div class="cartellino"><div class="tp">Happy hour</div><div class="pr">€3</div><div class="ds">Birre e Spritz</div><div class="qd">Ogni giorno 18–20</div></div>
+      <div class="cartellino"><div class="tp">Ogni martedì</div><div class="pr">GRATIS</div><div class="ds">Torneo Beer Pong</div><div class="qd">Dalle 21:00</div></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="op">
+    <div class="op-tit"><b>2</b><h2>BIGLIETTO E BUONO</h2></div>
+    <p class="op-txt">Una sezione sola, in ordine di data. Gli <em>eventi</em> sono biglietti gialli con lo strappo e la data; le <em>offerte</em> sono buoni neri tratteggiati col prezzo. Tutti capiscono la differenza tra un biglietto e un buono sconto.</p>
+    <div class="eyebrow">01 // Eventi e offerte <a>Vedi tutti ›</a></div>
+    <div class="lista">
+      <div class="buono"><div class="ft foto" style="background-image:url('happy-hour-bg.png')"></div><div class="tx"><span class="k">Offerta · oggi 18–20</span><span class="n">BIRRE E SPRITZ</span><span class="w">Happy hour</span></div><div class="pr">€3</div></div>
+      <div class="buono"><div class="ft foto" style="background-image:url('beerpong2-bg.png')"></div><div class="tx"><span class="k">Offerta · ogni martedì</span><span class="n">TORNEO BEER PONG</span><span class="w">Iscrizione gratis</span></div><div class="pr">0€</div></div>
+      <div class="bigl"><div class="sx"><div class="ft foto" style="background-image:url('scopri/beer-pong.webp')"></div><div class="tx"><span class="k">Evento · torneo</span><span class="n">TORNEO BEER PONG</span><span class="w">Dalle 21:00</span></div></div><div class="dx"><b>14</b><small>GIU</small></div></div>
+      <div class="bigl"><div class="sx"><div class="ft foto" style="background-image:url('evento-notte-erasmus.jpg')"></div><div class="tx"><span class="k">Evento · party</span><span class="n">NOTTE ERASMUS</span><span class="w">Dalle 22:00</span></div></div><div class="dx"><b>20</b><small>GIU</small></div></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="op">
+    <div class="op-tit"><b>3</b><h2>AGENDA A RIGHE</h2></div>
+    <p class="op-txt">La più classica e la più leggera: righe raggruppate per giorno, con un'etichetta grande <em>EVENTO</em> (gialla) o <em>OFFERTA</em> (bianca) e la barra colorata a sinistra. Occupa metà spazio dei lettori.</p>
+    <div class="eyebrow">01 // Eventi e offerte <a>Vedi tutti ›</a></div>
+    <div class="giorno">Oggi · mercoledì 9</div>
+    <div class="riga of"><div class="ft foto" style="background-image:url('happy-hour-bg.png')"></div><div><span class="chip of">Offerta</span><div class="n">BIRRE E SPRITZ A €3</div><div class="w">Happy hour · 18:00–20:00</div></div></div>
+    <div class="giorno">Martedì 15</div>
+    <div class="riga of"><div class="ft foto" style="background-image:url('beerpong2-bg.png')"></div><div><span class="chip of">Offerta</span><div class="n">TORNEO BEER PONG</div><div class="w">Ogni martedì · dalle 21:00</div></div></div>
+    <div class="giorno">Domenica 14 giugno</div>
+    <div class="riga"><div class="ft foto" style="background-image:url('scopri/beer-pong.webp')"></div><div><span class="chip ev">Evento</span><div class="n">TORNEO BEER PONG</div><div class="w">Torneo · dalle 21:00</div></div></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="op">
+    <div class="op-tit"><b>4</b><h2>DUE FILE, UNA SEZIONE</h2></div>
+    <p class="op-txt">Una sezione in home ma con due file che scorrono col dito, ognuna col suo titolo grande e la sua icona: <em>Serate</em> con la data sulla foto, <em>Offerte</em> col prezzo sulla foto. Niente mescolato.</p>
+    <div class="eyebrow">01 // Eventi e offerte <a>Vedi tutti ›</a></div>
+    <div class="fila-tit"><div class="ico ev">🎉</div><div><h3>SERATE</h3><small>Eventi con data</small></div></div>
+    <div class="fila">
+      <div class="card"><div class="ft foto" style="background-image:url('scopri/beer-pong.webp')"><div class="data"><b>14</b><small>GIU</small></div></div><div class="bd"><div class="n">TORNEO BEER PONG</div><div class="w">Dalle 21:00</div></div></div>
+      <div class="card"><div class="ft foto" style="background-image:url('evento-notte-erasmus.jpg')"><div class="data"><b>20</b><small>GIU</small></div></div><div class="bd"><div class="n">NOTTE ERASMUS</div><div class="w">Dalle 22:00</div></div></div>
+      <div class="card"><div class="ft foto" style="background-image:url('scopri/spine.webp')"><div class="data"><b>28</b><small>GIU</small></div></div><div class="bd"><div class="n">COCKTAIL BATTLE</div><div class="w">Dalle 20:00</div></div></div>
+    </div>
+    <div class="fila-tit"><div class="ico of">🍺</div><div><h3>OFFERTE</h3><small>Sempre valide</small></div></div>
+    <div class="fila">
+      <div class="card"><div class="ft foto" style="background-image:url('happy-hour-bg.png')"><div class="prz">€3</div></div><div class="bd"><div class="n">BIRRE E SPRITZ</div><div class="w">Ogni giorno 18–20</div></div></div>
+      <div class="card"><div class="ft foto" style="background-image:url('shotquest-bg.png')"><div class="prz">GRATIS</div></div><div class="bd"><div class="n">UNO SHOT</div><div class="w">Con una storia</div></div></div>
+      <div class="card"><div class="ft foto" style="background-image:url('sconto-profilo-bg.png')"><div class="prz">−10%</div></div><div class="bd"><div class="n">SCONTO PROFILO</div><div class="w">Prima ricarica</div></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="op">
+    <div class="op-tit"><b>5</b><h2>LETTORI IN DUE COLORI</h2></div>
+    <p class="op-txt">Teniamo i lettori, ma diversi: <em>eventi</em> in acciaio chiaro con targa nera e tessera gialla; <em>offerte</em> in acciaio scuro con bordo giallo, targa gialla e tessera bianca col prezzo. Targhe in caratteri grandi, niente scritte da macchina.</p>
+    <div class="eyebrow">01 // Eventi e offerte <a>Vedi tutti ›</a></div>
+    <div class="row2">
+      <div class="term2 of"><div class="targa">🍺 OFFERTA</div><div class="scr foto" style="background-image:url('happy-hour-bg.png')"><span class="nm">BIRRE E SPRITZ</span></div><div class="tes"><b>€3</b><small>OGGI<br>18–20</small></div></div>
+      <div class="term2 ev"><div class="targa">🎉 EVENTO</div><div class="scr foto" style="background-image:url('scopri/beer-pong.webp')"><span class="nm">TORNEO BEER PONG</span></div><div class="tes"><b>14</b><small>GIU<br>LUN</small></div></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="op">
+    <div class="op-tit"><b>6</b><h2>STASERA + IL RESTO</h2></div>
+    <p class="op-txt">In grande solo <em>quello che c'è stasera</em>; sotto, tre riquadri piccoli con l'etichetta EVENTO o OFFERTA e il bordo del colore giusto. La home resta corta e la cosa più utile è subito in vista.</p>
+    <div class="eyebrow">01 // Stasera al CamOn <a>Vedi tutti ›</a></div>
+    <div class="hero foto" style="background-image:url('happy-hour-bg.png')"><span class="ora">18–20</span><div class="in"><span class="chip of">Offerta di stasera</span><div class="n">BIRRE E SPRITZ A €3</div><div class="w">Happy hour, tutte le spine</div></div></div>
+    <div class="mini">
+      <div class="of"><div class="k">Offerta · mar 15</div><div class="n">BEER PONG</div><div class="w">Gratis</div></div>
+      <div><div class="k">Evento · 14 giu</div><div class="n">TORNEO</div><div class="w">21:00</div></div>
+      <div><div class="k">Evento · 20 giu</div><div class="n">ERASMUS</div><div class="w">22:00</div></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
