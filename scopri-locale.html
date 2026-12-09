@@ -374,7 +374,8 @@
      La camera scende guardandolo dalla strada; l edificio e evidenziato in giallo e, negli ultimi metri,
      da sfocato diventa nitido e si trasforma nell immagine della facciata, che si posa al suo posto. */
   (function () {
-    var intro = document.getElementById('intro'), fatto = false, mappa = null;
+    var intro = document.getElementById('intro'), fatto = false, mappa = null, viewer = null, zVolo = 0;
+    function zoomOra() { return viewer ? zVolo : (mappa ? mappa.getZoom() : 0); }
     var EDIFICIO = [[7.694403, 45.074877], [7.694555, 45.074943], [7.694651, 45.074839], [7.694496, 45.074774], [7.694486, 45.074785], [7.694403, 45.074877]];
     var FRONTE = [7.694479, 45.074910];            /* meta del lato che da su via Catania */
     var VERSO = 148;
@@ -389,8 +390,8 @@
     function cl(x) { return Math.max(0, Math.min(1, x)); }
     function ease(x) { return x * x * (3 - 2 * x); }
     function disegna() {
-      if (!mappa) return;
-      var T = meta(), z = mappa.getZoom(), k = ease(cl((z - Z_NITIDO) / (Z_FINE - Z_NITIDO)));
+      if (!mappa && !viewer) return;
+      var T = meta(), z = zoomOra(), k = ease(cl((z - Z_NITIDO) / (Z_FINE - Z_NITIDO)));
       fac.style.left = T.x + 'px'; fac.style.top = T.y + 'px'; fac.style.width = T.w + 'px'; fac.style.height = T.h + 'px';
       fac.style.opacity = k;
       fac.style.filter = 'blur(' + ((1 - k) * 18).toFixed(1) + 'px)';
@@ -408,7 +409,7 @@
       if (diretto === true) { intro.classList.add('via'); setTimeout(chiudiIntro, 1000); return; }
       chiudiIntro();
     }
-    function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); }
+    function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); if (viewer) { try { viewer.destroy(); } catch (e) {} viewer = null; } }
     document.getElementById('salta').onclick = function () { fine(true); };
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { fine(true); return; }
     var scadenza = setTimeout(function () { fine(true); }, 15000);
@@ -426,6 +427,8 @@
         for (var dx = -r; dx <= r; dx++) for (var dy = -r; dy <= r; dy++) { var im = new Image(); im.crossOrigin = 'anonymous'; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + (y + dy) + '/' + (x + dx); }
       }
     })();
+    /* volo di riserva: foto satellitare piatta (se le foto 3D di Google non arrivano) */
+    function introPiatta() {
     caricaMapLibre(function () {
       try {
         mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: 0, maxPitch: 80, maxZoom: 21, interactive: false, attributionControl: false, fadeDuration: 0 });
@@ -485,6 +488,105 @@
         }, 250);
       });
     }, function () { fine(true); });
+    }
+
+    /* volo principale: le foto 3D vere di Google (Photorealistic 3D Tiles, via Cesium ion).
+       Stesso movimento del volo piatto: dalla citta dall alto fino alla facciata, tra i palazzi veri. */
+    var TOKEN_CESIUM = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IkVSSjNyTXlCZHhXQWpscEoiLCJqdGkiOiIxYmU1ZGQzMC0yZTljLTRhZjgtYTQ2Zi0wZmM1ZWUxM2I2ZTIiLCJpZCI6NTY1NTE5LCJzdWIiOiJDYW1vbiIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJjYW1vbiIsImlhdCI6MTc5NjgyMDY2OX0.Itx_p4pqpZe7icEW3MuuCo3U9em4OertKyVhwPKpN8g';
+    var CESIUM_URL = 'https://cesium.com/downloads/cesiumjs/releases/1.123/Build/Cesium/';
+    function introGoogle3D(ripiego) {
+      var saltato = false;
+      function no() {
+        if (saltato || fatto) return; saltato = true;
+        if (viewer) { try { viewer.destroy(); } catch (e) {} viewer = null; }
+        var c = document.getElementById('mappa'); if (c) c.innerHTML = '';
+        if (etich) etich.remove();
+        ripiego();
+      }
+      var tempo = setTimeout(no, 7000);           /* se Google non risponde in tempo si vola sulla foto piatta */
+      var etich = null;
+      window.CESIUM_BASE_URL = CESIUM_URL;
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = CESIUM_URL + 'Widgets/widgets.css'; document.head.appendChild(css);
+      var js = document.createElement('script'); js.src = CESIUM_URL + 'Cesium.js'; js.onerror = no;
+      js.onload = function () {
+        if (saltato || fatto) return;
+        try {
+          Cesium.Ion.defaultAccessToken = TOKEN_CESIUM;
+          viewer = new Cesium.Viewer('mappa', { globe: false, baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+            navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false });
+          viewer.scene.screenSpaceCameraController.enableInputs = false;
+          viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#0c0c0c');
+          if (viewer.scene.skyBox) viewer.scene.skyBox.show = false;
+        } catch (e) { no(); return; }
+        var cam = viewer.camera, R = Cesium.Math.toRadians;
+        var A = [7.6869, 45.0703], Z0 = 12.2, R0 = 16000, H = 268;
+        function punto(ll, h) { return Cesium.Cartesian3.fromDegrees(ll[0], ll[1], h); }
+        function guarda(ll, z, head, pitch) { cam.lookAt(punto(ll, H), new Cesium.HeadingPitchRange(R(head), R(pitch), R0 * Math.pow(2, -(z - Z0)))); cam.lookAtTransform(Cesium.Matrix4.IDENTITY); }
+        guarda(A, Z0, 0, -89.9); zVolo = Z0;
+        Cesium.Cesium3DTileset.fromIonAssetId(2275207, { showCreditsOnScreen: true }).then(function (ts) {
+          if (saltato || fatto) return;
+          viewer.scene.primitives.add(ts);
+          /* quota del marciapiede davanti al locale, presa dalle foto 3D (scarica anche i dettagli del punto d arrivo) */
+          var quota = viewer.scene.sampleHeightSupported ? viewer.scene.sampleHeightMostDetailed([Cesium.Cartographic.fromDegrees(7.69442, 45.07494)]) : Promise.resolve([]);
+          var attesa = new Promise(function (ok) { setTimeout(ok, 3000); });
+          Promise.race([quota, attesa]).then(function (r) {
+            if (r && r[0] && isFinite(r[0].height) && r[0].height > 150 && r[0].height < 400) H = r[0].height;
+            if (saltato || fatto) return;
+            clearTimeout(tempo); vola();
+          }, function () { if (!saltato && !fatto) { clearTimeout(tempo); vola(); } });
+        }).catch(no);
+        function vola() {
+          clearTimeout(scadenza); scadenza = setTimeout(function () { fine(true); }, 16000);
+          document.querySelector('.crediti').textContent = '';
+          /* segnaposto e riferimenti: etichette sopra la scena, seguono i loro punti */
+          etich = document.createElement('div'); etich.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden';
+          intro.appendChild(etich);
+          function crea(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; d.style.cssText = 'position:absolute;left:0;top:0;will-change:transform'; etich.appendChild(d); return d; }
+          var pin = { el: crea('pin-camon', '<b>CamOn</b><i></i>'), ll: LOCALE_LL, su: false };
+          var rif = RIFERIMENTI.map(function (r) { return { el: crea('rif', r[0] + ' <small>' + r[1] + '</small>'), ll: r[2], su: r[3] === 'top' }; });
+          var aSchermo = Cesium.SceneTransforms.worldToWindowCoordinates || Cesium.SceneTransforms.wgs84ToWindowCoordinates;
+          function piazza(o, op) {
+            var p = aSchermo(viewer.scene, punto(o.ll, H));
+            if (!p || op <= 0.01) { o.el.style.opacity = 0; return; }
+            o.el.style.opacity = op;
+            o.el.style.transform = 'translate(' + Math.round(p.x - o.el.offsetWidth / 2) + 'px,' + Math.round(o.su ? p.y + 6 : p.y - o.el.offsetHeight) + 'px)';
+          }
+          function etichette(z) {
+            var o = cl((z - 12.6) / 0.8) * (1 - cl((z - 16.2) / 0.8));
+            rif.forEach(function (r) { piazza(r, o); });
+            piazza(pin, 1 - cl((z - 17.2) / 1));
+          }
+          var T = meta(), b = intro.getBoundingClientRect();
+          var off = [T.x + T.w * 0.33 - b.width / 2, T.y + T.h * 0.86 - b.height / 2];
+          var DUR = 7600, t0 = null;
+          var S0 = Math.pow(2, -Z0), S1 = Math.pow(2, -Z_FINE);
+          function sm(x) { x = cl(x); return x * x * x * (x * (x * 6 - 15) + 10); }
+          function passo(ora) {
+            if (fatto || !viewer) return;
+            if (t0 === null) t0 = ora;
+            var t = cl((ora - t0) / DUR), e = 0.5 - 0.5 * Math.cos(Math.PI * t);
+            var z = Z0 + (Z_FINE - Z0) * e, u = (S0 - Math.pow(2, -z)) / (S0 - S1);
+            var ll = [A[0] + (FRONTE[0] - A[0]) * u, A[1] + (FRONTE[1] - A[1]) * u];
+            guarda(ll, z, VERSO * sm((t - 0.05) / 0.85), -89.9 + 57.9 * sm((t - 0.08) / 0.82));
+            /* negli ultimi secondi il locale scivola dove nella foto c e la base della facciata */
+            var k = sm((t - 0.4) / 0.6);
+            if (k > 0) {
+              var mpp = 2 * R0 * Math.pow(2, -(z - Z0)) * Math.tan(cam.frustum.fovy / 2) / viewer.canvas.clientHeight;
+              cam.moveLeft(off[0] * k * mpp); cam.moveUp(off[1] * k * mpp);
+            }
+            zVolo = z;
+            viewer.scene.render();
+            etichette(z); disegna();
+            if (t < 1) requestAnimationFrame(passo); else fine();
+          }
+          requestAnimationFrame(passo);
+          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 1500);
+          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4300);
+        }
+      };
+      document.head.appendChild(js);
+    }
+    introGoogle3D(introPiatta);
   })();
 </script>
 </body>
