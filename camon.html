@@ -3264,6 +3264,30 @@
   .siq-multi-card.on .siq-multi-check { background: var(--brand); border-color: var(--brand); }
   .siq-multi-card.on .siq-multi-check svg { opacity: 1; }
   .siq-ai-link { color: var(--brand) !important; margin-top: 18px !important; }
+  /* Trivial — scelta categorie in una sola schermata: niente scorrimento,
+     il tasto Inizia sta subito sopra la bottom bar */
+  #siq-modes { overflow: hidden; padding-bottom: calc(var(--nav-space, 96px) + 8px); }
+  #siq-modes.aperte { overflow-y: auto; }
+  #siq-modes .sq-modes-head { margin-bottom: 10px; }
+  #siq-modes .siq-pick-bar { margin-bottom: 10px; }
+  #siq-modes .siq-multi-list { gap: 8px; margin-bottom: 8px; }
+  #siq-modes .siq-multi-card { padding: 11px 12px 10px; gap: 7px; }
+  #siq-modes .siq-multi-desc { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .siq-altre-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    background: transparent; border: 1.5px dashed rgba(255,255,255,0.22); border-radius: 14px;
+    padding: 11px; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px;
+  }
+  .siq-altre-btn span { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 800; color: var(--bg); background: var(--brand); border-radius: 99px; padding: 2px 7px; }
+  .siq-modes-fondo { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  #siq-modes.aperte .siq-modes-fondo { margin-top: 12px; }
+  .siq-modes-link { display: flex; justify-content: space-between; }
+  .siq-modes-link button {
+    background: none; border: none; padding: 6px 2px; cursor: pointer; color: var(--text-sub);
+    font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .5px;
+  }
+  .siq-modes-link .siq-ai-link2 { color: var(--brand); }
   #siq-multi-btn:disabled { opacity: 0.5; }
   /* tabellone: una riga per giocatore, chi e' di turno e' acceso in giallo */
   .siq-board {
@@ -3304,8 +3328,10 @@
   }
   .siq-board-row.current .siq-board-name { color: var(--brand); }
   .siq-board-wedges { display: flex; gap: 5px; flex: 1; }
-  .siq-board-wedges .siq-tri { width: 17px; height: 16px; }
-  .siq-tri.won { animation: sqPop 0.4s ease; }
+  .siq-board-wedges .siq-tri { width: 19px; height: 18px; }
+  .siq-tri.won { animation: siqTriPop 0.5s cubic-bezier(.2,1.6,.4,1); }
+  .siq-tri.pieno { filter: drop-shadow(0 0 4px var(--tc)); }
+  @keyframes siqTriPop { 0% { transform: scale(0.3) rotate(-30deg); } 100% { transform: none; } }
   .siq-board-count {
     font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 800;
     color: var(--text-muted); flex-shrink: 0;
@@ -3343,6 +3369,10 @@
   }
   .siq-wheel-wrap:active .siq-wheel-hub { transform: scale(0.93); }
   .siq-wheel-hub svg { height: 58%; width: auto; display: block; }
+  .siq-wheel-hub { flex-direction: column; gap: 2%; }
+  .siq-wheel-hub img { height: 38%; width: auto; display: block; }
+  .siq-wheel-hub b { font: 400 clamp(14px, 4.6vw, 19px)/1 'Anton', sans-serif; letter-spacing: 1.5px; color: var(--brand); animation: siqPress 1.6s ease-in-out infinite; }
+  @keyframes siqPress { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
   .siq-wheel-ptr {
     position: absolute; top: -3.5%; left: 50%; transform: translateX(-50%); z-index: 3;
     width: 10%; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
@@ -7605,9 +7635,14 @@
         </button>
       </div>
       <div class="siq-multi-list" id="siq-multi-list"></div>
-      <button class="siq-custom-btn" id="siq-multi-btn" onclick="siqPrimaryAction()" disabled>Inizia</button>
-      <button class="sq-modes-back siq-ai-link" onclick="siqOpenCustom()">Oppure un argomento libero (AI) →</button>
-      <button class="sq-modes-back" onclick="siqBackToPlayers()">← Cambia giocatori</button>
+      <button class="siq-altre-btn" id="siq-altre-btn" onclick="siqToggleAltre()"></button>
+      <div class="siq-modes-fondo">
+        <button class="siq-custom-btn" id="siq-multi-btn" onclick="siqPrimaryAction()" disabled>Inizia</button>
+        <div class="siq-modes-link">
+          <button onclick="siqBackToPlayers()">← Giocatori</button>
+          <button class="siq-ai-link2" onclick="siqOpenCustom()">Argomento libero (AI) →</button>
+        </div>
+      </div>
     </div>
 
     <!-- argomento libero (AI) -->
@@ -15344,11 +15379,16 @@
     siqUpdateHeaderBtn();
   }
   // triangolino di una materia: pieno se conquistato/scelto, solo contorno se no
+  /* Triangolino di una materia. Preso: pieno nel suo colore, con un filo di
+     luce sul lato sinistro, come un gettone. Da prendere: la sua sagoma nel
+     colore della materia ma spenta, cosi' si capisce quale manca. */
   function siqTri(color, pieno, extra) {
-    return '<svg class="siq-tri' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 22" aria-hidden="true">'
-      + '<path d="M12 3 21.5 19.5h-19z" stroke-width="2.6" stroke-linejoin="round" '
-      + (pieno ? 'fill="' + color + '" stroke="' + color + '"' : 'fill="none" stroke="rgba(255,255,255,0.2)"')
-      + '/></svg>';
+    return '<svg class="siq-tri' + (pieno ? ' pieno' : ' vuoto') + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 22" aria-hidden="true" style="--tc:' + color + '">'
+      + (pieno
+        ? '<path d="M12 3.2 21.3 19.2H2.7z" fill="' + color + '" stroke="' + color + '" stroke-width="3" stroke-linejoin="round"/>'
+          + '<path d="M11 7.5 5.8 16.6" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" stroke-linecap="round"/>'
+        : '<path d="M12 3.2 21.3 19.2H2.7z" fill="' + color + '" fill-opacity="0.12" stroke="' + color + '" stroke-opacity="0.45" stroke-width="2" stroke-linejoin="round"/>')
+      + '</svg>';
   }
   // il logo CAMON, preso da quello della bottom bar (una sola copia nel file)
   function siqLogo() {
@@ -15361,10 +15401,27 @@
   // nome corto per lo spicchio della ruota
   const SIQ_SHORT = { cultura:'CULTURA', musica:'MUSICA', sport:'SPORT', hot:'HOT',
                       scienza:'SCIENZA', geografia:'GEOGRAFIA', storia:'STORIA', cinema:'CINEMA' };
+  /* Le 6 materie principali sempre in vista; le altre dietro "Altre
+     categorie", cosi' la scelta sta in una schermata senza scorrere.
+     Un'altra scelta resta comunque visibile anche a tendina chiusa. */
+  const SIQ_PRINCIPALI = ['cultura', 'scienza', 'storia', 'geografia', 'sport', 'cinema'];
+  let siqAltreAperte = false;
+  function siqToggleAltre() { siqAltreAperte = !siqAltreAperte; siqRenderMulti(); }
   function siqRenderMulti() {
     const wrap = document.getElementById('siq-multi-list');
     wrap.classList.toggle('full', siqSelected.length >= SIQ_PICK_COUNT);
-    wrap.innerHTML = siqCategories.map(function(c) {
+    const altre = siqCategories.filter(function (c) { return SIQ_PRINCIPALI.indexOf(c.key) < 0; });
+    const visibili = siqCategories.filter(function (c) {
+      return SIQ_PRINCIPALI.indexOf(c.key) >= 0 || siqAltreAperte || siqSelected.indexOf(c) >= 0;
+    });
+    const btn = document.getElementById('siq-altre-btn');
+    if (btn) {
+      btn.style.display = altre.length ? '' : 'none';
+      btn.innerHTML = (siqAltreAperte ? 'Meno categorie' : 'Altre categorie <span>' + altre.length + '</span>')
+        + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="' + (siqAltreAperte ? '6 15 12 9 18 15' : '6 9 12 15 18 9') + '"/></svg>';
+    }
+    document.getElementById('siq-modes').classList.toggle('aperte', siqAltreAperte);
+    wrap.innerHTML = visibili.map(function(c) {
       const on = siqSelected.indexOf(c) >= 0;
       return '<button class="siq-multi-card' + (on ? ' on' : '') + '" onclick="siqToggleCat(\'' + c.key + '\')">'
         + siqTri(c.c, true)
@@ -15611,7 +15668,7 @@
       + nomi + '</svg>';
     wheel.style.background = 'none';
     const hub = document.getElementById('siq-wheel-hub');
-    if (hub && !hub.firstChild) hub.innerHTML = siqLogo();
+    if (hub) hub.innerHTML = '<img src="logo/camon-logo-scuro.png" alt=""><b>PRESS</b>';
     wheel.style.transition = 'none';
     wheel.style.transform = 'rotate(0deg)';
     void wheel.offsetWidth; // reset
