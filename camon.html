@@ -6514,6 +6514,92 @@
   .oe-vai { font: 600 12px 'Manrope', sans-serif; color: #cfcfcf; margin-top: 10px; white-space: nowrap; }
   /* foto degli eventi: stesso riquadro anche con immagini trasparenti o piccole */
   .hd-foto { background-color: #fff; overflow: hidden; }
+
+  /* ===== MENU A CARTA (dic 2026) =====
+     Scelte prese dagli studi sui menu:
+     - si legge dall'alto in basso come un libro: lista a righe per sezione,
+       non una griglia di schede tutte uguali;
+     - poche foto e belle: una sola "vetrina" grande in cima a ogni sezione,
+       le altre voci solo testo (foto ovunque = locale che sembra economico);
+     - prezzi senza simbolo dell'euro, allineati a destra;
+     - poca complessita' e colore misurato: giallo solo su prezzi e accenti.
+     Stessa grammatica della home: Anton per i titoli, Manrope per i testi,
+     filetti sottili al posto dei riquadri. */
+  #page-menu #drinks-grid { display: block !important; padding: 0 20px !important; }
+  .menu-promo {
+    width: calc(100% - 40px); margin: 14px 20px 4px; padding: 14px 2px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: none; border: 0; border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14);
+    color: #F7CC49; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .menu-promo:active { opacity: .7; }
+  .mp-sx { display: flex; flex-direction: column; min-width: 0; }
+  .mp-sx b { font: 400 26px/1 'Anton', sans-serif; letter-spacing: .4px; text-transform: uppercase; color: #fff; }
+  .mp-sx small { font: 600 12.5px 'Manrope', sans-serif; color: #9c9c9c; margin-top: 6px; }
+
+  /* intestazione di sezione: titolo grande, filetto, quante voci */
+  #page-menu .menu-sez { display: flex; align-items: baseline; gap: 12px; margin: 34px 0 14px; }
+  #page-menu .menu-sez h3 { font: 400 34px/0.9 'Anton', sans-serif; letter-spacing: .4px; text-transform: uppercase; color: #fff; margin: 0; }
+  #page-menu .menu-sez::after { content: ''; order: 2; flex: 1; height: 1px; background: rgba(255,255,255,.14); transform: translateY(-6px); }
+  #page-menu .menu-sez span { order: 3; font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.4px; color: #F7CC49; font-variant-numeric: tabular-nums; }
+
+  /* riga prodotto */
+  #page-menu .drink-card.mrow, #page-menu .drink-card.mvetrina {
+    position: relative; display: flex; overflow: visible;
+    background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: 0 !important; transform: none !important; -webkit-tap-highlight-color: transparent;
+  }
+  #page-menu .drink-card.mrow, #page-menu .drink-card.mvetrina { height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; }
+  #page-menu .mv-foto { flex: none !important; height: auto !important; }
+  #page-menu .drink-card.mrow {
+    flex-direction: row !important;
+    align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 15px 0 !important; border-bottom: 1px solid rgba(255,255,255,.08) !important;
+  }
+  #page-menu .drink-card.mrow:active { background: rgba(255,255,255,.035) !important; }
+  #page-menu .mr-testo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  #page-menu .mrow .drink-name, #page-menu .mvetrina .drink-name {
+    order: 0; margin: 0 !important; padding: 0 !important; background: none !important; text-align: left;
+    font-family: 'Manrope', sans-serif !important; font-weight: 800 !important; font-size: 17px !important;
+    letter-spacing: -0.005em !important; text-transform: none !important; line-height: 1.2; color: #F5EFE0 !important;
+  }
+  #page-menu .mr-desc {
+    font: 500 13px/1.45 'Manrope', sans-serif; color: rgba(255,245,220,.5);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #page-menu .mr-prezzo {
+    flex: 0 0 auto; font: 400 22px/1 'Anton', sans-serif; letter-spacing: .3px; color: #F7CC49;
+    font-variant-numeric: tabular-nums; padding-top: 1px;
+  }
+  /* self-service: il vincolo si dice in parole, la riga non si sbiadisce
+     (sbiadita sembrerebbe "finito", che e' il contrario) */
+  #page-menu .mr-self {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 3px;
+    font: 800 10.5px 'Manrope', sans-serif; letter-spacing: 1.3px; text-transform: uppercase; color: #F7CC49;
+  }
+  #page-menu .mr-self::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #F7CC49; box-shadow: 0 0 6px rgba(247,204,73,.9); }
+
+  /* vetrina: la prima voce della sezione, con la sua foto */
+  #page-menu .drink-card.mvetrina {
+    flex-direction: column; margin-bottom: 4px;
+    border-radius: 16px !important; overflow: hidden !important;
+  }
+  #page-menu .mv-foto { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #151515; }
+  #page-menu .mv-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #page-menu .mv-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.82) 100%); }
+  #page-menu .mv-testo {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 16px 16px 15px;
+  }
+  #page-menu .mv-testo .mr-testo { gap: 3px; }
+  #page-menu .mvetrina .drink-name { font: 400 30px/0.95 'Anton', sans-serif !important; text-transform: uppercase !important; letter-spacing: .3px !important; color: #fff !important; }
+  #page-menu .mvetrina .mr-desc { color: rgba(255,255,255,.72); -webkit-line-clamp: 1; }
+  #page-menu .mvetrina .mr-prezzo { font-size: 30px; }
+  #page-menu .mv-casa {
+    align-self: flex-start; margin-bottom: 4px; padding: 4px 8px 3px; border-radius: 5px;
+    background: #F7CC49; color: #14110A; font: 800 10px 'Manrope', sans-serif; letter-spacing: 1.2px; text-transform: uppercase;
+  }
+  #page-menu .drink-card.mvetrina:active { opacity: .85; }
 </style>
 </head>
 <body>
@@ -8186,16 +8272,11 @@
     <div class="scroll-area" style="padding-top:4px">
 
       <!-- Banner Offerte & Promo (prima dei prodotti, d'impatto) -->
-      <button class="menu-offers-hero" onclick="goTo('offerte')">
-        <div class="moh-glow"></div>
-        <div class="moh-top">
-          <span class="moh-tag">Offerte</span>
-        </div>
-        <div class="moh-title">OFFERTE <span>&amp; PROMO</span></div>
-        <div class="moh-cta">
-          Scopri tutte le offerte
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
+      <!-- Offerte: una riga sola, stessa grammatica della home (filetti sopra e sotto).
+           Il menu deve restare il protagonista: niente blocco giallo enorme in cima. -->
+      <button class="menu-promo" onclick="goTo('offerte')">
+        <span class="mp-sx"><b>Offerte &amp; promo</b><small>Scopri le offerte di oggi</small></span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
       </button>
 
       <div class="drinks-grid" id="drinks-grid">
@@ -13080,6 +13161,11 @@
     // solo nel loro filtro, e mai durante una ricerca
     document.querySelectorAll('.menu-subhead').forEach(h => {
       h.style.display = (h.dataset.cat === menuCat && !q) ? '' : 'none';
+    });
+    // titoli di sezione del menu a carta: solo se sotto c'e' almeno una voce
+    const carte = [...document.querySelectorAll('#drinks-grid .drink-card')];
+    document.querySelectorAll('#drinks-grid .menu-sez').forEach(h => {
+      h.style.display = carte.some(c => c.dataset.macro === h.dataset.macro && c.dataset.cat === h.dataset.cat && c.style.display !== 'none') ? '' : 'none';
     });
 
     const vuoto = document.getElementById('menu-empty');
@@ -20241,36 +20327,84 @@
     return DRINK_APP_ORDERABILI.indexOf((p.name || '').toUpperCase()) !== -1;
   }
 
-  function camonBuildCard(p) {
-    const img = camonProductImg(p);
+  /* ===== MENU A CARTA: nomi leggibili, prezzi senza euro, sezioni ===== */
+  // I nomi arrivano TUTTI MAIUSCOLI dal database: in lista si leggono
+  // meglio in minuscolo con le iniziali grandi.
+  function menuNome(s) {
+    var piccole = ['e', 'di', 'con', 'al', 'alla', 'non'];
+    return String(s || '').toLowerCase().split(' ').map(function (w, i) {
+      return (i > 0 && piccole.indexOf(w) !== -1) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ').replace(/\bCamon\b/, 'CamOn');
+  }
+  // Senza simbolo dell'euro: in carta si spende con meno attrito.
+  function menuPrezzo(c) {
+    if (c == null) return '';
+    if (c === 0) return 'Gratis';
+    return c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2).replace('.', ',');
+  }
+  // "- solo al self-service" lo dice gia' la targhetta: via dalla descrizione.
+  function menuDesc(p) {
+    return String(p.description || '').replace(/\s*[-·]?\s*solo al self-service/i, '').replace(/\s+-\s+/g, ' · ').trim();
+  }
+  var MENU_CATS = { cocktail: 'Cocktail', shot: 'Shot', birra: 'Birra', vino: 'Vino', analcolico: 'Analcolici',
+    pizza: 'Pizza', burger: 'Burger', panuozzo: 'Panuozzi', fritto: 'Fritti', tagliere: 'Taglieri',
+    speciale: 'Veg & senza glutine', primo: 'Primi', dolce: 'Dolci' };
+
+  // Sezioni nell'ordine delle categorie; in cima a ogni sezione una sola
+  // voce "in vetrina" con la foto: quella che il locale segna come
+  // consigliata, altrimenti la prima ordinabile che ha una foto vera.
+  function menuCostruisci(grid, data) {
+    grid.querySelectorAll('.drink-card, .menu-sez').forEach(function (c) { c.remove(); });
+    var ordine = Object.keys(MENU_CATS), gruppi = {};
+    data.forEach(function (p) { var k = (p.macro || '') + '|' + (p.category || ''); (gruppi[k] = gruppi[k] || []).push(p); });
+    var pos = function (k) { var m = k.split('|'); var i = ordine.indexOf(m[1]); return (m[0] === 'cibo' ? 100 : 0) + (i < 0 ? 99 : i); };
+    Object.keys(gruppi).sort(function (a, b) { return pos(a) - pos(b); }).forEach(function (k) {
+      var lista = gruppi[k], macro = k.split('|')[0], cat = k.split('|')[1];
+      var disp = lista.filter(function (p) { return p.available !== false; });
+      var sez = document.createElement('div');
+      sez.className = 'menu-sez'; sez.dataset.macro = macro; sez.dataset.cat = cat;
+      sez.innerHTML = '<h3>' + psEsc(MENU_CATS[cat] || cat) + '</h3><span>' + String(disp.length).padStart(2, '0') + '</span>';
+      if (macro === 'cibo') sez.style.display = 'none';
+      grid.appendChild(sez);
+      var v = disp.find(function (p) { return p.is_signature; })
+           || disp.find(function (p) { return p.image_url && (p.macro === 'cibo' || isAppOrderable(p)) && p.price_cents > 0; });
+      (v ? [v].concat(lista.filter(function (p) { return p !== v; })) : lista)
+        .forEach(function (p) { grid.appendChild(camonBuildCard(p, p === v)); });
+    });
+    // le categorie senza prodotti non si offrono nemmeno: un filtro che
+    // porta a "nessun risultato" e' solo una delusione
+    document.querySelectorAll('#cats-drink .cat-btn, #cats-cibo .cat-btn').forEach(function (b) {
+      var m = (b.getAttribute('onclick') || '').match(/'([^']+)'\)/);
+      var macro = b.closest('#cats-cibo') ? 'cibo' : 'drink';
+      var n = data.filter(function (p) { return p.macro === macro && m && p.category === m[1] && p.available !== false; }).length;
+      b.style.display = n ? '' : 'none';
+    });
+  }
+
+  function camonBuildCard(p, vetrina) {
     const card = document.createElement('div');
     const soloSpillatore = p.macro !== 'cibo' && !isAppOrderable(p);
-    card.className = 'drink-card' + (soloSpillatore ? ' self-only' : '');
+    card.className = 'drink-card ' + (vetrina ? 'mvetrina' : 'mrow') + (soloSpillatore ? ' self-only' : '');
     card.dataset.macro = p.macro || '';
     card.dataset.cat = p.category || '';
     card.dataset.available = p.available ? 'true' : 'false';
     if (p.macro === 'cibo') card.style.display = 'none';
-    // "Al tavolo / Asporto" non si segnala piu': è il caso normale,
-    // dirlo su ogni card era solo rumore. Il self-service invece è
-    // l'eccezione — un vincolo vero — e resta segnalato, ma come testo
-    // rosso nudo: nessuna pillola, nessuna emoji, il colore fa già
-    // capire che è un'informazione diversa dalle altre.
-    var badge = '';
-    if (p.macro !== 'cibo' && !isAppOrderable(p)) {
-      badge = '<div class="drink-badge-self">Self-service</div>';
-    }
-    card.innerHTML =
-      `<div class="drink-emoji"><img src="${img}" alt="${p.name}" decoding="async" onerror="this.onerror=null;this.src='${camonProductImgFallback(p)}'"></div>` +
-      `<div class="drink-name">${p.name}</div>` +
-      `<div class="drink-price">${camonFmtPrice(p.price_cents)}</div>` +
-      badge;
-    // I cocktail solo da spillatore restano visibili ma disattivati:
-    // niente scheda prodotto, niente possibilità di ordinarli dall'app.
-    if (!soloSpillatore) {
-      card.addEventListener('click', function() { openProductSheet(p); });
-    }
+    const desc = menuDesc(p);
+    const testo =
+      '<div class="mr-testo">' +
+        (vetrina && p.is_signature ? '<span class="mv-casa">La casa consiglia</span>' : '') +
+        '<div class="drink-name">' + psEsc(menuNome(p.name)) + '</div>' +
+        (desc ? '<div class="mr-desc">' + psEsc(desc) + '</div>' : '') +
+        (soloSpillatore ? '<div class="mr-self">Self-service</div>' : '') +
+      '</div>' +
+      '<div class="mr-prezzo">' + menuPrezzo(p.price_cents) + '</div>';
+    card.innerHTML = vetrina
+      ? '<div class="mv-foto"><img src="' + camonProductImg(p) + '" alt="" decoding="async" loading="lazy"></div><div class="mv-testo">' + testo + '</div>'
+      : testo;
+    if (!soloSpillatore) card.addEventListener('click', function () { openProductSheet(p); });
     return card;
   }
+
   /* Quante unita' si stanno per aggiungere dalla scheda */
   var psQty = 1;
 
@@ -20618,8 +20752,7 @@
 
       const grid = document.getElementById('drinks-grid');
       if (!grid) return false;
-      grid.querySelectorAll('.drink-card').forEach(c => c.remove());
-      data.forEach(p => grid.appendChild(camonBuildCard(p)));
+      menuCostruisci(grid, data);
 
       menuStato = 'ok';
       if (typeof applyMenuFilter === 'function') applyMenuFilter();
