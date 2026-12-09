@@ -2177,6 +2177,22 @@
   .ot-choice-btn.truth { background:transparent; border-color:rgba(255,255,255,0.75); color:var(--text); }
   .ot-choice-btn.dare  { background:var(--brand); border-color:var(--brand); color:var(--on-brand); }
   .ot-choice-btn.dare:active { background:var(--brand-press); }
+  /* Consiglio come due carte coperte sulla linea di divisione: Verita'
+     bianca, Obbligo nera bordata di giallo. Si tocca e la carta si gira. */
+  .ot-consiglio-center { background:none; border:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; width:auto; padding:0; gap:10px; }
+  .ot-cons-lbl { display:none; }
+  .ot-cons-row { gap:18px; justify-content:center; perspective:600px; }
+  .ot-choice-btn { flex:none; width:min(28vw,118px); aspect-ratio:5/7; padding:0; border-radius:14px; gap:10px;
+    font-family:'Anton',sans-serif; font-size:clamp(17px,5vw,22px); letter-spacing:1px; text-transform:uppercase;
+    box-shadow:0 14px 30px rgba(0,0,0,0.45); transition:transform .25s; }
+  .ot-choice-btn svg { width:30%; height:auto; }
+  .ot-choice-btn.truth { background:#fff; border:2.5px solid #111; color:#111; transform:rotate(-8deg); }
+  .ot-choice-btn.dare { background:#111; border:2.5px solid var(--brand); color:var(--brand); transform:rotate(8deg); }
+  .ot-choice-btn.dare:active { background:#111; }
+  .ot-choice-btn.truth:active { transform:rotate(-8deg) scale(.95); }
+  .ot-choice-btn.dare:active { transform:rotate(8deg) scale(.95); }
+  .ot-choice-btn.gira { animation:otGira .38s ease-in forwards; }
+  @keyframes otGira { to { transform:rotate(0deg) rotateY(180deg) scale(1.15); opacity:.2; } }
 
   /* -- Consiglio: carta al centro sopra lo sfondo sfocato -- */
   .ot-card-overlay {
@@ -16311,7 +16327,14 @@
   function obbligoInfoClose() { document.getElementById('ot-info-overlay').classList.remove('open'); }
 
   // Estrae e mostra il testo nella card overlay centrale
-  function obbligoSuggest(kind) {
+  function obbligoSuggest(kind, subito) {
+    // dalla schermata dei due nomi: prima la carta si gira, poi esce il testo
+    const coperta = document.querySelector('#ot-consiglio-center .ot-choice-btn.' + (kind === 'truth' ? 'truth' : 'dare'));
+    if (!subito && coperta && coperta.offsetParent && !document.getElementById('ot-card-overlay').classList.contains('on')) {
+      coperta.classList.add('gira');
+      setTimeout(function () { coperta.classList.remove('gira'); obbligoSuggest(kind, true); }, 380);
+      return;
+    }
     otKind = kind;
     const arr = kind === 'truth' ? otTruths : otDares;
     let last = kind === 'truth' ? otLastTruth : otLastDare;
