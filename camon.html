@@ -3114,6 +3114,36 @@
     .sq-judge-lbl { font-size: 14px; }
   }
 
+  /* Diktat — carta bianca da trascinare (stile Tinder): i tasti Penitenza /
+     Fatto restano nel codice ma non si vedono, si decide col gesto */
+  #page-diktat .sq-judge, #page-diktat .sq-next { display: none !important; }
+  #page-diktat .sq-area { padding-bottom: calc(var(--nav-space) + 64px); }
+  .sq-carta {
+    position: relative; width: 100%; max-width: 360px; max-height: 100%;
+    background: #fff; border-radius: 22px; padding: 20% 7% 12%;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+    transform: rotate(-2deg); will-change: transform;
+  }
+  .sq-carta.torna { transition: transform 0.35s cubic-bezier(.2,1.4,.4,1); }
+  .sq-carta.via { transition: transform 0.3s ease-in, opacity 0.3s ease-in; opacity: 0; }
+  #page-diktat .sq-carta .sq-prompt { color: #1d1206; text-shadow: none; text-align: center; max-width: none; }
+  .sq-timbro {
+    position: absolute; top: 6%; padding: 4px 12px; border: 3px solid; border-radius: 10px;
+    font: 400 26px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .5px;
+    opacity: 0; pointer-events: none; background: rgba(255,255,255,.85); max-width: 70%; text-align: center;
+  }
+  .sq-timbro-ok { left: 6%; color: #17834a; border-color: #17834a; transform: rotate(-12deg); }
+  .sq-timbro-no { right: 6%; color: #c0392b; border-color: #c0392b; transform: rotate(12deg); font-size: 20px; }
+  .sq-aiuto {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 150;
+    bottom: calc(100px + var(--safe-bottom) - var(--vp-gap));
+    width: calc(100% - 60px); max-width: 340px; display: flex; justify-content: space-between;
+    font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.5px; text-transform: uppercase;
+    color: rgba(255,255,255,.85); transition: opacity .4s; pointer-events: none;
+  }
+  .sq-aiuto.spento { opacity: 0; }
+
   /* Diktat — spiegazione della meccanica adattiva */
   .sq-explain {
     position: absolute; inset: 0; z-index: 40; display: flex;
@@ -7501,9 +7531,15 @@
       </button>
 
       <div class="sq-gamecard fit-fill" id="sq-card">
-        <div class="sq-prompt-cat" id="sq-prompt-cat">SFIDA</div>
-        <div class="sq-prompt fit-shrink" id="sq-prompt">—</div>
+        <!-- carta bianca da trascinare: a destra fatto, a sinistra rifiuto -->
+        <div class="sq-carta" id="sq-carta">
+          <div class="sq-timbro sq-timbro-ok" id="sq-timbro-ok">Fatto</div>
+          <div class="sq-timbro sq-timbro-no" id="sq-timbro-no">Bevi 1 sorso</div>
+          <div class="sq-prompt-cat" id="sq-prompt-cat">SFIDA</div>
+          <div class="sq-prompt fit-shrink" id="sq-prompt">—</div>
+        </div>
       </div>
+      <div class="sq-aiuto" id="sq-aiuto"><span>&larr; rifiuto</span><span>fatto &rarr;</span></div>
 
       <!-- carta principale: fatto / non fatto. La penitenza sta dentro il
            tasto del rifiuto, cosi' si legge cosa costa mentre lo si preme -->
@@ -14530,7 +14566,7 @@
       + '<div class="ot-start-cta">Tocca per giocare</div>';
     el.addEventListener('click', function () {
       el.classList.add('via');
-      setTimeout(function () { el.remove(); }, 300);
+      setTimeout(function () { el.remove(); if (cfg.poi) cfg.poi(); }, 300);
     });
     page.appendChild(el);
   }
@@ -14580,6 +14616,7 @@
     sqGradIndex = -1; sqLastPrompt = -1;
     document.getElementById('sq-modes').style.display = 'none';
     document.getElementById('sq-area').style.display = '';
+    sqGesti = 0;
     sqNextPrompt();
     const modo = sqModes.find(function (m) { return m.lv === lv; });
     gameIntro('page-diktat', {
@@ -14587,10 +14624,11 @@
       sub: 'Le carte comandano: chi non esegue, beve',
       how: [
         'Esce una carta: una sfida o una domanda.',
-        'La fai? <b>Fatto</b>. Ti rifiuti? <b>Penitenza</b>: bevi quello che dice il tasto.',
+        'La fai? Trascina la carta a <b>destra</b>. Ti rifiuti? Trascinala a <b>sinistra</b> e bevi quello che dice il timbro.',
         'Il gioco si regola da solo: più carte fate, più sale.'
       ],
-      sum: [giocatoriTxt(sqPlayers.length), modo ? modo.name : 'Difficolta\' ' + lv]
+      sum: [giocatoriTxt(sqPlayers.length), modo ? modo.name : 'Difficolta\' ' + lv],
+      poi: function () { setTimeout(sqDemo, 250); }   // chiusa l'intro, la carta mostra il gesto
     });
   }
   function sqPick(exclude) {
@@ -14658,12 +14696,76 @@
     sqRenderDiff();
     sqNextPrompt();
   }
+  /* ---- gesto della carta: trascina a destra = fatto, a sinistra = rifiuto ---- */
+  let sqDrag = null, sqGesti = 0, sqSoglia = 90;
+  function sqCartaReset() {
+    const c = document.getElementById('sq-carta'); if (!c) return;
+    c.classList.remove('via', 'torna'); c.style.transform = ''; c.style.opacity = '';
+    document.getElementById('sq-timbro-ok').style.opacity = 0;
+    document.getElementById('sq-timbro-no').style.opacity = 0;
+    document.getElementById('sq-aiuto').classList.toggle('spento', sqGesti >= 3);
+  }
+  function sqCartaPosa(dx) {
+    const c = document.getElementById('sq-carta');
+    c.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 14 - 2) + 'deg)';
+    document.getElementById('sq-timbro-ok').style.opacity = Math.max(0, Math.min(1, dx / sqSoglia));
+    document.getElementById('sq-timbro-no').style.opacity = Math.max(0, Math.min(1, -dx / sqSoglia));
+  }
+  function sqCartaDecidi(dx) {
+    const c = document.getElementById('sq-carta');
+    const seguito = document.getElementById('sq-judge').style.display === 'none';
+    if (Math.abs(dx) < sqSoglia) { c.classList.add('torna'); sqCartaPosa(0); setTimeout(sqCartaReset, 360); return; }
+    sqGesti++;
+    if (navigator.vibrate) navigator.vibrate(12);
+    c.classList.add('via');
+    c.style.transform = 'translateX(' + (dx > 0 ? 1 : -1) * window.innerWidth * 1.1 + 'px) rotate(' + (dx > 0 ? 24 : -24) + 'deg)';
+    setTimeout(function () { if (seguito) sqNextPrompt(); else sqAnswer(dx > 0); }, 260);
+  }
+  (function () {
+    function su(e) {
+      if (!sqDrag) return;
+      const dx = (e.clientX || 0) - sqDrag.x; sqDrag = null;
+      sqCartaDecidi(dx);
+    }
+    document.addEventListener('pointerdown', function (e) {
+      const c = e.target.closest && e.target.closest('#sq-carta');
+      if (!c || c.classList.contains('via') || c.classList.contains('demo')) return;
+      c.classList.remove('torna');
+      sqDrag = { x: e.clientX };
+      try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    document.addEventListener('pointermove', function (e) { if (sqDrag) sqCartaPosa(e.clientX - sqDrag.x); });
+    document.addEventListener('pointerup', su);
+    document.addEventListener('pointercancel', function () { if (sqDrag) { sqDrag = null; sqCartaDecidi(0); } });
+    document.addEventListener('keydown', function (e) {
+      if (sqScreen !== 'area' || !document.getElementById('page-diktat').classList.contains('active')) return;
+      if (e.key === 'ArrowRight') sqCartaDecidi(sqSoglia + 1);
+      if (e.key === 'ArrowLeft') sqCartaDecidi(-sqSoglia - 1);
+    });
+  })();
+  /* Le prime volte (2 partite) la carta mostra da sola il gesto, come Tinder:
+     va a destra col timbro FATTO, a sinistra col timbro della penitenza, e torna */
+  function sqDemo() {
+    let n = 0; try { n = +localStorage.getItem('diktat-demo') || 0; } catch (_) {}
+    if (n >= 2) return;
+    try { localStorage.setItem('diktat-demo', n + 1); } catch (_) {}
+    const c = document.getElementById('sq-carta');
+    c.classList.add('demo');
+    const passi = [[700, 75], [1250, 0], [1650, -75], [2200, 0]];
+    passi.forEach(function (p) {
+      setTimeout(function () { c.classList.add('torna'); sqCartaPosa(p[1]); }, p[0]);
+    });
+    setTimeout(function () { c.classList.remove('demo'); sqCartaReset(); }, 2650);
+  }
   function sqShowCard(text, cat, pen, isFollowUp) {
     sqGradIndex = (sqGradIndex + 1) % sqGradients.length;
     document.getElementById('page-diktat').style.background = sqGradients[sqGradIndex];
     document.getElementById('sq-prompt-cat').textContent = cat;
     // sul follow-up non c'e' niente da rifiutare: si legge e si va avanti
     if (!isFollowUp) document.getElementById('sq-pen').textContent = pen || SQ_DEFAULT_PEN;
+    document.getElementById('sq-timbro-no').textContent = isFollowUp ? 'Avanti' : (pen || SQ_DEFAULT_PEN);
+    document.getElementById('sq-timbro-ok').textContent = isFollowUp ? 'Avanti' : 'Fatto';
+    sqCartaReset();
     document.getElementById('sq-judge').style.display = isFollowUp ? 'none' : '';
     document.getElementById('sq-next').style.display = isFollowUp ? '' : 'none';
     const promptEl = document.getElementById('sq-prompt');
