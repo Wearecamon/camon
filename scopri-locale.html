@@ -189,7 +189,7 @@
   function indietro() { if (document.referrer && document.referrer.indexOf(location.host) >= 0 && history.length > 1) { history.back(); return false; } return true; }
   /* Inquadratura della pianta: rettangolo dell'immagine (0-1) che deve stare tutto nella cartina */
   var BOX = [0, 0, 1, 1];
-  var R = 540 / 409; /* larghezza / altezza dell'immagine: il locale vero visto dalla strada, l'ultima inquadratura del volo */
+  var R = 2160 / 1637; /* larghezza / altezza dell'immagine: il locale vero visto dalla strada, l'ultima inquadratura del volo */
   /* Aree: posizione sulla pianta (x, y in 0-1), zoom, foto, testi, come funziona in 3 passi, azione */
   var AREE = [
     { id: 'spine', x: .199, y: .707, z: 3.0, corto: 'Spine', nome: 'Spine self-service', tit: 'Spine <span>self-service</span>', tag: 'Ti servi da solo', foto: 'scopri/spine.webp',
