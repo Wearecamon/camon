@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&display=swap">
-<link rel="preload" as="image" href="scopri/facciata.webp">
+<link rel="preload" as="image" href="scopri/facciata-vera.webp">
 <style>
   :root { --brand: #F7CC49; --live: #FF4040; --dur: .65s; --curva: cubic-bezier(.65,0,.25,1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,7 +29,7 @@
     transition: transform var(--dur) var(--curva), opacity .45s ease; will-change: transform; }
   .strato .notte { position: absolute; inset: 0; background: url('scopri/facciata-sera.webp') 0 0 / 100% 100%; opacity: 0; transition: opacity .8s; pointer-events: none; }
   .sera .strato .notte { opacity: 1; }
-  .sfondo { position: absolute; inset: -10%; background: url('scopri/facciata.webp') center / cover; filter: blur(22px) brightness(.32) saturate(.8); transition: opacity .8s; }
+  .sfondo { position: absolute; inset: -10%; background: url('scopri/facciata-vera.webp') center / cover; filter: blur(22px) brightness(.32) saturate(.8); transition: opacity .8s; }
   .sera .sfondo { opacity: .55; }
   .btn-mappa { display: flex; align-items: center; gap: 6px; border: 1px solid var(--brand); background: rgba(247,204,73,.1); color: var(--brand); font: 800 12px 'Manrope', sans-serif; letter-spacing: 1px; text-transform: uppercase; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
   .zona { position: absolute; inset: 0; z-index: 40; background: #0c0c0c; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .5s var(--curva); }
@@ -158,7 +158,7 @@
 
   <div class="cartina" id="cartina">
     <div class="sfondo"></div>
-    <div class="strato" id="pianta" style="background-image:url('scopri/facciata.webp')"><div class="notte"></div></div>
+    <div class="strato" id="pianta" style="background-image:url('scopri/facciata-vera.webp')"></div>
     <div class="legenda" id="chips"></div>
   </div>
 
@@ -189,36 +189,36 @@
   function indietro() { if (document.referrer && document.referrer.indexOf(location.host) >= 0 && history.length > 1) { history.back(); return false; } return true; }
   /* Inquadratura della pianta: rettangolo dell'immagine (0-1) che deve stare tutto nella cartina */
   var BOX = [0, 0, 1, 1];
-  var R = 1540 / 740; /* larghezza / altezza della facciata: tutto l edificio visto dalla strada */
+  var R = 540 / 409; /* larghezza / altezza dell'immagine: il locale vero visto dalla strada, l'ultima inquadratura del volo */
   /* Aree: posizione sulla pianta (x, y in 0-1), zoom, foto, testi, come funziona in 3 passi, azione */
   var AREE = [
-    { id: 'spine', x: .208, y: .54, z: 3.0, corto: 'Spine', nome: 'Spine self-service', tit: 'Spine <span>self-service</span>', tag: 'Ti servi da solo', foto: 'scopri/spine.webp',
+    { id: 'spine', x: .199, y: .707, z: 3.0, corto: 'Spine', nome: 'Spine self-service', tit: 'Spine <span>self-service</span>', tag: 'Ti servi da solo', foto: 'scopri/spine.webp',
       txt: 'Una parete di spine dove la birra te la spilli tu, senza fila al bancone. Paghi con il credito CamOn, solo quello che esce davvero.',
       passi: ['<b>Ricarichi il credito</b> in cassa o al totem. La prima volta ti chiediamo un documento: si beve solo da 18 anni.',
               '<b>Attivi la spina</b>: avvicini il telefono al tag e confermi, oppure appoggi tessera o braccialetto al lettore.',
               '<b>Appoggi il bicchiere</b> quando la base diventa verde: si riempie dal basso da solo. Il credito scala solo quando parte la spillata.'],
       cta: 'Il mio credito', link: 'camon.html#carta' },
-    { id: 'tavoli', x: .519, y: .55, z: 3.0, corto: 'Tavoli sociali', nome: 'Tavoli sociali', tit: 'Tavoli <span>sociali</span>', tag: 'Anche se vieni da solo', foto: 'scopri/tavoli.webp',
+    { id: 'tavoli', x: .466, y: .707, z: 3.0, corto: 'Tavoli sociali', nome: 'Tavoli sociali', tit: 'Tavoli <span>sociali</span>', tag: 'Anche se vieni da solo', foto: 'scopri/tavoli.webp',
       txt: 'Tavoloni lunghi pensati per conoscere gente nuova. Vieni con gli amici o da solo: al tavolo aperto nessuno resta in disparte.',
       passi: ['<b>Prenoti dall\'app</b> la sera e l\'ora, e scegli: tavolo privato solo per voi o tavolo aperto.',
               '<b>Tavolo aperto</b>: ti mettiamo insieme ad altri ragazzi. Puoi venire anche da solo.',
               '<b>Un gioco rompe il ghiaccio</b>, lo trovi nell\'app. Poi si brinda tutti insieme.'],
       cta: 'Prenota un tavolo', link: 'camon.html#book' },
-    { id: 'giochi', x: .358, y: .30, z: 3.2, corto: 'Party games', nome: 'Party games', tit: 'Party <span>games</span>', tag: 'Piano sopra · vibes college', foto: 'scopri/beer-pong.webp',
+    { id: 'giochi', x: .332, y: .534, z: 3.2, corto: 'Party games', nome: 'Party games', tit: 'Party <span>games</span>', tag: 'Piano sopra · vibes college', foto: 'scopri/beer-pong.webp',
       txt: 'I giochi delle feste dei college americani, con tavoli fatti apposta. Si gioca in squadra, si ride, si fa amicizia.',
       passi: ['<b>Scegli il gioco</b>: Beer Pong, Flip Cup, Kings, Shot Quest. I tavoli sono già pronti.',
               '<b>Le regole sono nell\'app</b>. La prima volta te le spiega lo staff.',
               '<b>Ogni martedì c\'è il torneo</b>: ti iscrivi con la tua squadra dall\'app.'],
       cta: 'Vedi i giochi', link: 'camon.html#games' },
-    { id: 'twitch', live: true, x: .868, y: .62, z: 3.2, corto: 'Twitch', nome: 'Sala Twitch', tit: 'Sala <span>Twitch</span>', tag: '● Live · lato strada', foto: 'scopri/twitch.webp',
+    { id: 'twitch', live: true, x: .892, y: .758, z: 3.2, corto: 'Twitch', nome: 'Sala Twitch', tit: 'Sala <span>Twitch</span>', tag: '● Live · lato strada', foto: 'scopri/twitch.webp',
       txt: 'Il nostro studio con la regia: da qui andiamo in diretta su Twitch con serate, tornei ed eventi. È il "cam on" del nome: le telecamere accese sulla serata.',
       passi: ['<b>Ci segui su Twitch</b> e vedi le dirette delle serate, anche da casa.',
               '<b>I tornei vanno in onda</b>: le finali dei party games si giocano davanti alla telecamera.',
               '<b>Vuoi andare in diretta?</b> Chiedi allo staff: ospiti, sfide e interviste si fanno qui.'],
       cta: 'Seguici su Twitch', link: 'https://www.twitch.tv/', esterno: true },
-    { id: 'ingresso', x: .367, y: .78, z: 2.8, corto: 'Ingresso', nome: 'Ingresso', tit: '<span>Ingresso</span>', tag: 'Via Catania 4, Torino', foto: 'scopri/ingresso.webp',
+    { id: 'ingresso', x: .335, y: .758, z: 2.8, corto: 'Ingresso', nome: 'Ingresso', tit: '<span>Ingresso</span>', tag: 'Via Catania 4, Torino', foto: 'scopri/ingresso.webp',
       txt: 'Aperto da martedì a domenica, dalle 18:00 alle 03:00. Il lunedì siamo chiusi.', cta: 'Prenota un tavolo', link: 'camon.html#book' },
-    { id: 'terrazza', x: .73, y: .36, z: 3.0, corto: 'Terrazza', nome: 'Terrazza', tit: '<span>Terrazza</span>', tag: 'Piano sopra · all’aperto', foto: 'scopri/terrazza.webp',
+    { id: 'terrazza', x: .679, y: .589, z: 3.0, corto: 'Terrazza', nome: 'Terrazza', tit: '<span>Terrazza</span>', tag: 'Piano sopra · all’aperto', foto: 'scopri/terrazza.webp',
       txt: 'Divani, lucine e aria aperta al piano di sopra, accanto ai tavoli dei party games. Il posto per staccare tra una partita e l’altra.', cta: 'Prenota un tavolo', link: 'camon.html#book' }
   ];
   /* in ordine di visita: i numeri sulla facciata seguono questo ordine */
