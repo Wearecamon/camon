@@ -434,10 +434,17 @@
       mappa.on('move', disegna);
       mappa.on('load', function () {
         try {
+          mappa.loadImage('scopri/facciata-tex.png').then(function (r) {
+            mappa.addImage('facciata-tex', r.data);
+            mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-pattern', 'facciata-tex');
+          }).catch(function () {});
           mappa.addLayer({ id: 'palazzi-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-            paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .92, 'fill-extrusion-vertical-gradient': true } });
+            paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
+          mappa.addLayer({ id: 'tetti-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
+            paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 12], 0, '#8d5d47', 20, '#9a6a52', 40, '#7e6f66'],
+              'fill-extrusion-base': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-height': ['+', ['coalesce', ['get', 'render_height'], 12], 0.6], 'fill-extrusion-opacity': 1 } });
           /* foto satellitare: entra piano piano scendendo, dalla citta disegnata alla citta vera */
-          var strati = mappa.getStyle().layers.filter(function (l) { return l.id !== 'palazzi-3d'; }), ultimo = -1;
+          var strati = mappa.getStyle().layers.filter(function (l) { return l.id !== 'palazzi-3d' && l.id !== 'tetti-3d'; }), ultimo = -1;
           strati.forEach(function (l, n) { if (l.type !== 'symbol') ultimo = n; });
           var primaScritta = strati[ultimo + 1] ? strati[ultimo + 1].id : 'palazzi-3d';   /* sopra strade e palazzi disegnati, sotto i nomi */
           mappa.addSource('satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 });
@@ -455,13 +462,8 @@
           try {
             mappa.setPaintProperty('satellite', 'raster-opacity', f);
             /* negli ultimi metri i palazzi davanti coprirebbero il locale: sfumano mentre arriva la facciata */
-            mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', 0.92 * (1 - ease(cl((mappa.getZoom() - 18.0) / 0.7))));
-            if (Math.abs(f - ultimoF) > 0.02 || (f === 1 && ultimoF !== 1)) {
-              ultimoF = f;
-              /* facciate color pietra e intonaco di Torino, piu chiare in alto; variano con l altezza */
-              mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 12],
-                0, mix([43, 43, 43], [176, 160, 136], f), 15, mix([43, 43, 43], [201, 182, 150], f), 30, mix([43, 43, 43], [222, 208, 184], f)]);
-            }
+            var op = 1 - ease(cl((mappa.getZoom() - 18.0) / 0.7));
+            mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', op); mappa.setPaintProperty('tetti-3d', 'fill-extrusion-opacity', op);
           } catch (e) {}
         }
         mappa.on('move', realismo); realismo();
