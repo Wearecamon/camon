@@ -6486,6 +6486,20 @@
   .oggi-tx small { font: 800 11px 'Manrope', sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: #F7CC49; }
   .oggi-tx b { font: 800 14px/1.2 'Manrope', sans-serif; }
   .oggi-vai { font: 800 12px 'Manrope', sans-serif; color: #F7CC49; white-space: nowrap; }
+
+  /* eventi in home: la prossima in grande, due piccole */
+  .hd-big { border-radius: 16px; overflow: hidden; background: #161616; cursor: pointer; }
+  .hd-foto { display: block; background-size: cover; background-position: center; }
+  .hd-big .hd-foto { aspect-ratio: 16 / 10; }
+  .hd-tx { padding: 14px 16px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .hd-tx small { font: 700 12px 'Manrope', sans-serif; color: #F7CC49; letter-spacing: .4px; }
+  .hd-tx b { display: block; font: 400 24px/1.05 'Anton', sans-serif; letter-spacing: .3px; margin-top: 3px; color: #fff; }
+  .hd-tx span { font: 600 13px 'Manrope', sans-serif; color: #a5a5a5; white-space: nowrap; }
+  .hd-piccole { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .hd-p { cursor: pointer; min-width: 0; }
+  .hd-p .hd-foto { aspect-ratio: 1; border-radius: 12px; }
+  .hd-p small { display: block; font: 700 12px 'Manrope', sans-serif; color: #F7CC49; margin-top: 8px; }
+  .hd-p b { display: block; font: 400 17px/1.05 'Anton', sans-serif; letter-spacing: .3px; margin-top: 2px; color: #fff; }
 </style>
 </head>
 <body>
@@ -10509,7 +10523,21 @@
     renderOffertaOggi();
     if (!el) return;
     /* in home le prossime 3 serate; le offerte stanno nel Menu */
-    el.innerHTML = agendaHTML(vociConData(vociTutte().filter(function (v) { return v.gen === 'eventi'; })).slice(0, 3));
+    /* opzione D: la prossima serata in grande, le due dopo affiancate in piccolo */
+    const ev = vociConData(vociTutte().filter(function (v) { return v.gen === 'eventi'; })).slice(0, 3);
+    const GG = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'], GC = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+    const MM = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    function quandoLungo(d) { const o = new Date(); o.setHours(0,0,0,0); const x = new Date(d); x.setHours(0,0,0,0); const g = Math.round((x - o) / 864e5);
+      return (g === 0 ? 'Stasera · ' : g === 1 ? 'Domani · ' : '') + GG[d.getDay()] + ' ' + d.getDate() + ' ' + MM[d.getMonth()]; }
+    function apri(v) { return ' onclick="event.stopPropagation(); voceApri(\'' + v.key + '\')"'; }
+    let h = '';
+    if (ev[0]) h += '<div class="hd-big"' + apri(ev[0]) + '><i class="hd-foto" style="background-image:url(\'' + ev[0].foto + '\')"></i>'
+      + '<div class="hd-tx"><div><small>' + quandoLungo(ev[0].data) + '</small><b>' + ev[0].nome + '</b></div><span>' + ev[0].ora + '</span></div></div>';
+    if (ev.length > 1) { h += '<div class="hd-piccole">';
+      ev.slice(1).forEach(function (v) { h += '<div class="hd-p"' + apri(v) + '><i class="hd-foto" style="background-image:url(\'' + v.foto + '\')"></i>'
+        + '<small>' + GC[v.data.getDay()] + ' ' + v.data.getDate() + ' ' + MM[v.data.getMonth()] + '</small><b>' + v.nome + '</b></div>'; });
+      h += '</div>'; }
+    el.innerHTML = h;
   }
   function renderEventiPage() {
     const el = document.getElementById('eventi-list');
