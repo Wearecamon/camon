@@ -6500,6 +6500,20 @@
   .hd-p .hd-foto { aspect-ratio: 1; border-radius: 12px; }
   .hd-p small { display: block; font: 700 12px 'Manrope', sans-serif; color: #F7CC49; margin-top: 8px; }
   .hd-p b { display: block; font: 400 17px/1.05 'Anton', sans-serif; letter-spacing: .3px; margin-top: 2px; color: #fff; }
+
+  /* offerta di oggi: impaginazione editoriale, niente box ne' icone */
+  #home-offerta-oggi { padding: 0 20px; }
+  .oggi-ed { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 26px 0 6px; padding: 14px 0 16px; background: none; border: 0; border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); color: #fff; text-align: left; cursor: pointer; }
+  .oe-sx { display: flex; flex-direction: column; min-width: 0; }
+  .oe-sx small { font: 700 11px 'Manrope', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #F7CC49; }
+  .oe-sx b { font: 400 30px/1 'Anton', sans-serif; letter-spacing: .4px; text-transform: uppercase; margin-top: 8px; }
+  .oe-sx em { font: 500 14px 'Manrope', sans-serif; font-style: normal; color: #9c9c9c; margin-top: 6px; }
+  .oe-dx { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; }
+  .oe-prezzo { font: 400 58px/0.85 'Anton', sans-serif; color: #F7CC49; display: flex; align-items: flex-start; }
+  .oe-prezzo i { font: 400 22px/1 'Anton', sans-serif; font-style: normal; margin: 4px 3px 0 0; }
+  .oe-vai { font: 600 12px 'Manrope', sans-serif; color: #cfcfcf; margin-top: 10px; white-space: nowrap; }
+  /* foto degli eventi: stesso riquadro anche con immagini trasparenti o piccole */
+  .hd-foto { background-color: #fff; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -10513,10 +10527,13 @@
     if (!el) return;
     const now = new Date(), h = now.getHours() + now.getMinutes() / 60, martedi = now.getDay() === 2;
     let o = null;
-    if (h < 20 && !(martedi && h >= 20)) o = { ico: '🍺', k: h >= 18 ? 'Adesso fino alle 20' : 'Oggi 18–20', t: 'Happy Hour · Birre e Spritz €3' };
-    if (martedi && (h >= 20 || !o)) o = { ico: '🏆', k: 'Stasera dalle 21', t: 'Torneo Beer Pong · iscrizione gratis' };
-    el.innerHTML = o ? '<button class="oggi-strip" onclick="goTo(\'offerte\')"><span class="oggi-ico">' + o.ico + '</span>'
-      + '<span class="oggi-tx"><small>' + o.k + '</small><b>' + o.t + '</b></span><span class="oggi-vai">Offerte ›</span></button>' : '';
+    if (h < 20) o = { k: h >= 18 ? 'Adesso · fino alle 20' : 'Oggi · 18–20', t: 'Happy Hour', d: 'Birre e spritz', n: '3', u: '€' };
+    if (martedi && (h >= 20 || !o)) o = { k: 'Stasera · dalle 21', t: 'Torneo Beer Pong', d: 'Iscrizione gratuita', n: '0', u: '€' };
+    /* striscia editoriale: solo tipografia, filetti sottili, prezzo protagonista */
+    el.innerHTML = o ? '<button class="oggi-ed" onclick="goTo(\'offerte\')">'
+      + '<span class="oe-sx"><small>' + o.k + '</small><b>' + o.t + '</b><em>' + o.d + '</em></span>'
+      + '<span class="oe-dx"><span class="oe-prezzo"><i>' + o.u + '</i>' + o.n + '</span><span class="oe-vai">Tutte le offerte →</span></span>'
+      + '</button>' : '';
   }
   function renderHomeEventi() {
     const el = document.getElementById('home-voci-list');
@@ -20951,7 +20968,7 @@
 (function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@700&display=swap';document.head.appendChild(l);})();
   /* ===== ANTEPRIMA INDUSTRIAL: loghi PNG, serranda, transizioni ===== */
   (function () {
-    var LOGO = 'logo/camon-logo-neon.png';
+    var LOGO = 'logo/camon-logo-scuro.png';
     function pngLogo() {
       var im = document.createElement('img');
       im.src = LOGO; im.alt = 'CAM ON'; im.className = 'ind-png-logo';
