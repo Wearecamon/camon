@@ -6443,6 +6443,12 @@
   .pc-switch { position: relative; z-index: 40; flex-shrink: 0; display: flex; gap: 4px; width: 72%; max-width: 300px; margin: calc(var(--safe-top) + 10px) auto 6px; padding: 4px; border-radius: 999px; background: #1a1a1a; border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
   .pc-switch button { flex: 1; border: 0; border-radius: 999px; padding: 10px 0; background: transparent; color: rgba(255,255,255,.62); font: 800 12px/1 'Manrope', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer; }
   .pc-switch button.on { background: #F7CC49; color: #111; box-shadow: 0 2px 8px rgba(247,204,73,.25); }
+  /* Carta: il margine dello switch "usciva" dalla pagina e la spingeva giu',
+     lasciando sopra una fascia nera; ora lo spazio e' dentro la pagina.
+     La testata non rimette lo spazio dell'orologio, gia' preso dallo switch */
+  #page-carta { padding-top: calc(var(--safe-top) + 10px); }
+  #page-carta > .pc-switch { margin-top: 0; }
+  #page-carta .gd-header { padding-top: 14px !important; }
   /* Profilo: la foto sale fin sotto lo switch (niente fascia nera in cima) e
      sfuma morbida in alto e in basso, senza tagli netti */
   #page-profile .pc-switch { background: rgba(18,18,18,.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-color: rgba(255,255,255,.14); }
