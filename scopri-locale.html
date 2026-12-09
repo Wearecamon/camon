@@ -31,6 +31,18 @@
   .sera .strato .notte { opacity: 1; }
   .sfondo { position: absolute; inset: -10%; background: url('scopri/facciata.webp') center / cover; filter: blur(22px) brightness(.32) saturate(.8); transition: opacity .8s; }
   .sera .sfondo { opacity: .55; }
+  .btn-mappa { display: flex; align-items: center; gap: 6px; border: 1px solid var(--brand); background: rgba(247,204,73,.1); color: var(--brand); font: 800 12px 'Manrope', sans-serif; letter-spacing: 1px; text-transform: uppercase; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
+  .zona { position: absolute; inset: 0; z-index: 40; background: #0c0c0c; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .5s var(--curva); }
+  .zona.on { transform: none; }
+  .zona-testa { display: flex; align-items: center; gap: 3%; padding: calc(env(safe-area-inset-top) + 12px) 5% 3%; }
+  .zona-testa h2 { margin: 0; flex: 1; font: 400 26px 'Anton', sans-serif; text-transform: uppercase; line-height: 1; }
+  .zona-testa h2 span { color: var(--brand); }
+  #zona-mappa { flex: 1; position: relative; }
+  .zona-piede { padding: 3% 5% calc(env(safe-area-inset-bottom) + 14px); display: flex; align-items: center; gap: 10px; border-top: 1px solid #1f1f1f; }
+  .zona-piede div { flex: 1; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.7); }
+  .zona-piede div b { display: block; color: #fff; font: 400 18px 'Anton', sans-serif; text-transform: uppercase; }
+  .zona-piede a { background: var(--brand); color: #111; text-decoration: none; font: 800 14px 'Manrope', sans-serif; padding: 13px 16px; border-radius: 12px; white-space: nowrap; }
+  .zona .crediti { bottom: auto; top: 6px; }
   .giorno { display: flex; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 3px; }
   .giorno button { border: 0; background: none; color: rgba(255,255,255,0.6); font: 800 11px 'Manrope', sans-serif; letter-spacing: 1px; padding: 8px 10px; border-radius: 9px; cursor: pointer; text-transform: uppercase; }
   .giorno button.on { background: var(--brand); color: #111; }
@@ -140,7 +152,7 @@
   <div class="testa">
     <a class="indietro" href="camon.html" onclick="return indietro()" aria-label="Indietro">‹</a>
     <h1>Il <span>locale</span></h1>
-    <div class="giorno" role="tablist"><button class="on" data-g="giorno">Giorno</button><button data-g="sera">Sera</button></div>
+    <button class="btn-mappa" id="btn-mappa" aria-label="Apri la mappa della zona"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Mappa</button>
   </div>
 
   <div class="cartina" id="cartina">
@@ -159,6 +171,12 @@
     <div class="intro-tit"><small id="intro-sopra">Benvenuto a</small><b id="intro-nome">Torino</b></div>
     <button class="salta" id="salta">Salta ›</button>
     <div class="crediti">© OpenFreeMap © OpenMapTiles © OpenStreetMap · Foto: Esri, Maxar, Earthstar Geographics</div>
+  </div>
+
+  <div class="zona" id="zona" role="dialog" aria-modal="true" aria-label="Mappa della zona">
+    <div class="zona-testa"><button class="indietro" id="zona-chiudi" aria-label="Chiudi la mappa" style="background:none;cursor:pointer">‹</button><h2>Dove <span>siamo</span></h2></div>
+    <div id="zona-mappa"><div class="crediti">© OpenFreeMap © OpenMapTiles © OpenStreetMap</div></div>
+    <div class="zona-piede"><div><b>Via Catania 4</b>Vanchiglia, Torino · dietro Le Panche</div><a href="https://www.google.com/maps/dir/?api=1&amp;destination=45.07491,7.69448" target="_blank" rel="noopener">Portami lì</a></div>
   </div>
 
   <div class="velo" id="velo"></div>
@@ -240,11 +258,7 @@
     var s = Math.min(W / (H * R), (H - lh) / H), cy = ((H - lh) / 2) / H;
     camera(0.5, 0.5, s, cy);
   }
-  /* giorno / sera */
-  document.querySelectorAll('.giorno button').forEach(function (b) { b.onclick = function () {
-    cartina.classList.toggle('sera', b.dataset.g === 'sera');
-    document.querySelectorAll('.giorno button').forEach(function (c) { c.classList.toggle('on', c === b); });
-  }; });
+
 
   /* schedina */
   function apri(a) {
@@ -314,6 +328,46 @@
   requestAnimationFrame(function () { pianta.style.transition = ''; });
   chips();
 
+  /* punti che uno studente riconosce subito, con i minuti a piedi dal locale (nome, minuti, [lon, lat], lato dell etichetta) */
+  var RIF_ZONA = [
+    ['Le Panche', '1 min', [7.69445, 45.07451], 'top'],
+    ['Campus Einaudi', '6 min', [7.69903, 45.07380]],
+    ['Palazzo Nuovo', '10 min', [7.69519, 45.06923]],
+    ['Piazza Santa Giulia', '12 min', [7.69980, 45.06961]],
+    ['Mole Antonelliana', '11 min', [7.69319, 45.06899], 'top'],
+    ['Porta Palazzo', '14 min', [7.68396, 45.07614]],
+    ['Piazza Vittorio', '18 min', [7.69489, 45.06514]]
+  ];
+  var LOCALE_LL = [7.694479, 45.074910];
+  function caricaMapLibre(pronto, errore) {
+    if (window.maplibregl) { pronto(); return; }
+    if (!document.getElementById('ml-css')) { var c = document.createElement('link'); c.id = 'ml-css'; c.rel = 'stylesheet'; c.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(c); }
+    var j = document.createElement('script'); j.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; j.onload = pronto; j.onerror = errore || function () {}; document.head.appendChild(j);
+  }
+  function etichettaRif(m, r) {
+    var d = document.createElement('div'); d.className = 'rif'; d.innerHTML = r[0] + ' <small>' + r[1] + '</small>';
+    new maplibregl.Marker({ element: d, anchor: r[3] === 'top' ? 'top' : 'bottom', offset: r[3] === 'top' ? [0, 6] : [0, 0] }).setLngLat(r[2]).addTo(m); return d;
+  }
+  function pinCamon(m, alza) {
+    var el = document.createElement('div'); el.className = 'pin-camon'; el.innerHTML = '<b>CamOn</b><i></i>';
+    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, alza || 0] }).setLngLat(LOCALE_LL).addTo(m); return el;
+  }
+
+  /* ---- mappa della zona (bottone in alto a destra) ---- */
+  (function () {
+    var zona = document.getElementById('zona'), m = null;
+    document.getElementById('btn-mappa').onclick = function () {
+      ferma(); zona.classList.add('on');
+      if (m) { m.resize(); return; }
+      caricaMapLibre(function () {
+        m = new maplibregl.Map({ container: 'zona-mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6960, 45.0718], zoom: 14.6, attributionControl: false, dragRotate: false, pitchWithRotate: false });
+        m.touchZoomRotate.disableRotation();
+        m.on('load', function () { pinCamon(m); RIF_ZONA.forEach(function (r) { etichettaRif(m, r); }); });
+      });
+    };
+    document.getElementById('zona-chiudi').onclick = function () { zona.classList.remove('on'); };
+  })();
+
   /* ---- intro: un unico movimento di camera dalla citta fino alla facciata ----
      Il locale e il basso edificio al civico 4 sul lato sud-est di via Catania (dati OpenStreetMap).
      La camera scende guardandolo dalla strada; l edificio e evidenziato in giallo e, negli ultimi metri,
@@ -324,15 +378,7 @@
     var FRONTE = [7.694479, 45.074910];            /* meta del lato che da su via Catania */
     var VERSO = 148;
     /* punti che uno studente riconosce subito, con i minuti a piedi dal locale */
-    var RIFERIMENTI = [
-      ['Campus Einaudi', '6 min', [7.69903, 45.07380]],
-      ['Ponte Rossini', '2 min', [7.69426, 45.07391]],
-      ['Palazzo Nuovo', '10 min', [7.69519, 45.06923]],
-      ['Piazza Santa Giulia', '12 min', [7.69980, 45.06961]],
-      ['Mole Antonelliana', '11 min', [7.69319, 45.06899]],
-      ['Porta Palazzo', '14 min', [7.68396, 45.07614]],
-      ['Piazza Vittorio', '18 min', [7.69489, 45.06514]]
-    ];                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
+    var RIFERIMENTI = RIF_ZONA;                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
     var Z_FINE = 19.6, Z_NITIDO = 18.4;              /* zoom finale; da quando l edificio comincia a diventare la foto */
     var fac = document.createElement('div');
     fac.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:url(scopri/facciata.webp) 0 0/100% 100%;transform-origin:50% 100%;will-change:transform,opacity,filter';
@@ -379,10 +425,7 @@
         for (var dx = -r; dx <= r; dx++) for (var dy = -r; dy <= r; dy++) { var im = new Image(); im.crossOrigin = 'anonymous'; im.src = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + (y + dy) + '/' + (x + dx); }
       }
     })();
-    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
-    var js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-    js.onerror = function () { fine(true); };
-    js.onload = function () {
+    caricaMapLibre(function () {
       try {
         mappa = new maplibregl.Map({ container: 'mappa', style: 'https://tiles.openfreemap.org/styles/dark', center: [7.6869, 45.0703], zoom: 12.2, pitch: 0, bearing: 0, maxPitch: 80, maxZoom: 21, interactive: false, attributionControl: false, fadeDuration: 0 });
       } catch (e) { fine(true); return; }
@@ -399,13 +442,9 @@
           mappa.addSource('satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 });
           mappa.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-contrast': 0.12, 'raster-saturation': 0.08, 'raster-brightness-max': 0.95 } }, primaScritta);
         } catch (e) {}
-        var el = document.createElement('div'); el.className = 'pin-camon'; el.innerHTML = '<b>CamOn</b><i></i>';
-        new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -40] }).setLngLat(FRONTE).addTo(mappa);
+        var el = pinCamon(mappa, -40);
         mappa.on('move', function () { el.style.opacity = 1 - cl((mappa.getZoom() - 17.2) / 1); });
-        var rif = RIFERIMENTI.map(function (r) {
-          var d = document.createElement('div'); d.className = 'rif'; d.innerHTML = r[0] + ' <small>' + r[1] + '</small>';
-          new maplibregl.Marker({ element: d, anchor: 'bottom' }).setLngLat(r[2]).addTo(mappa); return d;
-        });
+        var rif = RIFERIMENTI.map(function (r) { return etichettaRif(mappa, r); });
         function vediRif() { var z = mappa.getZoom(), o = cl((z - 12.6) / 0.8) * (1 - cl((z - 16.2) / 0.8)); rif.forEach(function (d) { d.style.opacity = o; }); }
         mappa.on('move', vediRif); vediRif();
         function realismo() {
@@ -419,29 +458,30 @@
           /* il lato su strada arriva dove nella foto c e la base dell edificio */
           var T = meta(), b = intro.getBoundingClientRect();
           var off = [T.x + T.w * 0.33 - b.width / 2, T.y + T.h * 0.86 - b.height / 2];
-          /* prima il volo fino davanti al locale, poi l ultimo avvicinamento lento in cui diventa nitido */
-          var ZONA = [7.69560, 45.07150];        /* tra il locale, il Campus e Palazzo Nuovo */
-          mappa.easeTo({ center: ZONA, zoom: 14.6, pitch: 30, bearing: 20, duration: 1600, easing: function (t) { return t * (2 - t); } });
-          mappa.once('moveend', function () {
+          /* un solo movimento continuo: lo zoom scorre con una curva morbida, il centro si sposta
+             in proporzione alla scala (come un volo vero, niente tappe ne frenate), inclinazione,
+             rotazione e spostamento verso la facciata entrano gradualmente */
+          var A = mappa.getCenter(), Z0 = mappa.getZoom(), DUR = 7200, t0 = null;
+          var S0 = Math.pow(2, -Z0), S1 = Math.pow(2, -Z_FINE);
+          function sm(x) { x = cl(x); return x * x * x * (x * (x * 6 - 15) + 10); }
+          function passo(ora) {
             if (fatto) return;
-            mappa.easeTo({ center: ZONA, zoom: 14.9, pitch: 36, bearing: 45, duration: 700, easing: function (t) { return t; } });
-            mappa.once('moveend', function () {
-              if (fatto) return;
-              mappa.flyTo({ center: FRONTE, zoom: Z_NITIDO - 0.1, pitch: 52, bearing: VERSO, offset: off, duration: 2400, curve: 1.2, essential: true });
-              mappa.once('moveend', avvicina);
-            });
-          });
-          function avvicina() {
-            if (fatto) return;
-            mappa.easeTo({ center: FRONTE, zoom: Z_FINE, pitch: 56, bearing: VERSO, offset: off, duration: 1700, easing: function (t) { return 1 - Math.pow(1 - t, 3); } });
-            mappa.once('moveend', function () { disegna(); fine(); });
+            if (t0 === null) t0 = ora;
+            var t = cl((ora - t0) / DUR), e = 0.5 - 0.5 * Math.cos(Math.PI * t);
+            var z = Z0 + (Z_FINE - Z0) * e;
+            var u = (S0 - Math.pow(2, -z)) / (S0 - S1);
+            var k = sm((t - 0.4) / 0.6), px = off[0] * k, py = off[1] * k;
+            mappa.jumpTo({ center: [A.lng + (FRONTE[0] - A.lng) * u, A.lat + (FRONTE[1] - A.lat) * u], zoom: z,
+              pitch: 56 * sm((t - 0.08) / 0.82), bearing: VERSO * sm((t - 0.05) / 0.85),
+              padding: { left: Math.max(0, 2 * px), right: Math.max(0, -2 * px), top: Math.max(0, 2 * py), bottom: Math.max(0, -2 * py) } });
+            if (t < 1) requestAnimationFrame(passo); else { disegna(); fine(); }
           }
-          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 700);
-          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 2700);
+          requestAnimationFrame(passo);
+          setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 1500);
+          setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4300);
         }, 250);
       });
-    };
-    document.head.appendChild(js);
+    }, function () { fine(true); });
   })();
 </script>
 </body>
