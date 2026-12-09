@@ -6461,6 +6461,22 @@
   #home-eventi-list .ac-slot { left: 28%; right: 28%; }
   #home-eventi-list .ac-badge { width: 34%; margin-left: -17%; height: 56px; }
   #home-eventi-list .ac-badge b { font-size: 30px; }
+
+  /* ===== agenda eventi e offerte ===== */
+  #home-voci-list, #eventi-list { display: block !important; padding: 0 0 8px; }
+  .ag-giorno { font: 800 12px 'Manrope', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,.55); margin: 16px 0 8px; }
+  .ag-giorno:first-child { margin-top: 0; }
+  .ag-riga { display: grid; grid-template-columns: 64px 1fr 18px; gap: 12px; align-items: center; padding: 8px 10px 8px 8px; margin-bottom: 8px; border-radius: 12px; background: #151515; border-left: 5px solid #F7CC49; cursor: pointer; }
+  .ag-riga.of { border-left-color: #fff; }
+  .ag-riga:active { transform: scale(.98); }
+  .ag-foto { width: 64px; height: 64px; border-radius: 8px; background-size: cover; background-position: center; }
+  .ag-tx { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .ag-chip { display: inline-flex; align-items: center; gap: 5px; font: 800 11px 'Manrope', sans-serif; letter-spacing: 1px; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: #F7CC49; color: #111; }
+  .ag-riga.of .ag-chip { background: #fff; }
+  .ag-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .ag-nome { font: 400 19px/1.05 'Anton', sans-serif; letter-spacing: .3px; margin: 5px 0 3px; color: #fff; }
+  .ag-quando { font: 700 13px 'Manrope', sans-serif; color: rgba(255,255,255,.72); }
+  .ag-freccia { width: 18px; height: 18px; fill: none; stroke: rgba(255,255,255,.45); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -10376,10 +10392,10 @@
      prendono la prossima data utile; quelle senza data stanno in fondo,
      in "Sempre attive". Ogni voce e' un lettore di badge. */
   const OFFERTE_VOCI = [
-    { k: 'happy-hour',     tipo: 'HAPPY HOUR', nome: 'BIRRE E SPRITZ A €3', foto: 'happy-hour-bg.png',     ora: '18:00', ogni: 'giorno' },
-    { k: 'beerpong',       tipo: 'OGNI MARTEDÌ', nome: 'TORNEO BEER PONG',  foto: 'beerpong2-bg.png',      ora: '21:00', ogni: 2 },
-    { k: 'shot',           tipo: 'FREE SHOT',  nome: 'UNO SHOT GRATIS',     foto: 'shotquest-bg.png',      ora: 'STORIA', b: '1',   s: 'SHOT<br>GRATIS' },
-    { k: 'sconto-profilo', tipo: 'PROFILO',    nome: 'SCONTO PROFILO',      foto: 'sconto-profilo-bg.png', ora: '−10%',  b: '10%', s: 'PRIMA<br>RICAR.' }
+    { k: 'happy-hour',     tipo: 'HAPPY HOUR', nome: 'BIRRE E SPRITZ A €3', foto: 'happy-hour-bg.png',     ora: '18:00', ogni: 'giorno', quando: '18:00–20:00' },
+    { k: 'beerpong',       tipo: 'OGNI MARTEDÌ', nome: 'TORNEO BEER PONG',  foto: 'beerpong2-bg.png',      ora: '21:00', ogni: 2, quando: 'Dalle 21:00 · iscrizione gratis' },
+    { k: 'shot',           tipo: 'FREE SHOT',  nome: 'UNO SHOT GRATIS',     foto: 'shotquest-bg.png',      ora: 'STORIA', b: '1',   s: 'SHOT<br>GRATIS', quando: 'Con una storia Instagram dal locale' },
+    { k: 'sconto-profilo', tipo: 'PROFILO',    nome: 'SCONTO PROFILO',      foto: 'sconto-profilo-bg.png', ora: '−10%',  b: '10%', s: 'PRIMA<br>RICAR.', quando: 'Sulla prima ricarica della tessera' }
   ];
   function offertaProssima(o) {
     const now = new Date();
@@ -10399,10 +10415,10 @@
   function vociTutte() {
     const ev = EVENTI_DATA.map(function (e) {
       const ora = String(e.time || '').split(' · ')[0].replace(/^Dalle\s*/i, '');
-      return { key: 'e:' + e.id, gen: 'eventi', targa: 'EVENTO', tipo: String(e.tipo || 'Evento').toUpperCase(), nome: e.name, foto: e.photo, ora: ora, data: eventiNextDate(e) };
+      return { key: 'e:' + e.id, gen: 'eventi', targa: 'EVENTO', tipo: String(e.tipo || 'Evento').toUpperCase(), nome: e.name, foto: e.photo, ora: ora, data: eventiNextDate(e), quando: (e.tipo || 'Evento') + ' · dalle ' + ora };
     });
     const of = OFFERTE_VOCI.map(function (o) {
-      return { key: 'o:' + o.k, gen: 'offerte', targa: 'OFFERTA', tipo: o.tipo, nome: o.nome, foto: o.foto, ora: o.ora, data: offertaProssima(o), b: o.b, s: o.s };
+      return { key: 'o:' + o.k, gen: 'offerte', targa: 'OFFERTA', tipo: o.tipo, nome: o.nome, foto: o.foto, ora: o.ora, data: offertaProssima(o), b: o.b, s: o.s, quando: o.quando };
     });
     return ev.concat(of);
   }
@@ -10436,19 +10452,53 @@
       else openOfferDetail(key.slice(2));
     }, 550);
   }
+  /* Agenda a righe: semplice e leggibile, raggruppata per giorno.
+     Etichetta EVENTO (gialla) o OFFERTA (bianca) e barra colorata a sinistra. */
+  const AG_MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function voceApri(key) {
+    if (key.indexOf('e:') === 0) openEventDetail(key.slice(2));
+    else if (key === 'o:shot') goTo('story');
+    else openOfferDetail(key.slice(2));
+  }
+  function agendaGiorno(d) {
+    const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    const g = new Date(d); g.setHours(0, 0, 0, 0);
+    const diff = Math.round((g - oggi) / 86400000);
+    const nomeG = GIORNI_CORTI[d.getDay()].toLowerCase();
+    if (diff === 0) return 'Oggi · ' + nomeG + ' ' + d.getDate();
+    if (diff === 1) return 'Domani · ' + nomeG + ' ' + d.getDate();
+    return nomeG.charAt(0).toUpperCase() + nomeG.slice(1) + ' ' + d.getDate() + (diff > 6 ? ' ' + AG_MESI[d.getMonth()] : '');
+  }
+  function agendaRigaHTML(v) {
+    return '<div class="ag-riga ' + (v.gen === 'offerte' ? 'of' : 'ev') + '" onclick="event.stopPropagation(); voceApri(\'' + v.key + '\')">'
+      +   '<i class="ag-foto" style="background-image:url(\'' + v.foto + '\')"></i>'
+      +   '<div class="ag-tx"><span class="ag-chip">' + (v.gen === 'offerte' ? 'Offerta' : 'Evento') + '</span>'
+      +     '<b class="ag-nome">' + v.nome + '</b><span class="ag-quando">' + v.quando + '</span></div>'
+      +   '<svg class="ag-freccia" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>'
+      + '</div>';
+  }
+  function agendaHTML(lista) {
+    let html = '', ultimo = '';
+    lista.forEach(function (v) {
+      const g = agendaGiorno(v.data);
+      if (g !== ultimo) { html += '<div class="ag-giorno">' + g + '</div>'; ultimo = g; }
+      html += agendaRigaHTML(v);
+    });
+    return html;
+  }
   function renderHomeEventi() {
     const el = document.getElementById('home-voci-list');
     if (!el) return;
-    /* in home le prossime 4, eventi e offerte mescolati per data */
-    el.innerHTML = vociConData(vociTutte()).slice(0, 4).map(voceCardHTML).join('');
+    /* in home le prossime 3, eventi e offerte mescolati per data */
+    el.innerHTML = agendaHTML(vociConData(vociTutte()).slice(0, 3));
   }
   function renderEventiPage() {
     const el = document.getElementById('eventi-list');
     if (!el) return;
     const tutte = vociTutte().filter(function (v) { return VOCI_FILTRO === 'tutto' || v.gen === VOCI_FILTRO; });
     const fisse = tutte.filter(function (v) { return !v.data; });
-    el.innerHTML = vociConData(tutte).map(voceCardHTML).join('')
-      + (fisse.length ? '<div class="voci-sez">Sempre attive</div>' + fisse.map(voceCardHTML).join('') : '');
+    el.innerHTML = agendaHTML(vociConData(tutte))
+      + (fisse.length ? '<div class="ag-giorno">Sempre attive</div>' + fisse.map(agendaRigaHTML).join('') : '');
   }
   function vociFiltra(f) {
     VOCI_FILTRO = f;
