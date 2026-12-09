@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CamOn · Badge e lettore, 6 varianti</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=Space+Mono:wght@400;700&family=VT323&display=swap">
+<style>
+  :root { --brand: #F7CC49; --verde: #39ff7a; --rosso: #ff4a3d; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #0c0c0c; color: #fff; font-family: 'Manrope', sans-serif; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
+  .testa { position: sticky; top: 0; z-index: 30; background: rgba(12,12,12,.95); backdrop-filter: blur(10px); padding: calc(env(safe-area-inset-top) + 12px) 4% 10px; border-bottom: 1px solid #1f1f1f; }
+  .testa h1 { margin: 0 0 10px; font: 400 21px 'Anton', sans-serif; text-transform: uppercase; }
+  .testa h1 span { color: var(--brand); }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tabs button { border: 1px solid #2a2a2a; background: #171717; color: rgba(255,255,255,.7); border-radius: 10px; padding: 6px 0; font: 800 10px 'Manrope', sans-serif; cursor: pointer; }
+  .tabs button b { display: block; font: 400 15px 'Anton', sans-serif; }
+  .tabs button.on { background: var(--brand); color: #111; border-color: var(--brand); }
+  .v { display: none; padding: 4% 4% 60px; }
+  .v.on { display: block; }
+  .nota { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,.6); margin: 0 0 14px; }
+  .nota b { color: var(--brand); }
+  .muro { background: #5f5f5c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"); border-radius: 14px; padding: 16px 12px; box-shadow: inset 0 0 40px rgba(0,0,0,.55); }
+  .muro .tit { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: 700 9px 'Space Mono', monospace; letter-spacing: 2px; color: rgba(255,255,255,.75); text-transform: uppercase; }
+  .muro .tit::after { content: ""; flex: 1; height: 6px; background: repeating-linear-gradient(-45deg, var(--brand) 0 6px, #111 6px 12px); border-radius: 2px; }
+  .griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .x { position: relative; cursor: pointer; }
+  .g { position: absolute; inset: 0; background: var(--img) center/cover no-repeat; }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: #3a1512; box-shadow: inset 0 0 0 1px #000; flex-shrink: 0; }
+  .led.r { background: var(--rosso); box-shadow: 0 0 6px var(--rosso); animation: lamp 1.2s steps(2) infinite; }
+  .ok .led.r { background: #3a1512; box-shadow: none; animation: none; }
+  .ok .led.v { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+  @keyframes lamp { 50% { opacity: .3; } }
+  .scr { position: relative; overflow: hidden; border-radius: 5px; background: #000; box-shadow: inset 0 0 0 2px #0a0a0a; }
+  .scr .g { filter: brightness(.8) saturate(.9); transition: filter .3s; }
+  .ok .scr .g { filter: none; }
+  .scr::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.2) 2px 3px), linear-gradient(120deg, rgba(255,255,255,.13), transparent 40%); pointer-events: none; }
+  .scr .cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 3px 6px; background: rgba(0,0,0,.72); font: 400 15px 'VT323', monospace; color: var(--verde); text-shadow: 0 0 6px rgba(57,255,122,.6); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
+  .scr .okmsg { position: absolute; z-index: 3; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,40,12,.55); font: 400 26px 'VT323', monospace; color: var(--verde); text-shadow: 0 0 10px var(--verde); opacity: 0; transition: opacity .2s .25s; }
+  .ok .scr .okmsg { opacity: 1; }
+  .yb { background: var(--brand); color: #111; }
+  .tap { position: absolute; z-index: 5; right: 6px; top: 6px; font: 800 8px 'Manrope', sans-serif; letter-spacing: 1px; background: rgba(0,0,0,.6); color: #fff; padding: 2px 6px; border-radius: 10px; }
+  .ok .tap { display: none; }
+
+  /* ===== 1. CLASSICO, PIU CHIARO ===== */
+  .v1 { padding-top: 70px; }
+  .v1 .badge { position: absolute; z-index: 1; left: 50%; top: 0; width: 66%; margin-left: -33%; height: 104px; border-radius: 9px 9px 0 0; text-align: center; padding-top: 14px; transition: transform .35s cubic-bezier(.5,0,.3,1); box-shadow: 0 -2px 10px rgba(0,0,0,.45); }
+  .v1 .badge::before { content: ""; position: absolute; left: 50%; top: 5px; width: 20px; height: 5px; margin-left: -10px; border-radius: 3px; background: #5f5f5c; }
+  .v1 .badge .pass { display: block; font: 800 7px 'Manrope', sans-serif; letter-spacing: 3px; opacity: .7; }
+  .v1 .badge b { display: block; font: 400 30px 'Anton', sans-serif; line-height: .9; }
+  .v1 .badge small { font: 800 9px 'Manrope', sans-serif; letter-spacing: 3px; }
+  .v1.ok .badge { transform: translateY(32px); }
+  .v1 .corpo { position: relative; z-index: 2; border-radius: 12px; padding: 12px 8px 8px; background: linear-gradient(180deg, #2e2e2e, #171717); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 18px rgba(0,0,0,.6); }
+  .v1 .corpo::before { content: ""; position: absolute; left: 14%; right: 14%; top: 4px; height: 5px; border-radius: 3px; background: #050505; }
+  .v1 .scr { aspect-ratio: 4/3; }
+  .v1 .piede { display: flex; align-items: center; gap: 5px; margin-top: 7px; font: 700 8px 'Space Mono', monospace; color: rgba(255,255,255,.55); letter-spacing: 1px; }
+  .v1 .piede span { margin-left: auto; color: #fff; }
+
+  /* ===== 2. BADGE APPESO AL CORDINO DAVANTI AL LETTORE ===== */
+  .v2 { padding-top: 46px; }
+  .v2 .cordino { position: absolute; z-index: 3; left: 50%; top: -18px; width: 10px; height: 34px; margin-left: -5px; background: repeating-linear-gradient(180deg, var(--brand) 0 6px, #111 6px 9px); border-radius: 2px; }
+  .v2 .badge { position: absolute; z-index: 4; left: 50%; top: 12px; width: 58%; margin-left: -29%; border-radius: 8px; padding: 12px 6px 8px; text-align: center; box-shadow: 0 8px 16px rgba(0,0,0,.6); transform: rotate(-4deg); transform-origin: 50% 0; transition: transform .4s cubic-bezier(.4,1.6,.5,1); }
+  .v2 .badge::before { content: ""; position: absolute; left: 50%; top: 4px; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #0c0c0c; }
+  .v2 .badge .pass { display: block; font: 800 7px 'Manrope', sans-serif; letter-spacing: 2px; background: #111; color: var(--brand); border-radius: 3px; padding: 1px 0; }
+  .v2 .badge b { display: block; font: 400 34px 'Anton', sans-serif; line-height: .95; margin-top: 3px; }
+  .v2 .badge small { font: 800 9px 'Manrope', sans-serif; letter-spacing: 3px; }
+  .v2.ok .badge { transform: rotate(0) translateY(52px) scale(.92); }
+  .v2 .corpo { position: relative; z-index: 2; margin-top: 60px; border-radius: 12px; padding: 8px; background: linear-gradient(180deg, #2e2e2e, #171717); box-shadow: 0 10px 18px rgba(0,0,0,.6); }
+  .v2 .scr { aspect-ratio: 4/3; }
+  .v2 .pad { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 7px; height: 26px; border-radius: 6px; border: 1px dashed rgba(247,204,73,.5); font: 700 8px 'Space Mono', monospace; color: rgba(255,255,255,.6); letter-spacing: 1px; }
+
+  /* ===== 3. FESSURA FRONTALE (il badge entra di lato) ===== */
+  .v3 .corpo { position: relative; border-radius: 12px; padding: 8px; background: linear-gradient(180deg, #333, #1a1a1a); box-shadow: 0 10px 18px rgba(0,0,0,.6); }
+  .v3 .scr { aspect-ratio: 4/3; }
+  .v3 .fessura { position: relative; height: 44px; margin-top: 8px; border-radius: 6px; background: #111; box-shadow: inset 0 2px 6px #000; overflow: visible; }
+  .v3 .fessura::before { content: "INSERISCI ›"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 7px 'Space Mono', monospace; letter-spacing: 1px; color: rgba(255,255,255,.4); }
+  .v3 .fessura::after { content: ""; position: absolute; left: 40%; right: 4px; top: 50%; height: 3px; margin-top: -1px; background: #000; border-radius: 2px; box-shadow: 0 0 0 1px #333; }
+  .v3 .badge { position: absolute; z-index: 2; left: -10px; top: 4px; width: 60%; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; box-shadow: 0 4px 8px rgba(0,0,0,.5); transition: transform .35s; }
+  .v3 .badge b { font: 400 24px 'Anton', sans-serif; line-height: 1; }
+  .v3 .badge small { font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; }
+  .v3.ok .badge { transform: translateX(24px); }
+  .v3 .luci { position: absolute; right: 12px; top: 12px; z-index: 4; display: flex; gap: 4px; }
+
+  /* ===== 4. MARCATEMPO D EPOCA ===== */
+  .v4 { padding-top: 62px; }
+  .v4 .badge { position: absolute; z-index: 1; left: 50%; top: 0; width: 46%; margin-left: -23%; height: 110px; border-radius: 3px; background: #efe9d8; color: #111; text-align: center; padding-top: 8px; transition: transform .35s; box-shadow: 0 -2px 8px rgba(0,0,0,.4); }
+  .v4 .badge .striscia { height: 4px; background: var(--brand); margin: 0 4px 5px; }
+  .v4 .badge b { display: block; font: 400 30px 'Anton', sans-serif; line-height: .9; color: #111; }
+  .v4 .badge b em { font-style: normal; background: var(--brand); padding: 0 3px; }
+  .v4 .badge small { font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; }
+  .v4.ok .badge { transform: translateY(34px); }
+  .v4 .corpo { position: relative; z-index: 2; border-radius: 16px 16px 10px 10px; padding: 10px 8px 8px; background: linear-gradient(180deg, #9a8f7a, #6d6453); box-shadow: inset 0 2px 0 rgba(255,255,255,.25), 0 10px 18px rgba(0,0,0,.6); }
+  .v4 .corpo::before { content: ""; position: absolute; left: 22%; right: 22%; top: 3px; height: 5px; border-radius: 3px; background: #221e17; }
+  .v4 .oblo { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid #c9c0ab; box-shadow: inset 0 0 14px #000, 0 2px 0 #4c4538; }
+  .v4 .oblo .g { filter: sepia(.25) contrast(1.05); }
+  .v4 .oblo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.35), transparent 40%); }
+  .v4 .oblo .tacche { position: absolute; inset: 4px; border-radius: 50%; z-index: 2; background: repeating-conic-gradient(rgba(255,255,255,.7) 0 1.2deg, transparent 1.2deg 30deg); -webkit-mask: radial-gradient(circle, transparent 84%, #000 85%); mask: radial-gradient(circle, transparent 84%, #000 85%); }
+  .v4 .targa { margin-top: 7px; text-align: center; background: #221e17; color: var(--brand); border-radius: 4px; padding: 3px; font: 400 13px 'Anton', sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+  .v4 .leva { position: absolute; right: -8px; top: 40%; width: 8px; height: 30px; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, #555, #222); transition: transform .3s; transform-origin: 0 50%; }
+  .v4.ok .leva { transform: rotate(25deg); }
+
+  /* ===== 5. TERMINALE TOUCH IN ACCIAIO ===== */
+  .v5 .corpo { position: relative; border-radius: 16px; padding: 10px 10px 30px; background: linear-gradient(135deg, #c7c7c7, #8a8a8a 45%, #b5b5b5 70%, #7d7d7d); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 18px rgba(0,0,0,.6); }
+  .v5 .marca { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; color: #222; }
+  .v5 .scr { aspect-ratio: 3/4; border-radius: 8px; }
+  .v5 .scr .top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 3px 6px; font: 700 7px 'Space Mono', monospace; color: #fff; background: linear-gradient(rgba(0,0,0,.6), transparent); }
+  .v5 .scr .cap { background: none; text-align: center; font: 800 10px 'Manrope', sans-serif; color: #fff; text-shadow: 0 1px 3px #000; bottom: 4px; }
+  .v5 .badge { position: absolute; z-index: 3; left: 50%; bottom: -16px; width: 62%; margin-left: -31%; height: 42px; border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 12px rgba(0,0,0,.55); transform: rotate(-5deg); transition: transform .35s; }
+  .v5 .badge b { font: 400 26px 'Anton', sans-serif; line-height: 1; }
+  .v5 .badge small { font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; line-height: 1.1; }
+  .v5 .badge i { width: 11px; height: 9px; border-radius: 2px; background: linear-gradient(135deg, #e9c36a, #a07a2a); }
+  .v5.ok .badge { transform: rotate(0) translateY(-8px); }
+  .v5 .nfc { position: absolute; left: 50%; bottom: 8px; margin-left: -8px; width: 16px; height: 16px; border: 2px solid #333; border-radius: 50%; border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg); opacity: .6; }
+
+  /* ===== 6. COLONNINA GIALLO-NERA ===== */
+  .v6 { padding-top: 58px; }
+  .v6 .badge { position: absolute; z-index: 1; left: 50%; top: 0; width: 62%; margin-left: -31%; height: 92px; border-radius: 8px 8px 0 0; text-align: center; padding-top: 10px; transition: transform .35s; box-shadow: 0 -2px 10px rgba(0,0,0,.45); background: #111; color: var(--brand); border: 2px solid var(--brand); border-bottom: 0; }
+  .v6 .badge b { display: block; font: 400 30px 'Anton', sans-serif; line-height: .9; }
+  .v6 .badge small { font: 800 9px 'Manrope', sans-serif; letter-spacing: 3px; color: #fff; }
+  .v6.ok .badge { transform: translateY(30px); }
+  .v6 .corpo { position: relative; z-index: 2; border-radius: 10px; padding: 8px; background: repeating-linear-gradient(-45deg, var(--brand) 0 10px, #111 10px 20px); box-shadow: 0 10px 18px rgba(0,0,0,.6); }
+  .v6 .dentro { background: #161616; border-radius: 6px; padding: 6px; }
+  .v6 .scr { aspect-ratio: 1; }
+  .v6 .piede { display: flex; align-items: center; gap: 5px; margin-top: 6px; font: 400 14px 'VT323', monospace; color: var(--brand); text-transform: uppercase; }
+  .v6 .piede span { margin-left: auto; }
+  .v6 .palo { width: 20%; height: 14px; margin: 0 auto; background: linear-gradient(90deg, #444, #222); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="testa">
+    <h1>Badge e lettore, <span>6 varianti</span></h1>
+    <div class="tabs">
+      <button class="on" data-v="1"><b>1</b>Classico chiaro</button>
+      <button data-v="2"><b>2</b>Col cordino</button>
+      <button data-v="3"><b>3</b>Fessura</button>
+      <button data-v="4"><b>4</b>Marcatempo</button>
+      <button data-v="5"><b>5</b>Touch acciaio</button>
+      <button data-v="6"><b>6</b>Colonnina</button>
+    </div>
+  </div>
+  <div id="contenuto"></div>
+</div>
+<script>
+  var EV = [
+    { d: '14', m: 'DIC', g: 'MAR', ora: '21:00', nome: 'Torneo Beer Pong', tipo: 'Torneo', img: 'scopri/beer-pong.webp' },
+    { d: '20', m: 'DIC', g: 'SAB', ora: '22:00', nome: 'Notte Erasmus', tipo: 'Party', img: 'evento-notte-erasmus.jpg' },
+    { d: '28', m: 'DIC', g: 'DOM', ora: '20:00', nome: 'Cocktail Battle', tipo: 'Sfida', img: 'scopri/spine.webp' },
+    { d: '04', m: 'GEN', g: 'GIO', ora: '20:00', nome: 'Serata Nerd', tipo: 'Live', img: 'evento-serata-nerd.jpg' }
+  ];
+  var NOTE = {
+    1: 'Come la A, ma <b>il badge dice "PASS" e la data</b>, <b>lo schermo ha la scritta col nome della serata</b> e il cartellino del lettore dice "passa il badge". Tocca: il badge entra e sullo schermo compare OK.',
+    2: 'Il badge <b>appeso al cordino giallo-nero</b> davanti al lettore, come quello che hai al collo in fabbrica: si capisce subito che è un badge. Tocca: scende sul lettore e si apre.',
+    3: 'Lettore con <b>la fessura davanti</b>: il badge giallo con la data è già a metà dentro, con la scritta "inserisci". Lo schermo sopra mostra la grafica e il nome. Tocca: il badge entra.',
+    4: 'Il <b>marcatempo d’epoca</b> della fabbrica: il cartellino col giorno entra dall’alto, la grafica si vede nell’<b>oblò dell’orologio</b> e sotto c’è la targhetta col tipo di serata. Tocca: si tira la leva.',
+    5: 'Il terminale <b>touch in acciaio</b> delle fabbriche moderne: lo schermo verticale con la grafica e il nome, <b>il badge giallo appoggiato sotto</b> sul simbolo contactless.',
+    6: 'Una <b>colonnina di sicurezza giallo-nera</b> col lettore: il cartellino nero con la data in giallo, lo schermo quadrato con la grafica, il nome in caratteri da display. Il più "cantiere".'
+  };
+  function sc(e, extra) { return '<div class="scr"><i class="g"></i>' + (extra || '') + '<span class="cap">' + e.nome + '</span><span class="okmsg">OK ✓</span></div>'; }
+  var FATTI = {
+    1: function (e) { return '<div class="x v1" style="--img:url(\'' + e.img + '\')"><div class="badge yb"><span class="pass">CAMON PASS</span><b>' + e.d + '</b><small>' + e.m + '</small></div><div class="corpo"><span class="tap">TOCCA</span>' + sc(e) + '<div class="piede"><i class="led r"></i><i class="led v"></i>PASSA IL BADGE<span>' + e.g + ' ' + e.ora + '</span></div></div></div>'; },
+    2: function (e) { return '<div class="x v2" style="--img:url(\'' + e.img + '\')"><i class="cordino"></i><div class="badge yb"><span class="pass">CAMON · PASS</span><b>' + e.d + '</b><small>' + e.m + '</small></div><div class="corpo"><span class="tap">TOCCA</span>' + sc(e) + '<div class="pad"><i class="led r"></i><i class="led v"></i>' + e.g + ' ' + e.ora + '</div></div></div>'; },
+    3: function (e) { return '<div class="x v3" style="--img:url(\'' + e.img + '\')"><div class="corpo"><div class="luci"><i class="led r"></i><i class="led v"></i></div>' + sc(e) + '<div class="fessura"><div class="badge yb"><b>' + e.d + '</b><small>' + e.m + '</small></div></div></div></div>'; },
+    4: function (e) { return '<div class="x v4" style="--img:url(\'' + e.img + '\')"><div class="badge"><div class="striscia"></div><b><em>' + e.d + '</em></b><small>' + e.m + ' · ' + e.g + '</small></div><div class="corpo"><span class="tap">TOCCA</span><div class="oblo"><i class="g"></i><i class="tacche"></i></div><div class="targa">' + e.tipo + ' · ' + e.ora + '</div><i class="leva"></i></div></div>'; },
+    5: function (e) { return '<div class="x v5" style="--img:url(\'' + e.img + '\')"><div class="corpo"><div class="marca"><span>CAMON ACCESS</span><span style="display:flex;gap:4px"><i class="led r"></i><i class="led v"></i></span></div>' + sc(e, '<div class="top"><span>' + e.tipo.toUpperCase() + '</span><span>' + e.ora + '</span></div>') + '<i class="nfc"></i><div class="badge yb"><i></i><b>' + e.d + '</b><small>' + e.m + '<br>' + e.g + '</small></div></div></div>'; },
+    6: function (e) { return '<div class="x v6" style="--img:url(\'' + e.img + '\')"><div class="badge"><b>' + e.d + '</b><small>' + e.m + '</small></div><div class="corpo"><div class="dentro">' + sc(e) + '<div class="piede"><i class="led r"></i><i class="led v"></i>' + e.tipo + '<span>' + e.ora + '</span></div></div></div><div class="palo"></div></div>'; }
+  };
+  var TITOLI = { 1: 'Ingresso eventi', 2: 'Pass serate', 3: 'Lettore eventi', 4: 'Marcatempo serate', 5: 'Accesso eventi', 6: 'Varco eventi' };
+  var html = '';
+  for (var n = 1; n <= 6; n++) {
+    html += '<div class="v' + (n === 1 ? ' on' : '') + '" id="v' + n + '"><p class="nota">' + NOTE[n] + '</p><div class="muro griglia"><div class="tit">' + TITOLI[n] + '</div>' + EV.map(FATTI[n]).join('') + '</div></div>';
+  }
+  document.getElementById('contenuto').innerHTML = html;
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll('.tabs button').forEach(function (c) { c.classList.toggle('on', c === b); });
+    document.querySelectorAll('.v').forEach(function (s) { s.classList.toggle('on', s.id === 'v' + b.dataset.v); });
+    window.scrollTo(0, 0);
+  }; });
+  document.querySelectorAll('.x').forEach(function (e) { e.onclick = function () { e.classList.toggle('ok'); if (navigator.vibrate) navigator.vibrate(30); }; });
+</script>
+</body>
+</html>
