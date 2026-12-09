@@ -5970,6 +5970,9 @@
       linear-gradient(var(--c),var(--c)) right bottom / 11% 2px no-repeat,
       linear-gradient(var(--c),var(--c)) right bottom / 2px 13% no-repeat;
   }
+  /* angoli da mirino della fotocamera tolti (home e giochi): il titolare non li vuole */
+  .ind-rec { background: none !important; }
+  .game-slide::before { display: none !important; }
   .ind-rec-lbl { position: absolute; top: 5%; right: 6%; display: flex; align-items: center; gap: 0.4em;
     font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 2px; color: #fff; }
   .ind-rec-lbl i { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--live); box-shadow: 0 0 8px var(--live); animation: ind-rec 1.2s steps(2, jump-none) infinite; }
