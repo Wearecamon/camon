@@ -3117,6 +3117,10 @@
   /* Diktat — carta bianca da trascinare (stile Tinder): i tasti Penitenza /
      Fatto restano nel codice ma non si vedono, si decide col gesto */
   #page-diktat .sq-judge, #page-diktat .sq-next { display: none !important; }
+  /* la carta trascinata e la sua ombra non vanno tagliate ai lati: i
+     contenitori della carta lasciano uscire il disegno (la pagina intera
+     resta chiusa, cosi' la carta che vola via non allarga lo schermo) */
+  #page-diktat .sq-gamecard, #page-diktat .sq-area { overflow: visible !important; }
   #page-diktat .sq-area { padding-bottom: calc(var(--nav-space) + 64px); }
   .sq-carta {
     position: relative; width: 100%; max-width: 360px; max-height: 100%;
