@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CamOn · Eventi come badge, 6 prove</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=Space+Mono:wght@400;700&family=VT323&display=swap">
+<style>
+  :root { --brand: #F7CC49; --verde: #39ff7a; --rosso: #ff4a3d; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #0c0c0c; color: #fff; font-family: 'Manrope', sans-serif; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
+  .testa { position: sticky; top: 0; z-index: 20; background: rgba(12,12,12,.95); backdrop-filter: blur(10px); padding: calc(env(safe-area-inset-top) + 12px) 4% 10px; border-bottom: 1px solid #1f1f1f; }
+  .testa h1 { margin: 0 0 10px; font: 400 21px 'Anton', sans-serif; text-transform: uppercase; }
+  .testa h1 span { color: var(--brand); }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tabs button { border: 1px solid #2a2a2a; background: #171717; color: rgba(255,255,255,.7); border-radius: 10px; padding: 6px 0; font: 800 10px 'Manrope', sans-serif; cursor: pointer; }
+  .tabs button b { display: block; font: 400 15px 'Anton', sans-serif; }
+  .tabs button.on { background: var(--brand); color: #111; border-color: var(--brand); }
+  .v { display: none; padding: 4% 4% 60px; }
+  .v.on { display: block; }
+  .nota { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,.6); margin: 0 0 16px; }
+  .nota b { color: var(--brand); }
+  .g { position: absolute; inset: 0; background: var(--img) center/cover no-repeat; }
+  .muro { background: #5f5f5c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"); border-radius: 14px; padding: 16px 12px; box-shadow: inset 0 0 40px rgba(0,0,0,.55); }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: #3a1512; box-shadow: inset 0 0 0 1px #000; flex-shrink: 0; }
+  .ok .led.v { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+  .led.r { background: var(--rosso); box-shadow: 0 0 6px var(--rosso); animation: lamp 1.2s steps(2) infinite; }
+  .ok .led.r { background: #3a1512; box-shadow: none; animation: none; }
+  @keyframes lamp { 50% { opacity: .3; } }
+
+  /* ===== 1. TIMBRACARTELLINO A MURO (l'idea tua) ===== */
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 96px 14px; padding-top: 92px; }
+  .lettore { position: relative; cursor: pointer; }
+  .lettore .badge { position: absolute; z-index: 1; left: 50%; top: -86px; width: 74%; margin-left: -37%; height: 122px; border-radius: 7px 7px 0 0; background: #f2efe6; color: #111; overflow: hidden; transition: transform .35s cubic-bezier(.5,0,.3,1); box-shadow: 0 -2px 8px rgba(0,0,0,.4); }
+  .lettore .badge .foro { position: absolute; left: 50%; top: 5px; width: 18px; height: 5px; margin-left: -9px; border-radius: 3px; background: #5f5f5c; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); z-index: 2; }
+  .lettore .badge .fascia { height: 18px; background: var(--brand); display: flex; align-items: flex-end; justify-content: center; font: 800 7px 'Manrope', sans-serif; letter-spacing: 2px; padding-bottom: 2px; }
+  .lettore .badge .data { display: flex; align-items: center; gap: 6px; padding: 5px 7px; }
+  .lettore .badge .data b { font: 400 30px 'Anton', sans-serif; line-height: .85; }
+  .lettore .badge .data small { font: 700 8px 'Space Mono', monospace; line-height: 1.2; }
+  .lettore .badge .foto { position: relative; height: 44px; margin: 0 7px; border-radius: 2px; overflow: hidden; }
+  .lettore.ok .badge { transform: translateY(26px); }
+  .lettore .corpo { position: relative; z-index: 2; border-radius: 10px; padding: 10px 9px 9px; background: linear-gradient(180deg, #2c2c2c, #181818); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 16px rgba(0,0,0,.6); }
+  .lettore .corpo::before { content: ""; position: absolute; left: 12%; right: 12%; top: 3px; height: 4px; border-radius: 2px; background: #050505; box-shadow: inset 0 1px 2px #000; }
+  .lettore .schermo { margin-top: 4px; background: #0d1a10; border-radius: 4px; padding: 5px 6px; font: 400 19px 'VT323', monospace; color: var(--verde); text-shadow: 0 0 6px rgba(57,255,122,.6); line-height: 1; text-transform: uppercase; box-shadow: inset 0 0 8px rgba(0,0,0,.8); min-height: 42px; }
+  .lettore .schermo small { display: block; font-size: 14px; opacity: .75; }
+  .lettore .luci { display: flex; gap: 5px; align-items: center; margin-top: 7px; font: 700 7px 'Space Mono', monospace; color: rgba(255,255,255,.45); letter-spacing: 1px; }
+  .lettore .luci span { margin-left: auto; }
+  .lettore .viti { position: absolute; inset: 0; pointer-events: none; }
+  .lettore .viti::before, .lettore .viti::after { content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #555; }
+  .lettore .viti::before { left: 5px; } .lettore .viti::after { right: 5px; }
+
+  /* ===== 2. BADGE SUL PAD RFID ===== */
+  .pad-lista { display: grid; gap: 14px; }
+  .pad { position: relative; height: 104px; display: flex; align-items: center; cursor: pointer; }
+  .pad .base { position: absolute; right: 0; top: 0; bottom: 0; width: 46%; border-radius: 14px; background: linear-gradient(145deg, #2b2b2b, #151515); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 6px 14px rgba(0,0,0,.6); padding: 10px 10px 10px 34%; display: flex; flex-direction: column; justify-content: space-between; }
+  .pad .onde { position: absolute; left: 54%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 2px solid rgba(247,204,73,.35); }
+  .pad .onde::before, .pad .onde::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(247,204,73,.18); }
+  .pad .onde::after { inset: -16px; border-color: rgba(247,204,73,.08); }
+  .pad .tipo { font: 400 15px 'Anton', sans-serif; text-transform: uppercase; text-align: right; line-height: 1; }
+  .pad .tipo small { display: block; font: 700 8px 'Space Mono', monospace; color: rgba(255,255,255,.5); letter-spacing: 1px; }
+  .pad .stato { display: flex; gap: 5px; justify-content: flex-end; align-items: center; font: 700 8px 'Space Mono', monospace; color: rgba(255,255,255,.5); }
+  .pad .tessera { position: relative; z-index: 2; width: 64%; height: 92px; border-radius: 9px; background: #f2efe6; color: #111; display: flex; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,.55); transform: rotate(-3deg); transition: transform .35s; }
+  .pad.ok .tessera { transform: rotate(0) translateX(10%); }
+  .pad .tessera .foto { position: relative; width: 44%; }
+  .pad .tessera .dx { flex: 1; padding: 7px 8px; display: flex; flex-direction: column; }
+  .pad .tessera .dx small { font: 800 7px 'Manrope', sans-serif; letter-spacing: 2px; color: #888; }
+  .pad .tessera .dx b { font: 400 34px 'Anton', sans-serif; line-height: .85; margin-top: 2px; }
+  .pad .tessera .dx span { font: 700 9px 'Space Mono', monospace; margin-top: auto; }
+  .pad .tessera .chip { position: absolute; right: 8px; top: 8px; width: 16px; height: 12px; border-radius: 2px; background: linear-gradient(135deg, #e9c36a, #a07a2a); }
+
+  /* ===== 3. RASTRELLIERA DEI CARTELLINI ===== */
+  .rastrelliera { background: linear-gradient(180deg, #3b3b3b, #262626); border-radius: 10px; padding: 12px 10px 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 10px 20px rgba(0,0,0,.6); }
+  .rastrelliera h4 { margin: 0 0 10px; display: flex; justify-content: space-between; font: 700 9px 'Space Mono', monospace; letter-spacing: 2px; color: rgba(255,255,255,.55); }
+  .rastrelliera h4 b { color: var(--brand); }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot { position: relative; height: 196px; cursor: pointer; }
+  .slot .cart { position: absolute; left: 4px; right: 4px; top: 0; height: 170px; background: #efe9d8; color: #111; border-radius: 2px; padding: 5px; transition: transform .35s; overflow: hidden; }
+  .slot.ok .cart { transform: translateY(-14px); }
+  .slot .cart .num { font: 400 26px 'Anton', sans-serif; line-height: .85; text-align: center; }
+  .slot .cart .ms { font: 700 7px 'Space Mono', monospace; text-align: center; letter-spacing: 1px; border-bottom: 1px solid #111; padding-bottom: 3px; }
+  .slot .cart .foto { position: relative; height: 46px; margin: 4px 0; filter: grayscale(.2); }
+  .slot .cart .righe { height: 46px; background: repeating-linear-gradient(transparent 0 8px, rgba(0,0,0,.25) 8px 9px); position: relative; }
+  .slot .cart .timbro { position: absolute; left: 2px; top: 3px; font: 700 8px 'Space Mono', monospace; color: #b3261e; transform: rotate(-4deg); opacity: 0; transition: opacity .2s .25s; }
+  .slot.ok .cart .timbro { opacity: 1; }
+  .slot .tasca { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; border-radius: 3px; background: linear-gradient(180deg, #4a4a4a, #2b2b2b); box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 -3px 8px rgba(0,0,0,.5); padding: 7px 4px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .slot .tasca b { background: var(--brand); color: #111; font: 400 11px 'Anton', sans-serif; text-transform: uppercase; text-align: center; line-height: 1; padding: 3px 2px; border-radius: 2px; }
+  .slot .tasca small { text-align: center; font: 700 7px 'Space Mono', monospace; color: rgba(255,255,255,.6); margin-top: 3px; }
+  .orologio { margin: 14px auto 0; width: 70%; background: linear-gradient(180deg, #2e2e2e, #1a1a1a); border-radius: 12px; padding: 10px; text-align: center; box-shadow: 0 8px 16px rgba(0,0,0,.6); }
+  .orologio .disp { background: #120d02; border-radius: 6px; font: 400 40px 'VT323', monospace; color: var(--brand); text-shadow: 0 0 10px rgba(247,204,73,.6); line-height: 1.1; }
+  .orologio small { display: block; margin-top: 6px; font: 700 8px 'Space Mono', monospace; letter-spacing: 2px; color: rgba(255,255,255,.5); }
+
+  /* ===== 4. TORNELLO D'INGRESSO ===== */
+  .tornello { position: relative; display: grid; grid-template-columns: 1fr 64px; gap: 0; margin-bottom: 14px; cursor: pointer; }
+  .tornello .colonna { position: relative; border-radius: 12px 0 0 12px; background: linear-gradient(90deg, #cfcfcf, #8d8d8d 30%, #b9b9b9 60%, #7a7a7a); padding: 10px; color: #111; box-shadow: 0 8px 16px rgba(0,0,0,.5); }
+  .tornello .display { background: #07120a; border-radius: 6px; padding: 8px 10px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; box-shadow: inset 0 0 10px #000; }
+  .tornello .display .t { font: 400 22px 'VT323', monospace; color: var(--verde); text-shadow: 0 0 6px rgba(57,255,122,.6); line-height: 1; text-transform: uppercase; }
+  .tornello .display .s { font: 400 15px 'VT323', monospace; color: rgba(57,255,122,.7); }
+  .tornello .display .freccia { grid-row: span 2; font: 400 34px 'VT323', monospace; color: var(--rosso); text-shadow: 0 0 8px var(--rosso); }
+  .tornello.ok .display .freccia { color: var(--verde); text-shadow: 0 0 8px var(--verde); }
+  .tornello .lettura { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .tornello .cartellino { position: relative; width: 58%; height: 64px; border-radius: 6px; background: #f2efe6; overflow: hidden; display: flex; box-shadow: 0 4px 10px rgba(0,0,0,.45); transition: transform .3s; transform: translateY(-4px) rotate(-2deg); }
+  .tornello.ok .cartellino { transform: none; }
+  .tornello .cartellino .foto { position: relative; width: 52%; }
+  .tornello .cartellino b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 26px 'Anton', sans-serif; line-height: .85; }
+  .tornello .cartellino b small { font: 800 7px 'Manrope', sans-serif; letter-spacing: 2px; }
+  .tornello .lettura .zona { flex: 1; height: 54px; border-radius: 8px; background: #1b1b1b; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 0 0 2px #333; font: 700 8px 'Space Mono', monospace; color: rgba(255,255,255,.5); }
+  .tornello .braccio { position: relative; background: linear-gradient(90deg, #555, #2a2a2a); border-radius: 0 12px 12px 0; }
+  .tornello .braccio i { position: absolute; left: 50%; top: 50%; width: 90px; height: 8px; margin: -4px 0 0 -6px; border-radius: 4px; background: linear-gradient(180deg, #eee, #999); transform-origin: 6px 50%; transform: rotate(0deg); transition: transform .5s; box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+  .tornello.ok .braccio i { transform: rotate(80deg); }
+
+  /* ===== 5. PIASTRINA D'ACCIAIO SUL GANCIO ===== */
+  .ganci { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; padding: 24px 10px 14px; background: repeating-linear-gradient(0deg, #2a2a2a 0 2px, #222 2px 30px); border-radius: 14px; position: relative; }
+  .ganci::before { content: ""; position: absolute; left: 6%; right: 6%; top: 14px; height: 8px; border-radius: 4px; background: linear-gradient(180deg, #9a9a9a, #4a4a4a); }
+  .piastra { position: relative; padding-top: 20px; cursor: pointer; transform-origin: 50% 0; animation: dondola 4s ease-in-out infinite; }
+  .piastra:nth-child(even) { animation-delay: -2s; }
+  @keyframes dondola { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  .piastra .anello { position: absolute; left: 50%; top: -6px; width: 22px; height: 30px; margin-left: -11px; border: 3px solid #aaa; border-radius: 50%; }
+  .piastra .lastra { position: relative; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #d9d9d9, #8f8f8f 40%, #c9c9c9 60%, #7c7c7c); padding: 8px; box-shadow: 0 8px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.6); color: #222; }
+  .piastra .lastra::before { content: ""; position: absolute; left: 50%; top: 6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #222; box-shadow: inset 0 1px 2px #000; }
+  .piastra .foto { position: relative; height: 70px; margin-top: 14px; border-radius: 6px; overflow: hidden; filter: grayscale(.4) contrast(1.1); box-shadow: inset 0 0 0 2px rgba(0,0,0,.3); }
+  .piastra .incisa { margin-top: 7px; font: 700 10px 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; line-height: 1.35; text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.3); }
+  .piastra .incisa b { display: block; font: 400 26px 'Anton', sans-serif; letter-spacing: 0; line-height: .9; color: #1a1a1a; }
+  .piastra .etichetta { position: absolute; right: -4px; top: 40px; background: var(--brand); color: #111; font: 800 8px 'Manrope', sans-serif; letter-spacing: 1.5px; padding: 3px 8px; transform: rotate(8deg); box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+
+  /* ===== 6. PASS DI CANTIERE NELLA BUSTINA ===== */
+  .giubbino { background: linear-gradient(180deg, #ff8a1e, #e46f05); border-radius: 14px; padding: 14px 12px; position: relative; overflow: hidden; }
+  .giubbino::before, .giubbino::after { content: ""; position: absolute; left: 0; right: 0; height: 16px; background: linear-gradient(90deg, #d7d7d7, #fff 30%, #bdbdbd 60%, #fafafa); opacity: .85; }
+  .giubbino::before { top: 36%; } .giubbino::after { top: 74%; }
+  .bustine { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bustina { position: relative; border-radius: 10px; padding: 18px 7px 7px; background: rgba(255,255,255,.28); border: 1px solid rgba(255,255,255,.55); backdrop-filter: blur(1px); box-shadow: 0 6px 14px rgba(0,0,0,.35); cursor: pointer; }
+  .bustina::before { content: ""; position: absolute; left: 50%; top: -8px; width: 26px; height: 18px; margin-left: -13px; border-radius: 4px; background: linear-gradient(180deg, #333, #111); }
+  .bustina::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.35) 45%, transparent 55%); pointer-events: none; }
+  .bustina .pass { background: #fff; color: #111; border-radius: 4px; overflow: hidden; }
+  .bustina .pass .top { background: #111; color: var(--brand); display: flex; justify-content: space-between; padding: 4px 6px; font: 700 7px 'Space Mono', monospace; letter-spacing: 1px; }
+  .bustina .pass .foto { position: relative; height: 62px; }
+  .bustina .pass .fondo { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; padding: 5px 6px; }
+  .bustina .pass .fondo b { font: 400 28px 'Anton', sans-serif; line-height: .85; background: var(--brand); padding: 2px 4px; }
+  .bustina .pass .fondo span { font: 800 10px 'Manrope', sans-serif; text-transform: uppercase; line-height: 1.05; }
+  .bustina .pass .fondo span small { display: block; font: 700 8px 'Space Mono', monospace; color: #666; }
+  .bustina .pass .barre { height: 14px; margin: 0 6px 6px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 3px, #111 3px 4px, transparent 4px 7px); }
+  .cartello { margin-top: 14px; background: #f7f3e6; color: #111; border: 4px solid #111; border-radius: 6px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+  .cartello i { width: 44px; height: 38px; flex-shrink: 0; background: var(--brand); clip-path: polygon(50% 0, 100% 100%, 0 100%); display: flex; align-items: flex-end; justify-content: center; font: 400 20px 'Anton', sans-serif; font-style: normal; padding-bottom: 2px; }
+  .cartello div { font: 800 11px 'Manrope', sans-serif; text-transform: uppercase; line-height: 1.25; }
+  .cartello div b { display: block; font: 400 18px 'Anton', sans-serif; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="testa">
+    <h1>Eventi come <span>badge</span></h1>
+    <div class="tabs">
+      <button class="on" data-v="1"><b>1</b>Timbracartellino</button>
+      <button data-v="2"><b>2</b>Pad RFID</button>
+      <button data-v="3"><b>3</b>Rastrelliera</button>
+      <button data-v="4"><b>4</b>Tornello</button>
+      <button data-v="5"><b>5</b>Piastrina</button>
+      <button data-v="6"><b>6</b>Pass cantiere</button>
+    </div>
+  </div>
+
+  <div class="v on" id="v1">
+    <p class="nota">La tua idea: il lettore a muro della fabbrica con il badge infilato dall'alto. <b>Fuori dal lettore resta la data</b> e un pezzo della grafica, <b>sullo schermino il tipo di serata</b>. Tocca un lettore: il badge entra e la luce diventa verde.</p>
+    <div class="muro fila">
+      <div class="lettore" style="--img:url('scopri/beer-pong.webp')"><div class="badge"><i class="foro"></i><div class="fascia">CAMON</div><div class="data"><b>14</b><small>DIC<br>MAR</small></div><div class="foto"><i class="g"></i></div></div><div class="corpo"><div class="schermo">Torneo<small>Beer pong 21:00</small></div><div class="luci"><i class="led r"></i><i class="led v"></i><span>MOD.CO-14</span></div><i class="viti"></i></div></div>
+      <div class="lettore" style="--img:url('evento-notte-erasmus.jpg')"><div class="badge"><i class="foro"></i><div class="fascia">CAMON</div><div class="data"><b>20</b><small>DIC<br>SAB</small></div><div class="foto"><i class="g"></i></div></div><div class="corpo"><div class="schermo">Party<small>Erasmus 22:00</small></div><div class="luci"><i class="led r"></i><i class="led v"></i><span>MOD.CO-20</span></div><i class="viti"></i></div></div>
+      <div class="lettore" style="--img:url('scopri/spine.webp')"><div class="badge"><i class="foro"></i><div class="fascia">CAMON</div><div class="data"><b>28</b><small>DIC<br>DOM</small></div><div class="foto"><i class="g"></i></div></div><div class="corpo"><div class="schermo">Sfida<small>Cocktail 20:00</small></div><div class="luci"><i class="led r"></i><i class="led v"></i><span>MOD.CO-28</span></div><i class="viti"></i></div></div>
+      <div class="lettore" style="--img:url('evento-serata-nerd.jpg')"><div class="badge"><i class="foro"></i><div class="fascia">CAMON</div><div class="data"><b>04</b><small>GEN<br>GIO</small></div><div class="foto"><i class="g"></i></div></div><div class="corpo"><div class="schermo">Live<small>Serata nerd 20:00</small></div><div class="luci"><i class="led r"></i><i class="led v"></i><span>MOD.CO-04</span></div><i class="viti"></i></div></div>
+    </div>
+  </div>
+
+  <div class="v" id="v2">
+    <p class="nota">La tessera dell'evento appoggiata sul lettore contactless: <b>sulla tessera grafica e data</b>, <b>sul lettore il tipo di serata</b> e le onde del segnale. Tocca: la tessera si appoggia e la luce passa al verde. Richiama la tessera CamOn che si usa alle spine.</p>
+    <div class="pad-lista">
+      <div class="pad" style="--img:url('scopri/beer-pong.webp')"><div class="base"><i class="onde"></i><div class="tipo"><small>TIPO</small>Torneo</div><div class="stato"><i class="led r"></i><i class="led v"></i>21:00</div></div><div class="tessera"><div class="foto"><i class="g"></i></div><div class="dx"><small>CAMON PASS</small><b>14</b><span>DIC · MAR</span></div><i class="chip"></i></div></div>
+      <div class="pad" style="--img:url('evento-notte-erasmus.jpg')"><div class="base"><i class="onde"></i><div class="tipo"><small>TIPO</small>Party</div><div class="stato"><i class="led r"></i><i class="led v"></i>22:00</div></div><div class="tessera"><div class="foto"><i class="g"></i></div><div class="dx"><small>CAMON PASS</small><b>20</b><span>DIC · SAB</span></div><i class="chip"></i></div></div>
+      <div class="pad" style="--img:url('scopri/spine.webp')"><div class="base"><i class="onde"></i><div class="tipo"><small>TIPO</small>Sfida</div><div class="stato"><i class="led r"></i><i class="led v"></i>20:00</div></div><div class="tessera"><div class="foto"><i class="g"></i></div><div class="dx"><small>CAMON PASS</small><b>28</b><span>DIC · DOM</span></div><i class="chip"></i></div></div>
+      <div class="pad" style="--img:url('evento-serata-nerd.jpg')"><div class="base"><i class="onde"></i><div class="tipo"><small>TIPO</small>Live</div><div class="stato"><i class="led r"></i><i class="led v"></i>20:00</div></div><div class="tessera"><div class="foto"><i class="g"></i></div><div class="dx"><small>CAMON PASS</small><b>04</b><span>GEN · GIO</span></div><i class="chip"></i></div></div>
+    </div>
+  </div>
+
+  <div class="v" id="v3">
+    <p class="nota">La rastrelliera dei cartellini accanto all'orologio marcatempo: ogni serata è un cartellino infilato nella tasca. <b>Fuori spunta la data e la grafica</b>, <b>sulla tasca c'è il tipo di serata</b>. Tocca: il cartellino viene timbrato con l'ora.</p>
+    <div class="muro">
+      <div class="rastrelliera"><h4><span>CARTELLINI · DICEMBRE</span><b>● IN SERVIZIO</b></h4>
+        <div class="slots">
+          <div class="slot" style="--img:url('scopri/beer-pong.webp')"><div class="cart"><div class="num">14</div><div class="ms">DIC · MAR</div><div class="foto"><i class="g"></i></div><div class="righe"><span class="timbro">IN 21:00</span></div></div><div class="tasca"><b>Torneo</b><small>21:00</small></div></div>
+          <div class="slot" style="--img:url('evento-notte-erasmus.jpg')"><div class="cart"><div class="num">20</div><div class="ms">DIC · SAB</div><div class="foto"><i class="g"></i></div><div class="righe"><span class="timbro">IN 22:00</span></div></div><div class="tasca"><b>Party</b><small>22:00</small></div></div>
+          <div class="slot" style="--img:url('scopri/spine.webp')"><div class="cart"><div class="num">28</div><div class="ms">DIC · DOM</div><div class="foto"><i class="g"></i></div><div class="righe"><span class="timbro">IN 20:00</span></div></div><div class="tasca"><b>Sfida</b><small>20:00</small></div></div>
+          <div class="slot" style="--img:url('evento-serata-nerd.jpg')"><div class="cart"><div class="num">04</div><div class="ms">GEN · GIO</div><div class="foto"><i class="g"></i></div><div class="righe"><span class="timbro">IN 20:00</span></div></div><div class="tasca"><b>Live</b><small>20:00</small></div></div>
+        </div>
+      </div>
+      <div class="orologio"><div class="disp" id="ora">21:47</div><small>MARCATEMPO CAMON</small></div>
+    </div>
+  </div>
+
+  <div class="v" id="v4">
+    <p class="nota">Il tornello d'ingresso della fabbrica: <b>il cartellino con grafica e data</b> sul lettore, <b>il display che annuncia il tipo di serata</b> e la freccia rossa. Tocca: freccia verde e il braccio si alza, si entra.</p>
+    <div class="tornello" style="--img:url('scopri/beer-pong.webp')"><div class="colonna"><div class="display"><span class="t">Torneo beer pong</span><span class="freccia">➜</span><span class="s">MAR 14 · 21:00 · LIBERO</span></div><div class="lettura"><div class="cartellino"><div class="foto"><i class="g"></i></div><b>14<small>DIC</small></b></div><div class="zona"><i class="led r"></i><i class="led v"></i>PASSA IL BADGE</div></div></div><div class="braccio"><i></i></div></div>
+    <div class="tornello" style="--img:url('evento-notte-erasmus.jpg')"><div class="colonna"><div class="display"><span class="t">Party erasmus</span><span class="freccia">➜</span><span class="s">SAB 20 · 22:00</span></div><div class="lettura"><div class="cartellino"><div class="foto"><i class="g"></i></div><b>20<small>DIC</small></b></div><div class="zona"><i class="led r"></i><i class="led v"></i>PASSA IL BADGE</div></div></div><div class="braccio"><i></i></div></div>
+    <div class="tornello" style="--img:url('scopri/spine.webp')"><div class="colonna"><div class="display"><span class="t">Sfida cocktail</span><span class="freccia">➜</span><span class="s">DOM 28 · 20:00</span></div><div class="lettura"><div class="cartellino"><div class="foto"><i class="g"></i></div><b>28<small>DIC</small></b></div><div class="zona"><i class="led r"></i><i class="led v"></i>PASSA IL BADGE</div></div></div><div class="braccio"><i></i></div></div>
+  </div>
+
+  <div class="v" id="v5">
+    <p class="nota">Le piastrine d'acciaio appese ai ganci, come gli attrezzi o le chiavi dell'officina: <b>sulla lastra la grafica e la data incisa</b>, <b>l'etichetta gialla col tipo di serata</b>. Dondolano piano.</p>
+    <div class="ganci">
+      <div class="piastra" style="--img:url('scopri/beer-pong.webp')"><i class="anello"></i><div class="lastra"><div class="foto"><i class="g"></i></div><div class="incisa"><b>14 DIC</b>Beer pong · 21:00</div></div><span class="etichetta">TORNEO</span></div>
+      <div class="piastra" style="--img:url('evento-notte-erasmus.jpg')"><i class="anello"></i><div class="lastra"><div class="foto"><i class="g"></i></div><div class="incisa"><b>20 DIC</b>Erasmus · 22:00</div></div><span class="etichetta">PARTY</span></div>
+      <div class="piastra" style="--img:url('scopri/spine.webp')"><i class="anello"></i><div class="lastra"><div class="foto"><i class="g"></i></div><div class="incisa"><b>28 DIC</b>Cocktail · 20:00</div></div><span class="etichetta">SFIDA</span></div>
+      <div class="piastra" style="--img:url('evento-serata-nerd.jpg')"><i class="anello"></i><div class="lastra"><div class="foto"><i class="g"></i></div><div class="incisa"><b>04 GEN</b>Nerd · 20:00</div></div><span class="etichetta">LIVE</span></div>
+    </div>
+  </div>
+
+  <div class="v" id="v6">
+    <p class="nota">Il pass di cantiere nella bustina trasparente agganciata al gilet arancione catarifrangente: <b>grafica, data e tipo di serata</b> sul pass, sotto il cartello giallo di cantiere. Il più "cantiere" di tutti.</p>
+    <div class="giubbino"><div class="bustine">
+      <div class="bustina" style="--img:url('scopri/beer-pong.webp')"><div class="pass"><div class="top"><span>CAMON</span><span>TORNEO</span></div><div class="foto"><i class="g"></i></div><div class="fondo"><b>14</b><span><small>DIC · 21:00</small>Beer pong</span></div><div class="barre"></div></div></div>
+      <div class="bustina" style="--img:url('evento-notte-erasmus.jpg')"><div class="pass"><div class="top"><span>CAMON</span><span>PARTY</span></div><div class="foto"><i class="g"></i></div><div class="fondo"><b>20</b><span><small>DIC · 22:00</small>Erasmus</span></div><div class="barre"></div></div></div>
+      <div class="bustina" style="--img:url('scopri/spine.webp')"><div class="pass"><div class="top"><span>CAMON</span><span>SFIDA</span></div><div class="foto"><i class="g"></i></div><div class="fondo"><b>28</b><span><small>DIC · 20:00</small>Cocktail</span></div><div class="barre"></div></div></div>
+      <div class="bustina" style="--img:url('evento-serata-nerd.jpg')"><div class="pass"><div class="top"><span>CAMON</span><span>LIVE</span></div><div class="foto"><i class="g"></i></div><div class="fondo"><b>04</b><span><small>GEN · 20:00</small>Serata nerd</span></div><div class="barre"></div></div></div>
+    </div></div>
+    <div class="cartello"><i>!</i><div><b>Cantiere aperto</b>Mar–Dom dalle 18:00 · Via Catania 4</div></div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll('.tabs button').forEach(function (c) { c.classList.toggle('on', c === b); });
+    document.querySelectorAll('.v').forEach(function (s) { s.classList.toggle('on', s.id === 'v' + b.dataset.v); });
+    window.scrollTo(0, 0);
+  }; });
+  /* tocco = il badge viene letto */
+  document.querySelectorAll('.lettore, .pad, .slot, .tornello').forEach(function (e) { e.onclick = function () { e.classList.toggle('ok'); if (navigator.vibrate) navigator.vibrate(30); }; });
+  (function ora() { var d = new Date(), e = document.getElementById('ora'); if (e) e.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); setTimeout(ora, 20000); })();
+</script>
+</body>
+</html>

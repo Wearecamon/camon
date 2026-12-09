@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CamOn · Eventi, 6 nuove prove</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;700;800&family=Space+Mono:wght@400;700&family=Permanent+Marker&display=swap">
+<style>
+  :root { --brand: #F7CC49; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0c0c0c; color: #fff; font-family: 'Manrope', sans-serif; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
+  .testa { position: sticky; top: 0; z-index: 10; background: rgba(12,12,12,.95); backdrop-filter: blur(10px); padding: calc(env(safe-area-inset-top) + 12px) 4% 10px; border-bottom: 1px solid #1f1f1f; }
+  .testa h1 { margin: 0 0 10px; font: 400 21px 'Anton', sans-serif; text-transform: uppercase; }
+  .testa h1 span { color: var(--brand); }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tabs button { border: 1px solid #2a2a2a; background: #171717; color: rgba(255,255,255,.7); border-radius: 10px; padding: 6px 0; font: 800 10px 'Manrope', sans-serif; cursor: pointer; }
+  .tabs button b { display: block; font: 400 15px 'Anton', sans-serif; }
+  .tabs button.on { background: var(--brand); color: #111; border-color: var(--brand); }
+  .v { display: none; padding: 4% 4% 60px; }
+  .v.on { display: block; }
+  .nota { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,.6); margin: 0 0 16px; }
+  .eti { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font: 400 13px 'Anton', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.5); }
+  .eti::after { content: ""; flex: 1; height: 1px; background: #262626; }
+  .griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lista { display: grid; gap: 12px; }
+  .g { position: absolute; inset: 0; background: var(--img) center/cover no-repeat; }
+  .cta { display: block; text-align: center; background: var(--brand); color: #111; font: 400 17px 'Anton', sans-serif; letter-spacing: 1px; padding: 12px; border-radius: 10px; text-transform: uppercase; }
+  .det-p { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.75); margin: 0 0 12px; }
+
+  /* ===== 8. BIGLIETTO ===== */
+  .tk { display: flex; height: 112px; border-radius: 10px; overflow: hidden; background: #f2efe6; color: #111; position: relative; }
+  .tk .foto { position: relative; width: 42%; }
+  .tk .info { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; }
+  .tk .info small { font: 700 9px 'Space Mono', monospace; letter-spacing: 1.5px; color: #777; }
+  .tk .info b { font: 400 21px 'Anton', sans-serif; text-transform: uppercase; line-height: .95; margin-top: 2px; }
+  .tk .info span { margin-top: auto; font: 700 10px 'Space Mono', monospace; }
+  .tk .matrice { width: 64px; background: var(--brand); border-left: 2px dashed rgba(0,0,0,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 30px 'Anton', sans-serif; line-height: .9; }
+  .tk .matrice small { font: 800 9px 'Manrope', sans-serif; letter-spacing: 2px; }
+  .tk::before, .tk::after { content: ""; position: absolute; right: 56px; width: 16px; height: 16px; border-radius: 50%; background: #0c0c0c; }
+  .tk::before { top: -8px; } .tk::after { bottom: -8px; }
+  .tk-det { background: #f2efe6; color: #111; border-radius: 14px; overflow: hidden; position: relative; }
+  .tk-det .foto { position: relative; height: 200px; }
+  .tk-det .corpo { padding: 16px; border-bottom: 2px dashed #bbb; }
+  .tk-det h3 { margin: 0 0 6px; font: 400 32px 'Anton', sans-serif; text-transform: uppercase; line-height: .95; }
+  .tk-det .det-p { color: #333; }
+  .tk-det .dati { display: flex; gap: 18px; font: 400 18px 'Anton', sans-serif; }
+  .tk-det .dati small { display: block; font: 800 8px 'Manrope', sans-serif; letter-spacing: 1.5px; color: #888; }
+  .tk-det .strappo { padding: 14px 16px; background: var(--brand); display: flex; justify-content: space-between; align-items: center; font: 400 18px 'Anton', sans-serif; letter-spacing: 1px; }
+  .tk-det .strappo i { width: 90px; height: 30px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 5px, transparent 5px 8px); }
+
+  /* ===== 9. POLAROID ===== */
+  .pol { position: relative; background: #f5f3ee; padding: 8px 8px 0; box-shadow: 0 8px 18px rgba(0,0,0,.6); color: #111; }
+  .griglia .pol:nth-child(odd) { transform: rotate(-2.5deg); } .griglia .pol:nth-child(even) { transform: rotate(2deg); margin-top: 10px; }
+  .pol .foto { position: relative; aspect-ratio: 1; overflow: hidden; }
+  .pol .foto .g { filter: saturate(1.15) contrast(1.05); }
+  .pol .foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,200,120,.12), transparent 50%); }
+  .pol .scritta { padding: 6px 2px 9px; font: 400 15px 'Permanent Marker', cursive; line-height: 1.05; }
+  .pol .scritta small { display: block; font-size: 11px; color: #555; }
+  .pol .nastro { position: absolute; top: -8px; left: 50%; width: 52px; height: 18px; margin-left: -26px; background: rgba(247,204,73,.75); transform: rotate(-5deg); z-index: 2; }
+  .pol .bollo { position: absolute; z-index: 2; right: -6px; top: 14px; width: 42px; height: 42px; border-radius: 50%; background: #111; color: var(--brand); display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 18px 'Anton', sans-serif; line-height: .85; transform: rotate(10deg); }
+  .pol .bollo small { font: 800 7px 'Manrope', sans-serif; letter-spacing: 1px; }
+  .sughero { background: #8a6a45 radial-gradient(circle, rgba(0,0,0,.18) 1px, transparent 1.5px) 0 0/5px 5px; border: 8px solid #3a2a1a; border-radius: 6px; padding: 22px 14px 18px; }
+  .pol-det { background: #f5f3ee; color: #111; padding: 10px 10px 16px; transform: rotate(-.8deg); }
+  .pol-det .foto { position: relative; height: 240px; overflow: hidden; }
+  .pol-det h3 { margin: 12px 4px 4px; font: 400 28px 'Permanent Marker', cursive; line-height: 1; }
+  .pol-det .det-p { color: #333; margin: 4px; }
+
+  /* ===== 10. INSEGNA DA CINEMA ===== */
+  .cine { position: relative; aspect-ratio: 3/4; display: flex; flex-direction: column; background: #151515; border-radius: 8px; overflow: hidden; }
+  .cine .foto { position: relative; flex: 1; }
+  .cine .foto::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 30px rgba(0,0,0,.8); }
+  .marquee { position: relative; background: #1d1d1d; padding: 9px 6px 8px; text-align: center; }
+  .marquee::before, .marquee::after { content: ""; position: absolute; left: 4px; right: 4px; height: 4px; background: radial-gradient(circle, #ffe9a8 1.4px, #6b5420 1.8px, transparent 2.2px) 0 0/9px 4px; filter: drop-shadow(0 0 3px #F7CC49); }
+  .marquee::before { top: 2px; } .marquee::after { bottom: 2px; }
+  .marquee .l { display: inline-flex; gap: 2px; }
+  .marquee .l i { font-style: normal; background: #f2efe6; color: #111; font: 400 14px 'Anton', sans-serif; width: 13px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 1px; }
+  .marquee .l i.y { background: var(--brand); }
+  .marquee .t { display: block; margin-top: 3px; font: 700 9px 'Space Mono', monospace; color: #ffe9a8; letter-spacing: 1px; }
+  .cine-det { background: #151515; border-radius: 12px; overflow: hidden; }
+  .cine-det .foto { position: relative; height: 210px; }
+  .cine-det .marquee { padding: 14px 8px; }
+  .cine-det .marquee .l i { width: 20px; height: 27px; font-size: 20px; }
+  .cine-det .corpo { padding: 14px 16px 16px; }
+
+  /* ===== 11. PASS BACKSTAGE ===== */
+  .pass { position: relative; aspect-ratio: 3/4.3; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #111; box-shadow: 0 0 0 1px #2d2d2d, inset 0 0 0 1px rgba(255,255,255,.06); }
+  .pass .cordino { height: 24px; background: repeating-linear-gradient(90deg, var(--brand) 0 8px, #111 8px 10px); position: relative; }
+  .pass .cordino::after { content: ""; position: absolute; left: 50%; top: 7px; width: 26px; height: 8px; margin-left: -13px; border-radius: 6px; background: #0c0c0c; box-shadow: inset 0 0 0 1px #444; }
+  .pass .foto { position: relative; flex: 1; }
+  .pass .foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 42%, transparent 52%); }
+  .pass .sotto { padding: 7px 9px 9px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px; }
+  .pass .sotto b { font: 400 15px 'Anton', sans-serif; text-transform: uppercase; line-height: .95; }
+  .pass .sotto small { display: block; font: 700 8px 'Space Mono', monospace; letter-spacing: 1px; color: var(--brand); margin-bottom: 2px; }
+  .pass .sotto span { font: 400 24px 'Anton', sans-serif; color: var(--brand); line-height: .85; text-align: center; }
+  .pass .sotto span small { color: #fff; }
+  .pass .tipo { position: absolute; z-index: 2; right: 0; top: 34px; background: var(--brand); color: #111; font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; padding: 3px 7px; }
+  .pass-det { background: #111; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px #2d2d2d; }
+  .pass-det .cordino { height: 30px; background: repeating-linear-gradient(90deg, var(--brand) 0 10px, #111 10px 12px); }
+  .pass-det .foto { position: relative; height: 220px; }
+  .pass-det .corpo { padding: 14px 16px 16px; }
+  .pass-det h3 { margin: 0 0 8px; font: 400 30px 'Anton', sans-serif; text-transform: uppercase; line-height: .95; }
+  .pass-det .qr { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-bottom: 12px; font: 700 10px 'Space Mono', monospace; color: rgba(255,255,255,.6); }
+  .pass-det .qr i { width: 56px; height: 56px; background: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0) 0 0/14px 14px; border: 4px solid #fff; }
+
+  /* ===== 12. COPERTINA RIVISTA ===== */
+  .riv { position: relative; aspect-ratio: 3/4; overflow: hidden; background: #111; }
+  .riv .g { filter: grayscale(1) contrast(1.35); }
+  .riv .tono { position: absolute; inset: 0; background: var(--brand); mix-blend-mode: multiply; }
+  .riv.n .tono { background: #2a2a2a; mix-blend-mode: normal; opacity: .45; }
+  .riv .testata { position: absolute; top: 6px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: baseline; font: 400 26px 'Anton', sans-serif; letter-spacing: -1px; color: #111; }
+  .riv.n .testata { color: var(--brand); }
+  .riv .testata small { font: 700 8px 'Space Mono', monospace; letter-spacing: 1px; }
+  .riv .gg { position: absolute; right: 6px; bottom: 30px; font: 400 64px 'Anton', sans-serif; line-height: .8; color: #fff; text-shadow: 0 2px 0 #111; letter-spacing: -2px; }
+  .riv .tit { position: absolute; left: 8px; right: 8px; bottom: 8px; font: 800 12px 'Manrope', sans-serif; text-transform: uppercase; color: #111; background: #fff; padding: 3px 5px; display: inline-block; }
+  .riv-det { position: relative; overflow: hidden; border-radius: 4px; }
+  .riv-det .cop { position: relative; height: 300px; }
+  .riv-det .cop .g { filter: grayscale(1) contrast(1.35); }
+  .riv-det .testata { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: baseline; font: 400 48px 'Anton', sans-serif; letter-spacing: -2px; color: #111; }
+  .riv-det .testata small { font: 700 10px 'Space Mono', monospace; letter-spacing: 1px; }
+  .riv-det .strillo { position: absolute; left: 14px; bottom: 14px; right: 40%; background: #111; color: #fff; padding: 8px 10px; font: 400 24px 'Anton', sans-serif; text-transform: uppercase; line-height: .95; }
+  .riv-det .gg { position: absolute; right: 12px; bottom: 6px; font: 400 110px 'Anton', sans-serif; color: #fff; line-height: .8; text-shadow: 0 3px 0 #111; letter-spacing: -4px; }
+  .riv-det .corpo { background: #151515; padding: 14px 16px 16px; }
+
+  /* ===== 13. VINILE ===== */
+  .vin { position: relative; padding-right: 22%; }
+  .vin .disco { position: absolute; right: 0; top: 4%; width: 92%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 1.5px, #1d1d1d 1.5px 3px); box-shadow: 0 4px 12px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
+  .vin .disco::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 10%, rgba(255,255,255,.12) 14%, transparent 20% 60%, rgba(255,255,255,.08) 64%, transparent 70%); }
+  .vin .etichetta { position: relative; z-index: 1; width: 36%; aspect-ratio: 1; border-radius: 50%; background: var(--brand); color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 16px 'Anton', sans-serif; line-height: .85; }
+  .vin .etichetta small { font: 800 6px 'Manrope', sans-serif; letter-spacing: 1px; }
+  .vin .busta { position: relative; z-index: 2; aspect-ratio: 1; overflow: hidden; box-shadow: 4px 4px 12px rgba(0,0,0,.6); }
+  .vin .busta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0,0,0,.8)); }
+  .vin .busta b { position: absolute; z-index: 2; left: 7px; bottom: 6px; right: 7px; font: 400 15px 'Anton', sans-serif; text-transform: uppercase; line-height: .95; }
+  .vin .busta b small { display: block; font: 700 8px 'Space Mono', monospace; color: var(--brand); }
+  .vin .lato { position: absolute; z-index: 3; left: 0; top: 0; background: #111; color: var(--brand); font: 700 8px 'Space Mono', monospace; padding: 2px 5px; }
+  .vin-det { position: relative; padding: 0 0 0 0; }
+  .vin-det .su { position: relative; height: 240px; }
+  .vin-det .busta { position: absolute; left: 0; top: 0; width: 240px; height: 240px; overflow: hidden; z-index: 2; box-shadow: 6px 6px 18px rgba(0,0,0,.7); }
+  .vin-det .disco { position: absolute; right: 0; top: 10px; width: 220px; height: 220px; border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 1.5px, #1d1d1d 1.5px 3px); display: flex; align-items: center; justify-content: center; animation: gira 6s linear infinite; }
+  .vin-det .disco .etichetta { width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--brand); color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 22px 'Anton', sans-serif; line-height: .85; }
+  .vin-det .disco .etichetta small { font: 800 7px 'Manrope', sans-serif; letter-spacing: 1px; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .vin-det .corpo { padding: 16px 2px 0; }
+  .vin-det h3 { margin: 0 0 4px; font: 400 30px 'Anton', sans-serif; text-transform: uppercase; }
+  .vin-det .tracce { font: 700 11px 'Space Mono', monospace; line-height: 1.8; color: rgba(255,255,255,.7); margin-bottom: 12px; }
+  .vin-det .tracce b { color: var(--brand); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="testa">
+    <h1>Eventi, <span>6 nuove prove</span></h1>
+    <div class="tabs">
+      <button class="on" data-v="8"><b>8</b>Biglietto</button>
+      <button data-v="9"><b>9</b>Polaroid</button>
+      <button data-v="10"><b>10</b>Cinema</button>
+      <button data-v="11"><b>11</b>Pass</button>
+      <button data-v="12"><b>12</b>Rivista</button>
+      <button data-v="13"><b>13</b>Vinile</button>
+    </div>
+  </div>
+
+  <div class="v on" id="v8">
+    <p class="nota">Ogni serata è un biglietto: a sinistra la grafica dell'evento intera, a destra la matrice gialla con la data, da "strappare" iscrivendosi. In lista, uno sotto l'altro: si legge velocissimo.</p>
+    <div class="eti">Lista eventi</div>
+    <div class="lista">
+      <div class="tk" style="--img:url('scopri/beer-pong.webp')"><div class="foto"><i class="g"></i></div><div class="info"><small>MARTEDÌ · 21:00</small><b>Torneo Beer Pong</b><span>INGRESSO LIBERO</span></div><div class="matrice">14<small>DIC</small></div></div>
+      <div class="tk" style="--img:url('evento-notte-erasmus.jpg')"><div class="foto"><i class="g"></i></div><div class="info"><small>SABATO · 22:00</small><b>Notte Erasmus</b><span>DRINK SPECIALI</span></div><div class="matrice">20<small>DIC</small></div></div>
+      <div class="tk" style="--img:url('scopri/spine.webp')"><div class="foto"><i class="g"></i></div><div class="info"><small>DOMENICA · 20:00</small><b>Cocktail Battle</b><span>VINCI UN MESE</span></div><div class="matrice">28<small>DIC</small></div></div>
+      <div class="tk" style="--img:url('evento-serata-nerd.jpg')"><div class="foto"><i class="g"></i></div><div class="info"><small>GIOVEDÌ · 20:00</small><b>Serata Nerd</b><span>UN GIOVEDÌ AL MESE</span></div><div class="matrice">04<small>GEN</small></div></div>
+    </div>
+    <div class="eti">Dettaglio evento</div>
+    <div class="tk-det" style="--img:url('scopri/beer-pong.webp')"><div class="foto"><i class="g"></i></div><div class="corpo"><h3>Torneo Beer Pong</h3><p class="det-p">A coppie, eliminazione diretta, musica alta. Iscrizione gratis, premi per il podio.</p><div class="dati"><span><small>GIORNO</small>MAR 14</span><span><small>ORA</small>21:00</span><span><small>INGRESSO</small>LIBERO</span></div></div><div class="strappo">ISCRIVITI ›<i></i></div></div>
+  </div>
+
+  <div class="v" id="v9">
+    <p class="nota">Le serate come polaroid appese alla bacheca di sughero, con nastro giallo, bollino con la data e il nome scritto a pennarello sotto. Molto caldo, da "ricordo di una serata".</p>
+    <div class="eti">Bacheca eventi</div>
+    <div class="sughero griglia">
+      <div class="pol" style="--img:url('scopri/beer-pong.webp')"><i class="nastro"></i><span class="bollo">14<small>DIC</small></span><div class="foto"><i class="g"></i></div><div class="scritta">Torneo Beer Pong<small>mar · ore 21</small></div></div>
+      <div class="pol" style="--img:url('evento-notte-erasmus.jpg')"><i class="nastro"></i><span class="bollo">20<small>DIC</small></span><div class="foto"><i class="g"></i></div><div class="scritta">Notte Erasmus<small>sab · ore 22</small></div></div>
+      <div class="pol" style="--img:url('scopri/spine.webp')"><i class="nastro"></i><span class="bollo">28<small>DIC</small></span><div class="foto"><i class="g"></i></div><div class="scritta">Cocktail Battle<small>dom · ore 20</small></div></div>
+      <div class="pol" style="--img:url('evento-serata-nerd.jpg')"><i class="nastro"></i><span class="bollo">04<small>GEN</small></span><div class="foto"><i class="g"></i></div><div class="scritta">Serata Nerd<small>gio · ore 20</small></div></div>
+    </div>
+    <div class="eti">Dettaglio evento</div>
+    <div class="pol-det" style="--img:url('scopri/beer-pong.webp')"><div class="foto"><i class="g"></i></div><h3>Torneo Beer Pong · mar 14</h3><p class="det-p">A coppie, eliminazione diretta, musica alta. Iscrizione gratis, premi per il podio. Dalle 21:00.</p></div>
+    <div style="height:12px"></div><span class="cta">Iscrivi la coppia</span>
+  </div>
+
+  <div class="v" id="v10">
+    <p class="nota">Come l'insegna di un vecchio cinema: sopra la grafica dell'evento, sotto la fascia con le lettere bianche e gialle e le lampadine accese. Spettacolo e industrial insieme.</p>
+    <div class="eti">Muro eventi</div>
+    <div class="griglia">
+      <div class="cine" style="--img:url('scopri/beer-pong.webp')"><div class="foto"><i class="g"></i></div><div class="marquee"><span class="l"><i class="y">1</i><i class="y">4</i><i>·</i><i>B</i><i>E</i><i>E</i><i>R</i></span><span class="t">PONG · MAR 21:00</span></div></div>
+      <div class="cine" style="--img:url('evento-notte-erasmus.jpg')"><div class="foto"><i class="g"></i></div><div class="marquee"><span class="l"><i class="y">2</i><i class="y">0</i><i>·</i><i>E</i><i>R</i><i>A</i><i>S</i></span><span class="t">MUS · SAB 22:00</span></div></div>
+      <div class="cine" style="--img:url('scopri/spine.webp')"><div class="foto"><i class="g"></i></div><div class="marquee"><span class="l"><i class="y">2</i><i class="y">8</i><i>·</i><i>D</i><i>R</i><i>I</i><i>N</i></span><span class="t">K BATTLE · DOM 20:00</span></div></div>
+      <div class="cine" style="--img:url('evento-serata-nerd.jpg')"><div class="foto"><i class="g"></i></div><div class="marquee"><span class="l"><i class="y">0</i><i class="y">4</i><i>·</i><i>N</i><i>E</i><i>R</i><i>D</i></span><span class="t">GIO 20:00</span></div></div>
+    </div>
+    <div class="eti">Dettaglio evento</div>
+    <div class="cine-det" style="--img:url('scopri/beer-pong.webp')"><div class="foto"><i class="g"></i></div><div class="marquee"><span class="l"><i class="y">1</i><i class="y">4</i><i>·</i><i>B</i><i>E</i><i>E</i><i>R</i><i>P</i><i>O</i><i>N</i><i>G</i></span><span class="t">MARTEDÌ · DALLE 21:00 · INGRESSO LIBERO</span></div><div class="corpo"><p class="det-p">Torneo a coppie, eliminazione diretta, musica alta. Iscrizione gratis, premi per il podio.</p><span class="cta">Iscrivi la coppia</span></div></div>
+  </div>
+
+  <div class="v" id="v11">
+    <p class="nota">Ogni serata è un pass da backstage plastificato con il cordino giallo-nero: la grafica dell'evento è la foto del pass, con il riflesso della plastica. Nel dettaglio c'è il QR per entrare o iscriversi.</p>
+    <div class="eti">Muro eventi</div>
+    <div class="griglia">
+      <div class="pass" style="--img:url('scopri/beer-pong.webp')"><div class="cordino"></div><span class="tipo">TORNEO</span><div class="foto"><i class="g"></i></div><div class="sotto"><b><small>MAR · 21:00</small>Torneo Beer Pong</b><span>14<small style="font:700 8px 'Space Mono'">DIC</small></span></div></div>
+      <div class="pass" style="--img:url('evento-notte-erasmus.jpg')"><div class="cordino"></div><span class="tipo">PARTY</span><div class="foto"><i class="g"></i></div><div class="sotto"><b><small>SAB · 22:00</small>Notte Erasmus</b><span>20<small style="font:700 8px 'Space Mono'">DIC</small></span></div></div>
+      <div class="pass" style="--img:url('scopri/spine.webp')"><div class="cordino"></div><span class="tipo">SFIDA</span><div class="foto"><i class="g"></i></div><div class="sotto"><b><small>DOM · 20:00</small>Cocktail Battle</b><span>28<small style="font:700 8px 'Space Mono'">DIC</small></span></div></div>
+      <div class="pass" style="--img:url('evento-serata-nerd.jpg')"><div class="cordino"></div><span class="tipo">LIVE</span><div class="foto"><i class="g"></i></div><div class="sotto"><b><small>GIO · 20:00</small>Serata Nerd</b><span>04<small style="font:700 8px 'Space Mono'">GEN</small></span></div></div>
+    </div>
+    <div class="eti">Dettaglio evento</div>
+    <div class="pass-det" style="--img:url('scopri/beer-pong.webp')"><div class="cordino"></div><div class="foto"><i class="g"></i></div><div class="corpo"><h3>Torneo Beer Pong</h3><div class="qr"><i></i><span>MARTEDÌ 14 DIC · 21:00<br>INGRESSO LIBERO<br>MOSTRA IL PASS ALL'INGRESSO</span></div><p class="det-p">A coppie, eliminazione diretta, musica alta. Premi per il podio.</p><span class="cta">Prendi il pass</span></div></div>
+  </div>
+
+  <div class="v" id="v12">
+    <p class="nota">Ogni serata è la copertina di una rivista: la grafica dell'evento passa in bianco e nero tinta di giallo CamOn, con la testata in alto e il giorno enorme. Qualunque grafica arrivi, il muro resta coerente.</p>
+    <div class="eti">Edicola eventi</div>
+    <div class="griglia">
+      <div class="riv" style="--img:url('scopri/beer-pong.webp')"><i class="g"></i><i class="tono"></i><div class="testata">CAMON<small>N°14</small></div><div class="gg">14</div><span class="tit">Torneo Beer Pong</span></div>
+      <div class="riv n" style="--img:url('evento-notte-erasmus.jpg')"><i class="g"></i><i class="tono"></i><div class="testata">CAMON<small>N°15</small></div><div class="gg">20</div><span class="tit">Notte Erasmus</span></div>
+      <div class="riv n" style="--img:url('scopri/spine.webp')"><i class="g"></i><i class="tono"></i><div class="testata">CAMON<small>N°16</small></div><div class="gg">28</div><span class="tit">Cocktail Battle</span></div>
+      <div class="riv" style="--img:url('evento-serata-nerd.jpg')"><i class="g"></i><i class="tono"></i><div class="testata">CAMON<small>N°17</small></div><div class="gg">04</div><span class="tit">Serata Nerd</span></div>
+    </div>
+    <div class="eti">Dettaglio evento</div>
+    <div class="riv-det" style="--img:url('scopri/beer-pong.webp')"><div class="cop"><i class="g"></i><i class="tono" style="position:absolute;inset:0;background:var(--brand);mix-blend-mode:multiply"></i><div class="testata">CAMON<small>DIC · N°14</small></div><div class="strillo">Torneo Beer Pong</div><div class="gg">14</div></div><div class="corpo"><p class="det-p">A coppie, eliminazione diretta, musica alta. Iscrizione gratis, premi per il podio. Martedì dalle 21:00.</p><span class="cta">Iscriviti</span></div></div>
+  </div>
+
+  <div class="v" id="v13">
+    <p class="nota">Ogni serata è un disco: la grafica dell'evento è la copertina, e dalla busta spunta il vinile con l'etichetta gialla e la data. Nel dettaglio il disco gira e il programma della serata è la scaletta dei brani.</p>
+    <div class="eti">Scaffale eventi</div>
+    <div class="griglia">
+      <div class="vin" style="--img:url('scopri/beer-pong.webp')"><div class="disco"><span class="etichetta">14<small>DIC</small></span></div><div class="busta"><i class="g"></i><span class="lato">LATO A</span><b><small>MAR · 21:00</small>Torneo Beer Pong</b></div></div>
+      <div class="vin" style="--img:url('evento-notte-erasmus.jpg')"><div class="disco"><span class="etichetta">20<small>DIC</small></span></div><div class="busta"><i class="g"></i><span class="lato">LATO B</span><b><small>SAB · 22:00</small>Notte Erasmus</b></div></div>
+      <div class="vin" style="--img:url('scopri/spine.webp')"><div class="disco"><span class="etichetta">28<small>DIC</small></span></div><div class="busta"><i class="g"></i><span class="lato">LATO A</span><b><small>DOM · 20:00</small>Cocktail Battle</b></div></div>
+      <div class="vin" style="--img:url('evento-serata-nerd.jpg')"><div class="disco"><span class="etichetta">04<small>GEN</small></span></div><div class="busta"><i class="g"></i><span class="lato">LATO B</span><b><small>GIO · 20:00</small>Serata Nerd</b></div></div>
+    </div>
+    <div class="eti">Dettaglio evento</div>
+    <div class="vin-det" style="--img:url('scopri/beer-pong.webp')"><div class="su"><div class="disco"><span class="etichetta">14<small>DIC</small></span></div><div class="busta"><i class="g"></i></div></div><div class="corpo"><h3>Torneo Beer Pong</h3><div class="tracce"><b>01</b> 21:00 · Iscrizioni e sorteggio<br><b>02</b> 21:30 · Gironi a coppie<br><b>03</b> 23:00 · Finale<br><b>04</b> 23:30 · Premiazione sul podio</div><span class="cta">Iscrivi la coppia</span></div></div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll('.tabs button').forEach(function (c) { c.classList.toggle('on', c === b); });
+    document.querySelectorAll('.v').forEach(function (s) { s.classList.toggle('on', s.id === 'v' + b.dataset.v); });
+    window.scrollTo(0, 0);
+  }; });
+</script>
+</body>
+</html>
