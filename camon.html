@@ -5706,18 +5706,22 @@
     gap: 14px; padding: 24px; text-align: center;
     background: var(--bg-deep);
   }
-  #ruota-schermo .ruota-ico {
-    font-size: 44px;
-    animation: ruotaCenno 1.8s ease-in-out infinite;
-  }
-  #ruota-schermo .ruota-testo {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 26px; letter-spacing: 1px; color: var(--brand);
-  }
-  #ruota-schermo .ruota-sub {
-    font-family: 'Manrope', sans-serif;
-    font-size: 13px; color: rgba(255,255,255,0.55); max-width: 260px;
-  }
+  /* coricato lo schermo e' basso e largo: icona a sinistra, testo a destra */
+  #ruota-schermo { flex-direction: row; gap: 6vw; text-align: left; padding: 5vh 8vw;
+    background-color: #121212; background-image: radial-gradient(ellipse 70% 60% at 20% 50%, rgba(247,204,73,0.12), transparent 70%); }
+  #ruota-schermo .ruota-ico { flex: none; width: 22vh; height: 22vh; min-width: 80px; min-height: 80px; color: var(--brand);
+    display: flex; align-items: center; justify-content: center; border: 2px solid rgba(247,204,73,0.35); border-radius: 28px; background: rgba(247,204,73,0.06); }
+  #ruota-schermo .ruota-ico svg { width: 70%; height: 70%; }
+  #ruota-schermo .ruota-tel { transform-origin: 32px 28px; animation: ruotaTel 2.4s ease-in-out infinite; }
+  #ruota-schermo .ruota-corpo { max-width: 420px; display: flex; flex-direction: column; gap: 1.6vh; }
+  #ruota-schermo .ruota-tag { font: 800 11px 'Manrope', sans-serif; letter-spacing: 2px; text-transform: uppercase; color: var(--brand); }
+  #ruota-schermo .ruota-testo { font: 400 clamp(24px, 8vh, 38px)/1 'Anton', sans-serif; text-transform: uppercase; color: #fff; letter-spacing: .5px; }
+  #ruota-schermo .ruota-testo span { color: var(--brand); }
+  #ruota-schermo .ruota-sub { font: 600 13px/1.45 'Manrope', sans-serif; color: rgba(255,255,255,0.72); max-width: none; }
+  #ruota-schermo .ruota-tip { font: 500 11.5px/1.45 'Manrope', sans-serif; color: rgba(255,255,255,0.55);
+    border-left: 2px solid var(--brand); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 3px; }
+  #ruota-schermo .ruota-tip b { color: #fff; font-weight: 800; }
+  @keyframes ruotaTel { 0%, 15% { transform: rotate(-90deg); } 45%, 100% { transform: rotate(0deg); } }
 
   /* Si accende solo su schermo tattile coricato: la soglia di altezza
      e il tipo di puntatore tengono fuori i monitor. */
@@ -5725,10 +5729,7 @@
     #ruota-schermo { display: flex; }
     html, body { overflow: hidden !important; }
   }
-  @keyframes ruotaCenno {
-    0%, 100% { transform: rotate(0deg); }
-    50%      { transform: rotate(-90deg); }
-  }
+
 
   /* Mentre il tour di benvenuto e' aperto la pagina non si muove:
      le sue posizioni sono calcolate sul viewport e uno scorrimento
@@ -6709,9 +6710,23 @@
 <body>
   <!-- Coperchio mostrato solo se il telefono viene coricato -->
   <div id="ruota-schermo">
-    <div class="ruota-ico">📱</div>
-    <div class="ruota-testo">GIRA IL TELEFONO</div>
-    <div class="ruota-sub">CAMON si usa in verticale.</div>
+    <div class="ruota-ico" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect class="ruota-tel" x="21" y="8" width="22" height="40" rx="5"/>
+        <line class="ruota-tel" x1="29" y1="42" x2="35" y2="42"/>
+        <path d="M50 18a22 22 0 0 1 2 22" stroke-dasharray="3 5"/><polyline points="48 37 52 41 56 36"/>
+      </svg>
+    </div>
+    <div class="ruota-corpo">
+      <div class="ruota-tag">Solo in verticale</div>
+      <div class="ruota-testo">Raddrizza il <span>telefono</span></div>
+      <div class="ruota-sub">CamOn è fatta per stare in verticale: menu, carte e ruota dei giochi si vedono solo così.</div>
+      <div class="ruota-tip">
+        <div><b>Per non farlo girare mentre giochi</b>, blocca la rotazione:</div>
+        <span>iPhone: scorri giù dall'angolo in alto a destra e tocca il lucchetto con la freccia.</span>
+        <span>Android: apri la tendina in alto e spegni “Rotazione automatica”.</span>
+      </div>
+    </div>
   </div>
 
   <div class="pwa-banner" id="pwa-banner">
