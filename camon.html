@@ -6371,7 +6371,31 @@
   .ind-scopri-tag { position: absolute; left: 5%; top: 6%; z-index: 4; font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #111; background: var(--brand); padding: 4px 8px; border-radius: 4px; }
 
   /* ===== EVENTI COME BIGLIETTI ===== */
-  #home-eventi-list, #eventi-list { display: flex; flex-direction: column; gap: 12px; }
+  #home-eventi-list, #eventi-list { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 12px; padding-bottom: 18px; }
+  .ac-ev { position: relative; border-radius: 16px; padding: 9px 9px 30px; cursor: pointer;
+    background: linear-gradient(135deg, #c7c7c7, #8a8a8a 45%, #b5b5b5 70%, #7d7d7d);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 10px 18px rgba(0,0,0,.6); }
+  .ac-marca { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; color: #222; }
+  .ac-luci { display: flex; gap: 4px; }
+  .ac-led { width: 7px; height: 7px; border-radius: 50%; background: #3a1512; box-shadow: inset 0 0 0 1px #000; }
+  .ac-led.r { background: #ff4a3d; box-shadow: 0 0 6px #ff4a3d; animation: ac-lamp 1.2s steps(2) infinite; }
+  .ac-ev.ok .ac-led.r { background: #3a1512; box-shadow: none; animation: none; }
+  .ac-ev.ok .ac-led.v { background: #39ff7a; box-shadow: 0 0 8px #39ff7a; }
+  @keyframes ac-lamp { 50% { opacity: .3; } }
+  .ac-scr { position: relative; aspect-ratio: 3/4; border-radius: 8px; overflow: hidden; background: #000; box-shadow: inset 0 0 0 2px #0a0a0a; }
+  .ac-g { position: absolute; inset: 0; background: #222 center / cover no-repeat; filter: brightness(.85) saturate(.95); transition: filter .3s; }
+  .ac-ev.ok .ac-g { filter: none; }
+  .ac-scr::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.18) 2px 3px), linear-gradient(120deg, rgba(255,255,255,.13), transparent 40%); pointer-events: none; }
+  .ac-top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 4px 6px 10px; font: 700 8px 'Space Mono', monospace; color: #fff; background: linear-gradient(rgba(0,0,0,.65), transparent); }
+  .ac-nome { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 14px 5px 5px; text-align: center; font: 400 15px 'Anton', 'Bebas Neue', sans-serif; letter-spacing: .3px; color: #fff; text-transform: uppercase; line-height: 1; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+  .ac-ok { position: absolute; z-index: 3; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,40,12,.55); font: 700 22px 'Space Mono', monospace; color: #39ff7a; text-shadow: 0 0 10px #39ff7a; opacity: 0; transition: opacity .2s .2s; }
+  .ac-ev.ok .ac-ok { opacity: 1; }
+  .ac-nfc { position: absolute; left: 50%; bottom: 8px; margin-left: -8px; width: 16px; height: 16px; border: 2px solid #333; border-radius: 50%; border-left-color: transparent; border-bottom-color: transparent; transform: rotate(45deg); opacity: .55; }
+  .ac-badge { position: absolute; z-index: 3; left: 50%; bottom: -16px; width: 64%; margin-left: -32%; height: 42px; border-radius: 7px; background: var(--brand); color: #111; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 12px rgba(0,0,0,.55); transform: rotate(-5deg); transition: transform .35s; }
+  .ac-ev.ok .ac-badge { transform: rotate(0) translateY(-8px); }
+  .ac-badge i { width: 11px; height: 9px; border-radius: 2px; background: linear-gradient(135deg, #e9c36a, #a07a2a); }
+  .ac-badge b { font: 400 26px 'Anton', 'Bebas Neue', sans-serif; line-height: 1; }
+  .ac-badge small { font: 800 8px 'Manrope', sans-serif; letter-spacing: 2px; line-height: 1.1; }
   .tk-ev { position: relative; display: flex; height: 108px; border-radius: 10px; overflow: hidden; background: #f2efe6; color: #111; cursor: pointer; -webkit-tap-highlight-color: transparent;
     -webkit-mask: radial-gradient(circle 8px at calc(100% - 64px) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 64px) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
             mask: radial-gradient(circle 8px at calc(100% - 64px) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 64px) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
@@ -10284,13 +10308,13 @@
      prossimo). */
   const MESI_ABBR = ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
   const EVENTI_DATA = [
-    { id: 'beerpong-torneo', day: 14, month: 6, name: 'TORNEO BEER PONG', time: 'Dalle 21:00 · Ingresso libero',        photo: 'scopri/beer-pong.webp',
+    { id: 'beerpong-torneo', tipo: 'Torneo', day: 14, month: 6, name: 'TORNEO BEER PONG', time: 'Dalle 21:00 · Ingresso libero',        photo: 'scopri/beer-pong.webp',
       desc: 'Il nostro torneo settimanale di Beer Pong: si gioca a coppie, bracket a eliminazione diretta, musica alta e tanta gente a fare il tifo attorno al tavolo. Iscriviti gratis dalla scheda del Torneo Beer Pong nelle Offerte — trovi anche i premi in palio per il podio.' },
-    { id: 'erasmus',         day: 20, month: 6, name: 'NOTTE ERASMUS',     time: 'Dalle 22:00 · Drink speciali',          photo: 'evento-notte-erasmus.jpg',
+    { id: 'erasmus', tipo: 'Party',         day: 20, month: 6, name: 'NOTTE ERASMUS',     time: 'Dalle 22:00 · Drink speciali',          photo: 'evento-notte-erasmus.jpg',
       desc: 'Una serata pensata per chi è appena arrivato a Torino con l\'Erasmus: drink a prezzo speciale, musica internazionale e tanta gente nuova da conoscere. Perfetta anche se non conosci ancora nessuno — è proprio il punto della serata.' },
-    { id: 'cocktail-battle', day: 28, month: 6, name: 'COCKTAIL BATTLE',   time: 'Dalle 20:00 · Vinci un mese di drink',  photo: 'scopri/spine.webp',
+    { id: 'cocktail-battle', tipo: 'Sfida', day: 28, month: 6, name: 'COCKTAIL BATTLE',   time: 'Dalle 20:00 · Vinci un mese di drink',  photo: 'scopri/spine.webp',
       desc: 'I nostri bartender si sfidano a colpi di cocktail originali davanti al pubblico: tu assaggi e voti il tuo preferito. Chi vince porta a casa un mese di drink omaggio. Ingresso libero, si può votare più volte durante la serata.' },
-    { id: 'serata-nerd',     day: 4,  month: 7, name: 'SERATA NERD',       time: 'Dalle 20:00 · Un giovedì al mese',      photo: 'evento-serata-nerd.jpg',
+    { id: 'serata-nerd', tipo: 'Live',     day: 4,  month: 7, name: 'SERATA NERD',       time: 'Dalle 20:00 · Un giovedì al mese',      photo: 'evento-serata-nerd.jpg',
       desc: 'Una serata a tema per chi ama videogiochi, anime e cultura pop: tornei ai videogiochi, quiz a tema con la modalità Super Quiz dell\'app, musica synthwave/8-bit. Cosplay ben accetto, nessun obbligo. Si ripete il primo giovedì di ogni mese.' }
   ];
   function eventiNextDate(ev) {
@@ -10307,25 +10331,34 @@
   // completa). Nell'anteprima home resta senza onclick proprio: il tap
   // sulla card lì deve continuare a portare alla lista completa (bubbling
   // fino alla sezione), non aprire subito il dettaglio.
-  /* Ogni serata e' un biglietto: a sinistra la grafica dell'evento intera,
-     al centro giorno/ora e nome, a destra la matrice gialla con la data. */
+  /* Ogni serata e' un terminale d'accesso in acciaio, come nelle fabbriche:
+     lo schermo mostra la grafica dell'evento col nome, sotto e' appoggiato
+     il badge giallo CamOn con la data. Toccandolo il badge si appoggia,
+     la luce passa al verde e si apre la scheda. */
   const GIORNI_CORTI = ['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO'];
   function eventCardHTML(ev, clickable) {
-    const click = clickable ? ' onclick="openEventDetail(\'' + ev.id + '\')"' : '';
+    const click = clickable ? ' onclick="eventoTimbra(this, \'' + ev.id + '\')"' : '';
     const next = eventiNextDate(ev);
     const parti = String(ev.time || '').split(' · ');
     const ora = (parti[0] || '').replace(/^Dalle\s*/i, '');
-    return '<div class="tk-ev"' + click + '>'
-      +   '<div class="tk-foto" style="background-image:url(\'' + ev.photo + '\')"></div>'
-      +   '<div class="tk-info"><small>' + GIORNI_CORTI[next.getDay()] + (ora ? ' · ' + ora : '') + '</small>'
-      +     '<b>' + ev.name + '</b><span>' + (parti[1] || '') + '</span></div>'
-      +   '<div class="tk-matrice">' + String(ev.day).padStart(2, '0') + '<small>' + MESI_ABBR[ev.month - 1] + '</small></div>'
+    return '<div class="ac-ev"' + click + '>'
+      +   '<div class="ac-marca"><span>CAMON ACCESS</span><span class="ac-luci"><i class="ac-led r"></i><i class="ac-led v"></i></span></div>'
+      +   '<div class="ac-scr"><i class="ac-g" style="background-image:url(\'' + ev.photo + '\')"></i>'
+      +     '<div class="ac-top"><span>' + String(ev.tipo || 'Evento').toUpperCase() + '</span><span>' + ora + '</span></div>'
+      +     '<span class="ac-nome">' + ev.name + '</span><span class="ac-ok">OK ✓</span></div>'
+      +   '<i class="ac-nfc"></i>'
+      +   '<div class="ac-badge"><i></i><b>' + String(ev.day).padStart(2, '0') + '</b><small>' + MESI_ABBR[ev.month - 1] + '<br>' + GIORNI_CORTI[next.getDay()].slice(0, 3) + '</small></div>'
       + '</div>';
+  }
+  function eventoTimbra(el, id) {
+    el.classList.add('ok');
+    if (navigator.vibrate) navigator.vibrate(30);
+    setTimeout(function () { openEventDetail(id); el.classList.remove('ok'); }, 550);
   }
   function renderHomeEventi() {
     const el = document.getElementById('home-eventi-list');
     if (!el) return;
-    el.innerHTML = eventiOrdinati().slice(0, 3).map(function (ev) { return eventCardHTML(ev, false); }).join('');
+    el.innerHTML = eventiOrdinati().slice(0, 4).map(function (ev) { return eventCardHTML(ev, false); }).join('');
   }
   function renderEventiPage() {
     const el = document.getElementById('eventi-list');
