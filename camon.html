@@ -6505,11 +6505,11 @@
   #home-offerta-oggi { padding: 0 20px; }
   .oggi-ed { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 26px 0 6px; padding: 14px 0 16px; background: none; border: 0; border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); color: #fff; text-align: left; cursor: pointer; }
   .oe-sx { display: flex; flex-direction: column; min-width: 0; }
-  .oe-sx small { font: 700 11px 'Manrope', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; color: #F7CC49; }
-  .oe-sx b { font: 400 30px/1 'Anton', sans-serif; letter-spacing: .4px; text-transform: uppercase; margin-top: 8px; }
-  .oe-sx em { font: 500 14px 'Manrope', sans-serif; font-style: normal; color: #9c9c9c; margin-top: 6px; }
+  .oe-sx b { font: 400 44px/0.9 'Anton', sans-serif; letter-spacing: .5px; text-transform: uppercase; }
+  .oe-sx small { font: 700 12px 'Manrope', sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: #F7CC49; margin-top: 10px; }
+  .oe-sx em { font: 500 14px 'Manrope', sans-serif; font-style: normal; color: #9c9c9c; margin-top: 4px; }
   .oe-dx { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; }
-  .oe-prezzo { font: 400 58px/0.85 'Anton', sans-serif; color: #F7CC49; display: flex; align-items: flex-start; }
+  .oe-prezzo { font: 400 64px/0.85 'Anton', sans-serif; color: #F7CC49; display: flex; align-items: flex-start; }
   .oe-prezzo i { font: 400 22px/1 'Anton', sans-serif; font-style: normal; margin: 4px 3px 0 0; }
   .oe-vai { font: 600 12px 'Manrope', sans-serif; color: #cfcfcf; margin-top: 10px; white-space: nowrap; }
   /* foto degli eventi: stesso riquadro anche con immagini trasparenti o piccole */
@@ -10531,7 +10531,7 @@
     if (martedi && (h >= 20 || !o)) o = { k: 'Stasera · dalle 21', t: 'Torneo Beer Pong', d: 'Iscrizione gratuita', n: '0', u: '€' };
     /* striscia editoriale: solo tipografia, filetti sottili, prezzo protagonista */
     el.innerHTML = o ? '<button class="oggi-ed" onclick="goTo(\'offerte\')">'
-      + '<span class="oe-sx"><small>' + o.k + '</small><b>' + o.t + '</b><em>' + o.d + '</em></span>'
+      + '<span class="oe-sx"><b>Offerte</b><small>' + o.t + ' · ' + o.k.replace(/^(Oggi|Adesso|Stasera) · /, '') + '</small><em>' + o.d + '</em></span>'
       + '<span class="oe-dx"><span class="oe-prezzo"><i>' + o.u + '</i>' + o.n + '</span><span class="oe-vai">Tutte le offerte →</span></span>'
       + '</button>' : '';
   }
