@@ -409,7 +409,7 @@
       if (diretto === true) { intro.classList.add('via'); setTimeout(chiudiIntro, 1000); return; }
       chiudiIntro();
     }
-    function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); if (viewer) { try { viewer.destroy(); } catch (e) {} viewer = null; } }
+    function chiudiIntro() { intro.remove(); if (mappa) mappa.remove(); if (viewer && viewer.destroy) { try { viewer.destroy(); } catch (e) {} } viewer = null; }
     document.getElementById('salta').onclick = function () { fine(true); };
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { fine(true); return; }
     var scadenza = setTimeout(function () { fine(true); }, 15000);
@@ -586,8 +586,56 @@
       };
       document.head.appendChild(js);
     }
-    /* il volo 3D di Google era troppo pesante sul telefono: per ora si vola sulla foto satellitare */
-    introPiatta();
+    /* volo registrato: un video fatto fotogramma per fotogramma con le foto alla massima nitidezza.
+       Segnaposto e riferimenti sono etichette vere sopra il video, spostate con le posizioni
+       salvate in volo.json; la facciata arriva con lo stesso passaggio di prima. */
+    function introVideo(ripiego) {
+      var box = document.getElementById('mappa'), etich = null, dati = null, partito = false;
+      var v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+      function no() { if (partito || fatto) return; partito = true; v.remove(); if (etich) etich.remove(); ripiego(); }
+      var tempo = setTimeout(no, 6000);
+      fetch('scopri/volo.json').then(function (r) { return r.json(); }).then(function (j) {
+        dati = j; v.src = 'scopri/volo.mp4'; box.appendChild(v);
+        v.play().catch(no);
+      }).catch(no);
+      v.onerror = no;
+      v.onended = function () { fine(true); };
+      v.onplaying = function () {
+        if (partito || fatto) return; partito = true; clearTimeout(tempo);
+        clearTimeout(scadenza); scadenza = setTimeout(function () { fine(true); }, 14000);
+        etich = document.createElement('div'); etich.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden';
+        intro.appendChild(etich);
+        function crea(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; d.style.cssText = 'position:absolute;left:0;top:0;opacity:0;will-change:transform'; etich.appendChild(d); return d; }
+        var voci = [{ k: 'CamOn', el: crea('pin-camon', '<b>CamOn</b><i></i>'), su: false }].concat(RIFERIMENTI.map(function (r) {
+          return { k: r[0], el: crea('rif', r[0] + ' <small>' + r[1] + '</small>'), su: r[3] === 'top' };
+        }));
+        viewer = { finto: true };       /* cosi zoomOra legge la quota del video */
+        setTimeout(function () { nome('Quartiere', '<span>Vanchiglia</span>'); }, 1500);
+        setTimeout(function () { nome('Ci trovi in', 'Via Catania <span>4</span>'); }, 4300);
+        function passo() {
+          if (fatto) return;
+          var F = dati.fotogrammi, i = Math.min(F.length - 1, Math.max(0, Math.round(v.currentTime * dati.fps))), f = F[i];
+          var b = intro.getBoundingClientRect(), sc = Math.max(b.width / dati.w, b.height / dati.h);
+          var dx = (b.width - dati.w * sc) / 2, dy = (b.height - dati.h * sc) / 2;
+          zVolo = f.z;
+          var oR = cl((f.z - 12.6) / 0.8) * (1 - cl((f.z - 16.2) / 0.8)), oP = 1 - cl((f.z - 17.2) / 1);
+          voci.forEach(function (o) {
+            var q = f[o.k], op = o.k === 'CamOn' ? oP : oR;
+            if (!q || op <= 0.01) { o.el.style.opacity = 0; return; }
+            o.el.style.opacity = op;
+            var x = dx + q[0] * sc, y = dy + q[1] * sc;
+            o.el.style.transform = 'translate(' + Math.round(x - o.el.offsetWidth / 2) + 'px,' + Math.round(o.su ? y + 6 : y - o.el.offsetHeight) + 'px)';
+          });
+          disegna();
+          if (v.ended) { fine(true); return; }   /* il video finisce gia' davanti al locale: dissolvenza morbida sulla pagina */
+          requestAnimationFrame(passo);
+        }
+        requestAnimationFrame(passo);
+      };
+    }
+    introVideo(introPiatta);
   })();
 </script>
 </body>
