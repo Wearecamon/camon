@@ -4455,6 +4455,10 @@
     background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0));
     pointer-events: none;
   }
+  /* carta: niente riflesso a rettangolo (si sommava al bagliore largo 240px e
+     lasciava una toppa chiara con i bordi netti), solo un alone giallo morbido */
+  .wallet-card::after { left: auto; top: -60%; right: -30%; width: 75%; height: auto; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(247,204,73,0.16), rgba(247,204,73,0) 68%); }
 
   /* ============================================================
      MENU — redesign "secret menu"
