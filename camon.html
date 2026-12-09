@@ -6437,13 +6437,16 @@
   .tk-strappo small { grid-row: 2; font: 700 9px 'Space Mono', monospace; text-transform: uppercase; }
   .tk-strappo i { grid-row: span 2; grid-column: 2; width: 86px; height: 30px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 5px, transparent 5px 8px); }
 
-  /* ===== BOLLINI E BANNER: col banner "Aggiungi alla home" aperto i bollini gli stanno sopra ===== */
-  /* col banner aperto i bollini salgono sopra di lui invece di coprirlo */
-  .card-fab-wrap, .story-fab-wrap { transition: opacity .2s, transform .2s, margin .3s; }
-  body:has(.pwa-banner.show) .card-fab-wrap,
-  body:has(.pwa-banner.show) .story-fab-wrap { margin-bottom: 72px; }
-  /* in fondo a home ed eventi resta spazio libero sotto l ultimo contenuto */
-  #page-home .scroll-area, #page-eventi .scroll-area { padding-bottom: calc(172px + var(--safe-bottom)) !important; }
+  /* ===== niente bollini fluttuanti: la carta sta in Profilo/Carta, il free shot nelle offerte ===== */
+  .card-fab-wrap, .story-fab-wrap { display: none !important; }
+  /* selettore Profilo | Carta in cima alle due pagine */
+  .pc-switch { position: relative; z-index: 40; flex-shrink: 0; display: flex; gap: 4px; width: 72%; max-width: 300px; margin: calc(var(--safe-top) + 10px) auto 6px; padding: 4px; border-radius: 999px; background: #1a1a1a; border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .pc-switch button { flex: 1; border: 0; border-radius: 999px; padding: 10px 0; background: transparent; color: rgba(255,255,255,.62); font: 800 12px/1 'Manrope', sans-serif; letter-spacing: 1.6px; text-transform: uppercase; cursor: pointer; }
+  .pc-switch button.on { background: #F7CC49; color: #111; box-shadow: 0 2px 8px rgba(247,204,73,.25); }
+  #nav-profile .nav-label { white-space: nowrap; letter-spacing: 0; }
+  /* offerte in home: lettori di badge 2x2 */
+  #home-offerte-list .ac-badge b { font-size: 21px; letter-spacing: 0; }
+  #home-offerte-list { display: grid; grid-template-columns: 1fr 1fr; gap: 50px 12px; padding: 4px 0 40px; }
 
   /* home: un solo terminale, in orizzontale */
   #home-eventi-list { grid-template-columns: 1fr; padding-bottom: 44px; }
@@ -6711,65 +6714,6 @@
       </section>
 
 
-      <!-- Offerte -->
-      <div class="offers-section" onclick="goTo('offerte')" style="cursor:pointer">
-        <div class="offers-header">
-          <div class="offers-title">Offerte</div>
-          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--brand);">Vedi tutte ›</span>
-        </div>
-        <div class="offers-scroll-wrap">
-        <div class="offers-scroll offers-auto-scroll">
-
-          <div class="offer-card">
-            <div class="offer-card-top has-photo" style="background-image:url('happy-hour-bg.png')">
-              <div class="offer-badge">HAPPY HOUR</div>
-              <div class="offer-emoji">🍺</div>
-            </div>
-            <div class="offer-card-body">
-              <div class="offer-name">Birre e Spritz a €3</div>
-              <div class="offer-desc">Birre alla spina e Spritz a prezzo fisso, ogni giorno.</div>
-              <div class="offer-meta">18:00 – 20:00</div>
-            </div>
-          </div>
-
-          <div class="offer-card">
-            <div class="offer-card-top has-photo" style="background-image:url('beerpong2-bg.png')">
-              <div class="offer-badge">OGNI MARTEDÌ</div>
-              <div class="offer-emoji">🏆</div>
-            </div>
-            <div class="offer-card-body">
-              <div class="offer-name">Torneo Beer Pong</div>
-              <div class="offer-desc">Iscriviti gratis, gioca con chi vuoi. Premi per i vincitori.</div>
-              <div class="offer-meta">Dalle 21:00 · Ingresso libero</div>
-            </div>
-          </div>
-
-          <div class="offer-card">
-            <div class="offer-card-top has-photo" style="background-image:url('sconto-profilo-bg.png')">
-              <div class="offer-badge">PROFILO</div>
-              <div class="offer-emoji">👤</div>
-            </div>
-            <div class="offer-card-body">
-              <div class="offer-name">Sconto Profilo</div>
-              <div class="offer-desc">Completa il profilo e ottieni il 10% sulla prima ricarica.</div>
-              <div class="offer-meta">Solo utenti registrati</div>
-            </div>
-          </div>
-
-        </div><!-- end track (will be duplicated by JS) -->
-        </div><!-- end wrap -->
-      </div>
-
-      <!-- Prossimi eventi: solo i 3 più vicini da oggi, il resto sta
-           nella pagina dedicata (stesso pattern delle Offerte). -->
-      <section class="section-block" onclick="goTo('eventi')" style="cursor:pointer">
-        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
-          <div class="section-eyebrow" style="margin-bottom:0">Prossimo evento</div>
-          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--brand);">Vedi tutti ›</span>
-        </div>
-        <div id="home-eventi-list"></div>
-      </section>
-
       <!-- Come funziona -->
       <div class="hiw-section">
         <div class="hiw-title">Come funziona</div>
@@ -6832,6 +6776,26 @@
           </div>
         </div>
       </div>
+
+      <!-- Eventi: le serate scorrono sul nastro, ogni scatola apre la sua scheda -->
+      <div class="offers-section" onclick="goTo('eventi')" style="cursor:pointer">
+        <div class="offers-header">
+          <div class="offers-title">Prossimi eventi</div>
+          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--brand);">Vedi tutti ›</span>
+        </div>
+        <div class="offers-scroll-wrap">
+        <div class="offers-scroll offers-auto-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Offerte: lettori di badge, la tessera rientra nella fessura e apre l offerta -->
+      <section class="section-block" onclick="goTo('offerte')" style="cursor:pointer">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
+          <div class="section-eyebrow" style="margin-bottom:0">Offerte</div>
+          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--brand);">Vedi tutte ›</span>
+        </div>
+        <div id="home-offerte-list"></div>
+      </section>
 
       <!-- Info locale -->
       <!-- Info locale -->
@@ -6933,6 +6897,18 @@
           </div>
         </div>
         <button class="offer-cta-btn beerpong-cta" onclick="event.stopPropagation();beerpongIscriviti()">Iscriviti al torneo</button>
+      </div>
+
+      <div class="offer-full-card" onclick="goTo('story')" style="cursor:pointer">
+        <div class="offer-full-top has-photo" style="background-image:url('shotquest-bg.png')">
+          <div class="offer-badge">FREE SHOT</div>
+          <div class="offer-full-emoji">🥃</div>
+        </div>
+        <div class="offer-full-body">
+          <div class="offer-name">Uno shot gratis</div>
+          <div class="offer-full-desc">Tagga CamOn nella tua storia Instagram dal locale e lo shot lo offriamo noi.</div>
+        </div>
+        <button class="offer-cta-btn" onclick="event.stopPropagation();goTo('story')">Fai la storia</button>
       </div>
 
       <div class="offer-full-card" onclick="openOfferDetail('sconto-profilo')" style="cursor:pointer">
@@ -7914,6 +7890,7 @@
   </div>
 
   <div class="page" id="page-profile">
+    <div class="pc-switch" role="tablist"><button class="on" role="tab" aria-selected="true">Profilo</button><button role="tab" onclick="goTo('carta')">Carta</button></div>
 
     <!-- INGRESSO: nessun account ancora -->
     <div id="prof-empty-section" class="prof-empty">
@@ -8202,6 +8179,7 @@
        CARTA / WALLET PAGE
   ============================ -->
   <div class="page" id="page-carta">
+    <div class="pc-switch" role="tablist"><button role="tab" onclick="goTo('profile')">Profilo</button><button class="on" role="tab" aria-selected="true">Carta</button></div>
     <div class="gd-header">
       <button class="back-btn" onclick="goTo('menu')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
       <div class="gd-title">LA TUA <span>CARTA</span></div>
@@ -10225,7 +10203,7 @@
     </button>
     <button class="nav-btn" id="nav-profile" onclick="goTo('profile')">
       <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span class="nav-label">Profilo</span>
+      <span class="nav-label">Profilo/Carta</span>
     </button>
   </nav>
 <script>
@@ -10394,6 +10372,33 @@
     if (navigator.vibrate) navigator.vibrate(30);
     setTimeout(function () { openEventDetail(id); el.classList.remove('ok'); }, 550);
   }
+  /* Offerte in home: ogni offerta e' un lettore di badge, come erano gli eventi */
+  const OFFERTE_HOME = [
+    { k: 'happy-hour',     tipo: 'HAPPY HOUR',   ora: '18–20',  nome: 'BIRRE E SPRITZ A €3', foto: 'happy-hour-bg.png',     b: '€3',  s: 'OGNI<br>GIORNO' },
+    { k: 'beerpong',       tipo: 'MARTEDÌ',      ora: '21:00',  nome: 'TORNEO BEER PONG',    foto: 'beerpong2-bg.png',      b: 'MAR', s: 'DALLE<br>21:00' },
+    { k: 'shot',           tipo: 'FREE SHOT',    ora: 'STORIA', nome: 'UNO SHOT GRATIS',     foto: 'shotquest-bg.png',      b: '1',   s: 'SHOT<br>GRATIS' },
+    { k: 'sconto-profilo', tipo: 'PROFILO',      ora: '−10%',   nome: 'SCONTO PROFILO',      foto: 'sconto-profilo-bg.png', b: '10%', s: 'PRIMA<br>RICAR.' }
+  ];
+  function offertaCardHTML(o) {
+    return '<div class="ac-ev" onclick="event.stopPropagation(); offertaTimbra(this, \'' + o.k + '\')">'
+      +   '<i class="ac-vite a"></i><i class="ac-vite b"></i><i class="ac-vite c"></i><i class="ac-vite d"></i>'
+      +   '<div class="ac-marca"><span class="ac-targa">OFFERTE</span><span class="ac-luci"><i class="ac-led r"></i><i class="ac-led v"></i></span></div>'
+      +   '<div class="ac-cornice"><div class="ac-scr"><i class="ac-g" style="background-image:url(\'' + o.foto + '\')"></i>'
+      +     '<div class="ac-top"><span class="ac-tipo">' + o.tipo + '</span><span>' + o.ora + '</span></div>'
+      +     '<span class="ac-nome">' + o.nome + '</span><span class="ac-ok">OK ✓</span></div></div>'
+      +   '<div class="ac-slot"><i class="ac-fessura"></i></div>'
+      +   '<div class="ac-badge"><span class="ac-logo">CAMON</span><b>' + o.b + '</b><small>' + o.s + '</small></div>'
+      + '</div>';
+  }
+  function offertaTimbra(el, k) {
+    el.classList.add('ok');
+    if (navigator.vibrate) navigator.vibrate(30);
+    setTimeout(function () { if (k === 'shot') goTo('story'); else openOfferDetail(k); el.classList.remove('ok'); }, 550);
+  }
+  (function () {
+    const el = document.getElementById('home-offerte-list');
+    if (el) el.innerHTML = OFFERTE_HOME.map(offertaCardHTML).join('');
+  })();
   function renderHomeEventi() {
     const el = document.getElementById('home-eventi-list');
     if (!el) return;
@@ -18987,7 +18992,8 @@
        dettaglio (offerta/evento) non ha un tab suo: si arriva da posti
        diversi, quindi si lascia acceso qualunque tab lo fosse già. */
     if (page !== 'detail') {
-      var nav = (page === 'carta' || page === 'offerte') ? 'menu'
+      var nav = (page === 'carta') ? 'profile'
+              : (page === 'offerte') ? 'menu'
               : (page === 'eventi') ? 'home'
               : (page.indexOf('info-') === 0) ? 'home'
               : (typeof gamePages !== 'undefined' && gamePages.indexOf(page) >= 0) ? 'games'
@@ -19706,9 +19712,9 @@
       pos: 'top'
     },
     {
-      selector: '#card-fab',
-      title: 'La tua carta',
-      text: 'Ricarica la tessera e paga le spine self-service. La trovi sempre qui, in ogni pagina.',
+      selector: '#nav-profile',
+      title: 'Profilo e carta',
+      text: 'Qui trovi il tuo profilo e la carta: ricarica la tessera e paga le spine self-service.',
       pos: 'top'
     },
     {
@@ -20967,7 +20973,8 @@
    e al passaggio sotto il portale vengono letti e timbrati "Approvata". */
 (function () {
   var track = document.querySelector("#page-home .offers-auto-scroll");
-  if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!track) return;
+  var fermo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var wrap = track.parentNode;
   function barre(seme) {
     var x = 0, st = [], s = seme * 9301 + 49297;
@@ -20980,23 +20987,23 @@
   function esc(t) { var d = document.createElement("div"); d.textContent = t || ""; return d.innerHTML; }
   var FRECCE = '<svg viewBox="0 0 16 16"><g fill="none" stroke="#1c140a" stroke-width="1.6"><path d="M4 14V3M1.5 5.5 4 3l2.5 2.5M12 14V3M9.5 5.5 12 3l2.5 2.5"/><path d="M1 15h14"/></g></svg>';
   var VETRO = '<svg viewBox="0 0 16 16"><g fill="none" stroke="#1c140a" stroke-width="1.6"><path d="M4 1.5h8l-1 7a3 3 0 0 1-6 0z"/><path d="M8 11.5V15M5.5 15h5"/></g></svg>';
-  var schede = Array.prototype.slice.call(track.querySelectorAll(".offer-card"));
-  var n = schede.length / 2; if (!n) return;
+  var evs = (typeof eventiOrdinati === "function") ? eventiOrdinati() : [];
+  var n = evs.length; if (!n) return;
   var html = "";
-  schede.forEach(function (c, i) {
-    var q = function (s) { var e = c.querySelector(s); return e ? e.textContent.trim() : ""; };
-    var top = c.querySelector(".offer-card-top"), img = top ? top.style.backgroundImage : "";
-    var foto = img && img !== "none" ? '<div class="foto" style="background-image:' + img.replace(/"/g, "'") + '"></div>' : '<div class="foto vuota">FOTO</div>';
-    html += '<div class="ind-scatola"><div class="scotch"><span>CAMON</span></div>' + foto +
-      '<div class="nome">' + esc(q(".offer-name")) + '</div>' +
-      '<div class="label"><i>' + esc(q(".offer-badge")) + '</i><b>' + esc(q(".offer-meta")) + '</b><div class="codice" style="' + barre((i % n) + 11) + '"></div></div>' +
-      '<span class="timbro">Approvata</span></div>';
+  evs.concat(evs).forEach(function (ev, i) {
+    var ora = String(ev.time || "").split(" · ")[0].replace(/^Dalle\s*/i, "");
+    html += '<div class="ind-scatola" onclick="event.stopPropagation(); openEventDetail(\'' + ev.id + '\')"><div class="scotch"><span>CAMON</span></div>' +
+      '<div class="foto" style="background-image:url(\'' + ev.photo + '\')"></div>' +
+      '<div class="nome">' + esc(ev.name) + '</div>' +
+      '<div class="label"><i>' + esc(String(ev.tipo || "Evento").toUpperCase()) + '</i><b>' + ev.day + ' ' + MESI_ABBR[ev.month - 1] + ' · ' + esc(ora) + '</b><div class="codice" style="' + barre((i % n) + 11) + '"></div></div>' +
+      '<span class="timbro">Confermato</span></div>';
   });
   track.innerHTML = html;
+  if (fermo) return;
   track.classList.add("ind-catena");
   wrap.classList.add("ind-linea");
   wrap.insertAdjacentHTML("beforeend", '<div class="ind-nastro-tr" aria-hidden="true"></div><div class="ind-rulli" aria-hidden="true"></div>' +
-    '<div class="ind-portale" aria-hidden="true"><div class="trave"><i class="spia"></i><span class="scritta">Controllo offerte</span></div><i class="colonna sx"></i><i class="colonna dx"></i><div class="laser"></div></div>');
+    '<div class="ind-portale" aria-hidden="true"><div class="trave"><i class="spia"></i><span class="scritta">Ingresso serate</span></div><i class="colonna sx"></i><i class="colonna dx"></i><div class="laser"></div></div>');
   var nastro = wrap.querySelector(".ind-nastro-tr"), rulliBox = wrap.querySelector(".ind-rulli"), portale = wrap.querySelector(".ind-portale"), laser = portale.querySelector(".laser");
   for (var r = 0; r < 18; r++) rulliBox.insertAdjacentHTML("beforeend", '<i class="ind-rullo"></i>');
   var rulli = rulliBox.children, P = track.children;
