@@ -434,19 +434,10 @@
       mappa.on('move', disegna);
       mappa.on('load', function () {
         try {
-          mappa.loadImage('scopri/facciata-tex.png').then(function (r) {
-            mappa.addImage('facciata-tex', r.data);
-            mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-pattern', 'facciata-tex');
-          }).catch(function () {});
-          mappa.addLayer({ id: 'palazzi-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-            paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
-          mappa.addLayer({ id: 'tetti-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-            paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 12], 0, '#8d5d47', 20, '#9a6a52', 40, '#7e6f66'],
-              'fill-extrusion-base': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-height': ['+', ['coalesce', ['get', 'render_height'], 12], 0.6], 'fill-extrusion-opacity': 1 } });
           /* foto satellitare: entra piano piano scendendo, dalla citta disegnata alla citta vera */
-          var strati = mappa.getStyle().layers.filter(function (l) { return l.id !== 'palazzi-3d' && l.id !== 'tetti-3d'; }), ultimo = -1;
+          var strati = mappa.getStyle().layers, ultimo = -1;
           strati.forEach(function (l, n) { if (l.type !== 'symbol') ultimo = n; });
-          var primaScritta = strati[ultimo + 1] ? strati[ultimo + 1].id : 'palazzi-3d';   /* sopra strade e palazzi disegnati, sotto i nomi */
+          var primaScritta = strati[ultimo + 1] ? strati[ultimo + 1].id : undefined;   /* sopra le strade, sotto i nomi: niente palazzi disegnati, solo la foto vera */
           mappa.addSource('satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 });
           mappa.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-contrast': 0.12, 'raster-saturation': 0.08, 'raster-brightness-max': 0.95 } }, primaScritta);
         } catch (e) {}
@@ -461,9 +452,6 @@
           var f = ease(cl((mappa.getZoom() - 12.6) / 1.5));
           try {
             mappa.setPaintProperty('satellite', 'raster-opacity', f);
-            /* negli ultimi metri i palazzi davanti coprirebbero il locale: sfumano mentre arriva la facciata */
-            var op = 1 - ease(cl((mappa.getZoom() - 18.0) / 0.7));
-            mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', op); mappa.setPaintProperty('tetti-3d', 'fill-extrusion-opacity', op);
           } catch (e) {}
         }
         mappa.on('move', realismo); realismo();
@@ -487,7 +475,7 @@
             var u = (S0 - Math.pow(2, -z)) / (S0 - S1);
             var k = sm((t - 0.4) / 0.6), px = off[0] * k, py = off[1] * k;
             mappa.jumpTo({ center: [A.lng + (FRONTE[0] - A.lng) * u, A.lat + (FRONTE[1] - A.lat) * u], zoom: z,
-              pitch: 60 * sm((t - 0.08) / 0.82), bearing: VERSO * sm((t - 0.05) / 0.85),
+              pitch: 45 * sm((t - 0.08) / 0.82), bearing: VERSO * sm((t - 0.05) / 0.85),
               padding: { left: Math.max(0, 2 * px), right: Math.max(0, -2 * px), top: Math.max(0, 2 * py), bottom: Math.max(0, -2 * py) } });
             if (t < 1) requestAnimationFrame(passo); else { disegna(); fine(); }
           }
