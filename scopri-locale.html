@@ -138,7 +138,8 @@
   .crediti { position: absolute; left: 3%; bottom: 6px; z-index: 2; font-size: 9px; color: rgba(255,255,255,.45); pointer-events: none; }
   .pin-camon { display: flex; flex-direction: column; align-items: center; }
   .pin-camon b { font: 400 16px 'Anton', sans-serif; color: #111; background: var(--brand); padding: 5px 10px 4px; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.6); letter-spacing: .5px; }
-  .pin-camon i { width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; background: var(--brand); border: 2px solid #111; animation: pulsa 1.8s ease-out infinite; }
+  .pin-camon::after { content: ""; order: 2; width: 2px; height: 22px; background: linear-gradient(var(--brand), rgba(247,204,73,.4)); }
+  .pin-camon i { order: 3; width: 14px; height: 14px; margin: 0 0 -7px; border-radius: 50%; background: var(--brand); border: 2px solid #111; animation: pulsa 1.8s ease-out infinite; }
   .rif { display: flex; align-items: center; gap: 6px; font: 800 11px 'Manrope', sans-serif; color: #fff; background: rgba(12,12,12,.88); border: 1px solid rgba(247,204,73,.45); padding: 5px 8px; border-radius: 9px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.5); transition: opacity .3s; }
   .rif::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; flex-shrink: 0; }
   .rif small { font: 800 10px 'Manrope', sans-serif; color: var(--brand); }
@@ -378,7 +379,7 @@
     var FRONTE = [7.694479, 45.074910];            /* meta del lato che da su via Catania */
     var VERSO = 148;
     /* punti che uno studente riconosce subito, con i minuti a piedi dal locale */
-    var RIFERIMENTI = RIF_ZONA;                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
+    var RIFERIMENTI = RIF_ZONA.filter(function (r) { return ['Le Panche', 'Campus Einaudi', 'Mole Antonelliana'].indexOf(r[0]) >= 0; });                                 /* dalla strada verso il locale (via Catania corre a 58 gradi) */
     var Z_FINE = 19.6, Z_NITIDO = 18.4;              /* zoom finale; da quando l edificio comincia a diventare la foto */
     var fac = document.createElement('div');
     fac.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;opacity:0;background:url(scopri/facciata.webp) 0 0/100% 100%;transform-origin:50% 100%;will-change:transform,opacity,filter';
@@ -434,7 +435,7 @@
       mappa.on('load', function () {
         try {
           mappa.addLayer({ id: 'palazzi-3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
-            paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .9 } });
+            paint: { 'fill-extrusion-color': '#2b2b2b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .92, 'fill-extrusion-vertical-gradient': true } });
           /* foto satellitare: entra piano piano scendendo, dalla citta disegnata alla citta vera */
           var strati = mappa.getStyle().layers.filter(function (l) { return l.id !== 'palazzi-3d'; }), ultimo = -1;
           strati.forEach(function (l, n) { if (l.type !== 'symbol') ultimo = n; });
@@ -442,14 +443,26 @@
           mappa.addSource('satellite', { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 });
           mappa.addLayer({ id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-contrast': 0.12, 'raster-saturation': 0.08, 'raster-brightness-max': 0.95 } }, primaScritta);
         } catch (e) {}
-        var el = pinCamon(mappa, -40);
+        var el = pinCamon(mappa, 0);
         mappa.on('move', function () { el.style.opacity = 1 - cl((mappa.getZoom() - 17.2) / 1); });
         var rif = RIFERIMENTI.map(function (r) { return etichettaRif(mappa, r); });
         function vediRif() { var z = mappa.getZoom(), o = cl((z - 12.6) / 0.8) * (1 - cl((z - 16.2) / 0.8)); rif.forEach(function (d) { d.style.opacity = o; }); }
         mappa.on('move', vediRif); vediRif();
+        var ultimoF = -1;
+        function mix(a, b, f) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(',') + ')'; }
         function realismo() {
           var f = ease(cl((mappa.getZoom() - 12.6) / 1.5));
-          try { mappa.setPaintProperty('satellite', 'raster-opacity', f); mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', 0.9 * (1 - f)); } catch (e) {}
+          try {
+            mappa.setPaintProperty('satellite', 'raster-opacity', f);
+            /* negli ultimi metri i palazzi davanti coprirebbero il locale: sfumano mentre arriva la facciata */
+            mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-opacity', 0.92 * (1 - ease(cl((mappa.getZoom() - 18.0) / 0.7))));
+            if (Math.abs(f - ultimoF) > 0.02 || (f === 1 && ultimoF !== 1)) {
+              ultimoF = f;
+              /* facciate color pietra e intonaco di Torino, piu chiare in alto; variano con l altezza */
+              mappa.setPaintProperty('palazzi-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 12],
+                0, mix([43, 43, 43], [176, 160, 136], f), 15, mix([43, 43, 43], [201, 182, 150], f), 30, mix([43, 43, 43], [222, 208, 184], f)]);
+            }
+          } catch (e) {}
         }
         mappa.on('move', realismo); realismo();
         setTimeout(function () {
@@ -472,7 +485,7 @@
             var u = (S0 - Math.pow(2, -z)) / (S0 - S1);
             var k = sm((t - 0.4) / 0.6), px = off[0] * k, py = off[1] * k;
             mappa.jumpTo({ center: [A.lng + (FRONTE[0] - A.lng) * u, A.lat + (FRONTE[1] - A.lat) * u], zoom: z,
-              pitch: 56 * sm((t - 0.08) / 0.82), bearing: VERSO * sm((t - 0.05) / 0.85),
+              pitch: 60 * sm((t - 0.08) / 0.82), bearing: VERSO * sm((t - 0.05) / 0.85),
               padding: { left: Math.max(0, 2 * px), right: Math.max(0, -2 * px), top: Math.max(0, 2 * py), bottom: Math.max(0, -2 * py) } });
             if (t < 1) requestAnimationFrame(passo); else { disegna(); fine(); }
           }
