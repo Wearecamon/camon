@@ -6444,6 +6444,16 @@
   body:has(.pwa-banner.show) .story-fab-wrap { margin-bottom: 72px; }
   /* in fondo a home ed eventi resta spazio libero sotto l ultimo contenuto */
   #page-home .scroll-area, #page-eventi .scroll-area { padding-bottom: calc(172px + var(--safe-bottom)) !important; }
+
+  /* home: un solo terminale, in orizzontale */
+  #home-eventi-list { grid-template-columns: 1fr; padding-bottom: 44px; }
+  #home-eventi-list .ac-ev { padding: 10px 10px 32px; }
+  #home-eventi-list .ac-scr { aspect-ratio: 16 / 9; }
+  #home-eventi-list .ac-nome { font-size: 24px; padding: 30px 10px 10px; }
+  #home-eventi-list .ac-top { font-size: 10px; padding: 8px 9px 16px; }
+  #home-eventi-list .ac-slot { left: 28%; right: 28%; }
+  #home-eventi-list .ac-badge { width: 34%; margin-left: -17%; height: 56px; }
+  #home-eventi-list .ac-badge b { font-size: 30px; }
 </style>
 </head>
 <body>
@@ -6754,8 +6764,8 @@
            nella pagina dedicata (stesso pattern delle Offerte). -->
       <section class="section-block" onclick="goTo('eventi')" style="cursor:pointer">
         <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
-          <div class="section-eyebrow" style="margin-bottom:0">Prossimi eventi</div>
-          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--brand);">Vedi tutte ›</span>
+          <div class="section-eyebrow" style="margin-bottom:0">Prossimo evento</div>
+          <span style="font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--brand);">Vedi tutti ›</span>
         </div>
         <div id="home-eventi-list"></div>
       </section>
@@ -10365,7 +10375,7 @@
      la luce passa al verde e si apre la scheda. */
   const GIORNI_CORTI = ['DOMENICA','LUNEDÌ','MARTEDÌ','MERCOLEDÌ','GIOVEDÌ','VENERDÌ','SABATO'];
   function eventCardHTML(ev, clickable) {
-    const click = clickable ? ' onclick="eventoTimbra(this, \'' + ev.id + '\')"' : '';
+    const click = clickable ? ' onclick="event.stopPropagation(); eventoTimbra(this, \'' + ev.id + '\')"' : '';
     const next = eventiNextDate(ev);
     const parti = String(ev.time || '').split(' · ');
     const ora = (parti[0] || '').replace(/^Dalle\s*/i, '');
@@ -10387,7 +10397,8 @@
   function renderHomeEventi() {
     const el = document.getElementById('home-eventi-list');
     if (!el) return;
-    el.innerHTML = eventiOrdinati().slice(0, 4).map(function (ev) { return eventCardHTML(ev, false); }).join('');
+    /* in home solo la prossima serata, grande; le altre nella pagina Eventi */
+    el.innerHTML = eventiOrdinati().slice(0, 1).map(function (ev) { return eventCardHTML(ev, true); }).join('');
   }
   function renderEventiPage() {
     const el = document.getElementById('eventi-list');
