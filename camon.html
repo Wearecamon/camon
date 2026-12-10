@@ -3336,6 +3336,8 @@
     font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .5px;
   }
   .siq-modes-link .siq-ai-link2 { color: var(--brand); }
+  .siq-multi-card.siq-multi-ai { border-style: dashed; border-color: rgba(247,204,73,0.5); }
+  .siq-multi-list.full .siq-multi-card.siq-multi-ai { opacity: 1; }
   #siq-multi-btn:disabled { opacity: 0.5; }
   /* tabellone: una riga per giocatore, chi e' di turno e' acceso in giallo */
   .siq-board {
@@ -7696,7 +7698,7 @@
     <div class="siq-modes" id="siq-modes" style="display:none">
       <div class="sq-modes-head">
         <div class="sq-modes-tag">Trivial · Ruota</div>
-        <div class="sq-modes-title">Scegli le 6 categorie</div>
+        <div class="sq-modes-title">Scegli le categorie</div>
       </div>
       <div class="siq-pick-bar">
         <div class="siq-pick-count" id="siq-pick-count"></div>
@@ -7711,7 +7713,6 @@
         <button class="siq-custom-btn" id="siq-multi-btn" onclick="siqPrimaryAction()" disabled>Inizia</button>
         <div class="siq-modes-link">
           <button onclick="siqBackToPlayers()">← Giocatori</button>
-          <button class="siq-ai-link2" onclick="siqOpenCustom()">Argomento libero (AI) →</button>
         </div>
       </div>
     </div>
@@ -15088,52 +15089,45 @@
       { q:'Quale città ospita la corsa automobilistica di Monaco (F1)?', a:'Montecarlo' },
       { q:'Chi ha vinto più medaglie d\'oro olimpiche di sempre?', a:'Michael Phelps (nuoto)' }
     ]},
-    { key:'hot', emoji:'🔥', name:'Hot / Piccante', desc:'Domande spinte, stile festa adulta', c:'#E2573F', q:[
-      { q:'Qual è il nome scientifico del "bacio alla francese"?', a:'Bacio con la lingua (limonare)' },
-      { q:'In che film del 2015 si parla di "cinquanta sfumature"?', a:'Cinquanta sfumature di grigio' },
-      { q:'Qual è l\'afrodisiaco più famoso che si mangia crudo?', a:'Le ostriche' },
-      { q:'Come si chiama la festa di addio al celibato in inglese?', a:'Bachelor party (o stag night)' },
-      { q:'Quale ormone è detto "dell\'amore" o del legame?', a:'L\'ossitocina' },
-      { q:'In quale città si trova il famoso quartiere a luci rosse "De Wallen"?', a:'Amsterdam' },
-      { q:'Quanti cuori ha la carta che simboleggia l\'amore?', a:'Cuori (il seme rosso)' },
-      { q:'Qual è il giorno degli innamorati?', a:'14 febbraio (San Valentino)' },
-      { q:'Come si chiama il dio greco dell\'amore?', a:'Eros (Cupido per i romani)' },
-      { q:'Quale cocktail ha lo stesso nome di una posizione... di yoga?', a:'(Tranello!) Nessuno — bevi tu 😏' },
-      { q:'Quale festa degli innamorati si celebra il 14 febbraio?', a:'San Valentino' },
-      { q:'Quale fiore rosso si regala per amore?', a:'La rosa' },
-      { q:'Qual è l\'organo più esteso del corpo umano?', a:'La pelle' },
-      { q:'Come si dice "appuntamento romantico" in inglese?', a:'Date' },
-      { q:'Quale colore è associato alla passione?', a:'Il rosso' },
-      { q:'In quale città italiana c\'è il balcone di Giulietta?', a:'Verona' },
-      { q:'Come si chiama il viaggio dopo il matrimonio?', a:'La luna di miele' },
-      { q:'Qual è la pietra tradizionale dell\'anello di fidanzamento?', a:'Il diamante' },
-      { q:'Quale bevanda frizzante si stappa per brindare all\'amore?', a:'Lo champagne' },
-      { q:'Come si chiama lo sparire di colpo dopo un appuntamento?', a:'Ghosting' },
-      { q:'In quale film Patrick Swayze balla "Dirty Dancing"?', a:'Dirty Dancing' },
-      { q:'Come si dice "ti amo" in spagnolo?', a:'Te quiero (te amo)' },
-      { q:'Sotto quale pianta ci si bacia a Natale?', a:'Il vischio' },
-      { q:'Quale app di dating è famosa per lo "swipe"?', a:'Tinder' },
-      { q:'Qual è il ballo di coppia latino più sensuale?', a:'Il tango' },
-      { q:'Come si chiama in slang italiano il bacio appassionato?', a:'Limonare (pomiciare)' },
-      { q:'Quale dio romano dell\'amore ha arco e frecce?', a:'Cupido' },
-      { q:'Come si chiamano gli sposi appena sposati?', a:'Sposini (novelli sposi)' },
-      { q:'Quale spezia rossa e costosa è considerata afrodisiaca?', a:'Lo zafferano' },
-      { q:'In quale film Rose e Jack si amano su una nave?', a:'Titanic' },
-      { q:'Quale film racconta "365 lettere d\'amore"?', a:'Le pagine della nostra vita (The Notebook)' },
-      { q:'Come si chiama un incontro romantico "al buio"?', a:'Appuntamento al buio (blind date)' },
-      { q:'Qual è il simbolo universale dell\'amore?', a:'Il cuore ❤️' },
-      { q:'Quale frutto è simbolo di tentazione nella Bibbia?', a:'La mela' },
-      { q:'Cosa si accende per rendere "hot" una cena romantica?', a:'Le candele' },
-      { q:'In quale nazione è nata l\'espressione "bacio alla francese"?', a:'In Francia' },
-      { q:'Come si chiama chi flirta con tutti?', a:'Un rubacuori (cascamorto)' },
-      { q:'Quale festa fa spogliare tutti gli invitati in spiaggia d\'estate?', a:'(Tranello!) Nessuna — bevi tu 😏' },
-      { q:'Quale profumo di fiore è considerato romantico per eccellenza?', a:'La rosa (o la lavanda)' },
-      { q:'In che mese cade San Valentino?', a:'Febbraio' },
-      { q:'Come si chiama la prima notte da sposati?', a:'La prima notte di nozze' },
-      { q:'Quale cocktail ha un nome... piccante da spiaggia?', a:'Sex on the Beach' },
-      { q:'Quale animale è simbolo di fedeltà in amore (in coppia per la vita)?', a:'Il cigno' },
-      { q:'Come si chiama la cotta improvvisa a prima vista?', a:'Colpo di fulmine' },
-      { q:'Quale ormone del "buonumore" si libera baciando?', a:'La dopamina (e l\'ossitocina)' }
+    { key:'cibo', emoji:'🍕', name:'Cibo & Drink', desc:'Piatti, cocktail, birre e vini', c:'#E2573F', q:[
+      { q:'Da quale paese arriva il sushi?', a:'Giappone' },
+      { q:'Qual è l\'ingrediente principale del guacamole?', a:'L\'avocado' },
+      { q:'Da quale città arriva la pizza Margherita?', a:'Napoli' },
+      { q:'Con che cereale si fa principalmente la birra?', a:'L\'orzo (maltato)' },
+      { q:'Quale liquore dà il colore arancione allo Spritz classico?', a:'L\'Aperol (o il Campari, più amaro)' },
+      { q:'Di che paese è originario il Negroni?', a:'Italia (Firenze)' },
+      { q:'Che spirito si usa nel Mojito?', a:'Il rum bianco' },
+      { q:'Quale formaggio è tipico della carbonara?', a:'Il pecorino romano' },
+      { q:'Che taglio di maiale va nella carbonara originale?', a:'Il guanciale' },
+      { q:'Da quale pianta si ottiene la tequila?', a:'Dall\'agave blu' },
+      { q:'In che regione nasce il Barolo?', a:'Piemonte' },
+      { q:'Che cosa significa \'al dente\'?', a:'Pasta cotta ma ancora soda al morso' },
+      { q:'Quale cioccolatino torinese ha la forma di una barchetta rovesciata?', a:'Il gianduiotto' },
+      { q:'Da che città arriva il Bicerin?', a:'Torino' },
+      { q:'Cosa c\'è nel Bicerin?', a:'Caffè, cioccolato e crema di latte' },
+      { q:'In che paese è nata la birra Guinness?', a:'Irlanda' },
+      { q:'Qual è la base del gin come aroma principale?', a:'Le bacche di ginepro' },
+      { q:'Quale frutto si usa per il Bellini?', a:'La pesca bianca' },
+      { q:'Che spezia dà il colore giallo al risotto alla milanese?', a:'Lo zafferano' },
+      { q:'Cos\'è il \'Vermouth\' di base?', a:'Un vino aromatizzato con erbe e spezie' },
+      { q:'In che città è nato il Vermouth?', a:'Torino' },
+      { q:'Quale nazione beve più caffè pro capite?', a:'La Finlandia' },
+      { q:'Cosa significa IPA nella birra?', a:'India Pale Ale' },
+      { q:'Qual è l\'ingrediente principale dell\'hummus?', a:'I ceci' },
+      { q:'Da quale paese arriva la paella?', a:'Spagna (Valencia)' },
+      { q:'Il prosecco è un vino di quale regione?', a:'Veneto (e Friuli)' },
+      { q:'Che formaggio si mette sulla pizza Margherita?', a:'La mozzarella (fior di latte o di bufala)' },
+      { q:'Quale cocktail si fa con vodka, ginger beer e lime?', a:'Il Moscow Mule' },
+      { q:'Con cosa si fa il whisky scozzese?', a:'Con l\'orzo maltato' },
+      { q:'Cos\'è il \'grissino\'?', a:'Un bastoncino di pane croccante, nato a Torino' },
+      { q:'Quale verdura è la base del pesto genovese?', a:'Il basilico' },
+      { q:'In un Gin Tonic, cosa rende amara la tonica?', a:'Il chinino' },
+      { q:'Quante calorie ha più o meno una birra media da 0,4?', a:'Circa 170-200' },
+      { q:'Che animale produce il latte della mozzarella di bufala?', a:'La bufala' },
+      { q:'Qual è il cocktail di James Bond?', a:'Il Vodka Martini, agitato non mescolato' },
+      { q:'Da che pianta si ricava lo zucchero più usato in Europa?', a:'Dalla barbabietola' },
+      { q:'Cos\'è lo \'shot\' Jägermeister?', a:'Un amaro tedesco alle erbe' },
+      { q:'Quanti gradi ha più o meno una birra chiara normale?', a:'Tra 4,5 e 5 gradi' }
     ]},
     { key:'scienza', emoji:'🔬', name:'Scienza', desc:'Fisica, chimica, natura e spazio', c:'#4DB3A2', q:[
       { q:'Qual è il gas più abbondante nell\'atmosfera terrestre?', a:'L\'azoto (78%)' },
@@ -15486,9 +15480,9 @@
     const wrap = document.getElementById('siq-multi-list');
     wrap.classList.toggle('full', siqSelected.length >= SIQ_PICK_COUNT);
     const altre = siqCategories.filter(function (c) { return SIQ_PRINCIPALI.indexOf(c.key) < 0; });
-    const visibili = siqCategories.filter(function (c) {
-      return SIQ_PRINCIPALI.indexOf(c.key) >= 0 || siqAltreAperte || siqSelected.indexOf(c) >= 0;
-    });
+    // prima le 6 principali, poi le altre (aperte, o gia' scelte)
+    const principali = SIQ_PRINCIPALI.map(function (k) { return siqCategories.find(function (c) { return c.key === k; }); }).filter(Boolean);
+    const visibili = principali.concat(altre.filter(function (c) { return siqAltreAperte || siqSelected.indexOf(c) >= 0; }));
     const btn = document.getElementById('siq-altre-btn');
     if (btn) {
       btn.style.display = altre.length ? '' : 'none';
@@ -15496,6 +15490,12 @@
         + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="' + (siqAltreAperte ? '6 15 12 9 18 15' : '6 9 12 15 18 9') + '"/></svg>';
     }
     document.getElementById('siq-modes').classList.toggle('aperte', siqAltreAperte);
+    const ai = siqAltreAperte
+      ? '<button class="siq-multi-card siq-multi-ai" onclick="siqOpenCustom()">'
+        + '<svg class="siq-tri" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>'
+        + '<span class="siq-multi-info"><span class="siq-multi-name">Argomento libero</span>'
+        + '<span class="siq-multi-desc">Scrivi tu il tema, l\'AI fa le domande</span></span></button>'
+      : '';
     wrap.innerHTML = visibili.map(function(c) {
       const on = siqSelected.indexOf(c) >= 0;
       return '<button class="siq-multi-card' + (on ? ' on' : '') + '" onclick="siqToggleCat(\'' + c.key + '\')">'
@@ -15504,7 +15504,7 @@
         + '<span class="siq-multi-desc">' + c.desc + '</span></span>'
         + '<span class="siq-multi-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg></span>'
         + '</button>';
-    }).join('');
+    }).join('') + ai;
     siqUpdateMultiBtn();
   }
   // "Scegli a caso": 6 materie pescate a sorte, per chi non ha voglia di sceglierle
@@ -15519,7 +15519,8 @@
       siqRenderMulti();
     });
   }
-  const SIQ_PICK_COUNT = 6; // spicchi fissi: come nel Trivial classico
+  const SIQ_PICK_COUNT = 6; // massimo, come nel Trivial classico
+  const SIQ_PICK_MIN = 4;   // partita piu' corta: bastano 4 materie (la ruota ha tanti spicchi quante materie)
   function siqToggleCat(key) {
     const cat = siqCategories.find(function(c){ return c.key === key; });
     if (!cat) return;
@@ -15535,12 +15536,13 @@
   function siqUpdateMultiBtn() {
     const btn = document.getElementById('siq-multi-btn');
     const n = siqSelected.length;
-    const canResume = siqGameLive && !siqDirty && n === SIQ_PICK_COUNT;
-    btn.disabled = n !== SIQ_PICK_COUNT;
+    const ok = n >= SIQ_PICK_MIN && n <= SIQ_PICK_COUNT;
+    const canResume = siqGameLive && !siqDirty && ok;
+    btn.disabled = !ok;
     btn.textContent = canResume ? 'Riprendi la partita'
-      : (n === SIQ_PICK_COUNT ? 'Inizia la partita' : ('Scegline ancora ' + (SIQ_PICK_COUNT - n)));
+      : (ok ? 'Inizia con ' + n + ' categorie' : ('Scegline almeno ancora ' + (SIQ_PICK_MIN - n)));
     const conta = document.getElementById('siq-pick-count');
-    if (conta) conta.innerHTML = '<b>' + n + '</b> su ' + SIQ_PICK_COUNT + ' scelte';
+    if (conta) conta.innerHTML = '<b>' + n + '</b> scelte · da ' + SIQ_PICK_MIN + ' a ' + SIQ_PICK_COUNT;
   }
   function siqOpenCustom() {
     siqHideAll();
@@ -15666,7 +15668,7 @@
 
   // pulsante primario della schermata categorie: riprende la partita o ne inizia una nuova
   function siqPrimaryAction() {
-    if (siqSelected.length !== SIQ_PICK_COUNT) return;
+    if (siqSelected.length < SIQ_PICK_MIN || siqSelected.length > SIQ_PICK_COUNT) return;
     if (siqGameLive && !siqDirty) siqResumeArea();
     else siqStartGame();
   }
