@@ -6820,6 +6820,18 @@
   #bfield-datetime.rapido .bfield-time { flex: 1 1 100%; max-width: none; width: 100%; }
   #bfield-datetime.rapido .book-time-grid { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 7px; max-height: none; overflow: visible; }
   #bfield-datetime.rapido .book-time-grid[style*="none"] { display: none !important; }
+
+  /* ===== PAGINE PIU' IN ALTO =====
+     Sotto la barra di stato (--safe-top) c'era altro spazio vuoto prima del
+     titolo: si sale al massimo, cosi' resta piu' schermo per il contenuto.
+     La barra di stato e la sua sfumatura non si toccano. */
+  .page .page-header, .testa-fissa .page-header, #page-menu .testa-fissa .page-header { padding-top: 0 !important; }
+  #page-book .testa-fissa > div:first-child { padding-top: 0 !important; }
+  .home-header { padding-top: 2px !important; }
+  #page-home .ind-hero { padding-top: 8px !important; margin-top: 0 !important; }
+  /* Prenota: la scelta del tavolo sta tutta nello schermo, niente
+     effetto elastico che la fa sembrare da scorrere */
+  #book-step1 .book-scroll { overscroll-behavior: none; }
 </style>
 </head>
 <body>
