@@ -3155,6 +3155,38 @@
   }
   .sq-timbro-ok { left: 6%; color: #17834a; border-color: #17834a; transform: rotate(-12deg); }
   .sq-timbro-no { right: 6%; color: #c0392b; border-color: #c0392b; transform: rotate(12deg); font-size: 20px; }
+  /* tutorial del gesto: velo scuro, la carta resta sopra e va avanti e
+     indietro da sola in modo continuo; SWIPE a contorno sfumato */
+  .sq-tuto { position: fixed; inset: 0; z-index: 140; background: rgba(0,0,0,0.5); animation: sqTutoIn .4s ease; }
+  @keyframes sqTutoIn { from { opacity: 0; } }
+  #page-diktat.tuto-on .sq-gamecard { position: relative; z-index: 141; }
+  .sq-carta.demo { animation: sqDemoCarta 3.4s cubic-bezier(.45,0,.55,1) infinite; }
+  .sq-carta.demo .sq-timbro-ok { animation: sqDemoOk 3.4s cubic-bezier(.45,0,.55,1) infinite; }
+  .sq-carta.demo .sq-timbro-no { animation: sqDemoNo 3.4s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes sqDemoCarta {
+    0%, 8%   { transform: translateX(0) rotate(-2deg); }
+    28%, 36% { transform: translateX(26vw) rotate(9deg); }
+    52%, 58% { transform: translateX(0) rotate(-2deg); }
+    76%, 84% { transform: translateX(-26vw) rotate(-12deg); }
+    100%     { transform: translateX(0) rotate(-2deg); }
+  }
+  @keyframes sqDemoOk { 0%, 10% { opacity: 0; } 28%, 36% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes sqDemoNo { 0%, 56% { opacity: 0; } 76%, 84% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  .sq-tuto-segno { position: fixed; left: 0; right: 0; bottom: calc(150px + var(--safe-bottom) - var(--vp-gap));
+    display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+  .sq-tuto-mano { width: 34px; height: 34px; color: #fff; animation: sqDemoMano 3.4s cubic-bezier(.45,0,.55,1) infinite; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  @keyframes sqDemoMano {
+    0%, 8% { transform: translateX(0); } 28%, 36% { transform: translateX(16vw); } 52%, 58% { transform: translateX(0); }
+    76%, 84% { transform: translateX(-16vw); } 100% { transform: translateX(0); }
+  }
+  .sq-tuto-swipe { font: 400 clamp(46px, 15vw, 64px)/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: 3px;
+    color: rgba(255,255,255,0.08); -webkit-text-stroke: 1.5px rgba(255,255,255,0.9);
+    text-shadow: 0 0 14px rgba(255,255,255,0.45), 0 0 34px rgba(247,204,73,0.45); }
+  .sq-tuto-sub { font: 700 12px 'Manrope', sans-serif; letter-spacing: .5px; color: rgba(255,255,255,0.8); }
+  .sq-tuto-ok { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + var(--safe-bottom) - var(--vp-gap));
+    width: calc(100% - 64px); max-width: 320px; height: 46px; border: 1.5px solid rgba(255,255,255,0.8); border-radius: 999px;
+    background: rgba(255,255,255,0.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; cursor: pointer;
+    font: 800 13px 'Manrope', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; }
   .sq-aiuto {
     position: fixed; left: 50%; transform: translateX(-50%); z-index: 150;
     bottom: calc(100px + var(--safe-bottom) - var(--vp-gap));
@@ -7604,7 +7636,15 @@
           <div class="sq-prompt fit-shrink" id="sq-prompt">—</div>
         </div>
       </div>
-      <div class="sq-aiuto" id="sq-aiuto"><span>&larr; rifiuto</span><span>fatto &rarr;</span></div>
+      <!-- tutorial del gesto: le prime volte, finche' non si tocca "Ho capito" -->
+      <div class="sq-tuto" id="sq-tuto" style="display:none">
+        <div class="sq-tuto-segno">
+          <svg class="sq-tuto-mano" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2c-2.2 0-3.6-.8-4.8-2.2L4.5 16.5a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg>
+          <div class="sq-tuto-swipe">swipe</div>
+          <div class="sq-tuto-sub">a destra se la fai, a sinistra se bevi</div>
+        </div>
+        <button class="sq-tuto-ok" onclick="sqTutoChiudi()">Ho capito</button>
+      </div>
 
       <!-- carta principale: fatto / non fatto. La penitenza sta dentro il
            tasto del rifiuto, cosi' si legge cosa costa mentre lo si preme -->
@@ -14773,7 +14813,6 @@
     c.classList.remove('via', 'torna'); c.style.transform = ''; c.style.opacity = '';
     document.getElementById('sq-timbro-ok').style.opacity = 0;
     document.getElementById('sq-timbro-no').style.opacity = 0;
-    document.getElementById('sq-aiuto').classList.toggle('spento', sqGesti >= 3);
   }
   function sqCartaPosa(dx) {
     const c = document.getElementById('sq-carta');
@@ -14819,13 +14858,18 @@
     let n = 0; try { n = +localStorage.getItem('diktat-demo') || 0; } catch (_) {}
     if (n >= 2) return;
     try { localStorage.setItem('diktat-demo', n + 1); } catch (_) {}
+    sqCartaReset();
+    document.getElementById('sq-carta').classList.add('demo');
+    document.getElementById('page-diktat').classList.add('tuto-on');
+    document.getElementById('sq-tuto').style.display = '';
+  }
+  function sqTutoChiudi() {
     const c = document.getElementById('sq-carta');
-    c.classList.add('demo');
-    const passi = [[700, 75], [1250, 0], [1650, -75], [2200, 0]];
-    passi.forEach(function (p) {
-      setTimeout(function () { c.classList.add('torna'); sqCartaPosa(p[1]); }, p[0]);
-    });
-    setTimeout(function () { c.classList.remove('demo'); sqCartaReset(); }, 2650);
+    document.getElementById('sq-tuto').style.display = 'none';
+    document.getElementById('page-diktat').classList.remove('tuto-on');
+    c.classList.remove('demo');
+    c.classList.add('torna'); c.style.transform = 'rotate(-2deg)';
+    setTimeout(sqCartaReset, 360);
   }
   function sqShowCard(text, cat, pen, isFollowUp) {
     sqGradIndex = (sqGradIndex + 1) % sqGradients.length;
