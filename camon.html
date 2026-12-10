@@ -6766,6 +6766,55 @@
     background: #F7CC49; color: #14110A; font: 800 10px 'Manrope', sans-serif; letter-spacing: 1.2px; text-transform: uppercase;
   }
   #page-menu .drink-card.mvetrina:active { opacity: .85; }
+
+  /* ===== PRENOTA: la scelta sta in una schermata =====
+     I tre modi di sedersi restano tre righe separate (il condiviso e' il
+     cuore di CamOn: non va nascosto dietro un tocco in piu'); festa e invito
+     segreto sono servizi a parte e stanno sotto, in due riquadri affiancati. */
+  #book-step1 .book-type-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1dvh 10px; padding: 0 16px 8px; }
+  #book-step1 .book-type-sez {
+    grid-column: 1 / -1; margin: .6dvh 2px -.2dvh;
+    font: 800 10.5px 'Manrope', sans-serif; letter-spacing: 1.8px; text-transform: uppercase; color: rgba(255,255,255,.38);
+  }
+  #book-step1 .book-type-card { grid-column: 1 / -1; padding: 1.6dvh 46px 1.6dvh 16px !important; border-radius: 16px !important; min-height: 0 !important; }
+  #book-step1 .book-type-card.event, #book-step1 .book-type-card.invite { grid-column: auto; padding: 1.6dvh 14px !important; }
+  #book-step1 .book-type-card::before, #book-step1 .book-type-card::after { display: none !important; }
+  #book-step1 .book-type-badge { margin-bottom: .8dvh !important; padding: 3px 8px !important; font-size: 9.5px !important; }
+  #book-step1 .book-type-name { font-size: 27px !important; margin-bottom: 4px !important; }
+  #book-step1 .book-type-name br { display: none; }
+  #book-step1 .book-type-name::before { display: inline; margin-right: 6px; vertical-align: 5px; font-size: 11px; }
+  #book-step1 .book-type-card.event .book-type-name::before, #book-step1 .book-type-card.invite .book-type-name::before { display: block; margin: 0 0 2px; vertical-align: 0; }
+  #book-step1 .book-type-card.event .book-type-name br, #book-step1 .book-type-card.invite .book-type-name br { display: inline; }
+  #book-step1 .book-type-desc { font-size: 12.5px !important; line-height: 1.4 !important; }
+  #book-step1 .book-type-card.event .book-type-arrow, #book-step1 .book-type-card.invite .book-type-arrow { display: none; }
+  #book-step1 .book-type-arrow { right: 16px !important; }
+  #book-step1 .book-type-card.shared { border-color: rgba(100,200,255,.38) !important; box-shadow: 0 0 0 1px rgba(100,200,255,.12), 0 10px 30px -14px rgba(100,200,255,.45); }
+  #book-step1 .book-type-live {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: .8dvh;
+    font: 700 11.5px 'Manrope', sans-serif; color: #9BD8FF;
+  }
+  #book-step1 .book-type-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px #4ADE80; animation: bookLive 1.6s ease-in-out infinite; }
+  @keyframes bookLive { 50% { opacity: .35; } }
+
+  /* ===== PRENOTA: date rapide =====
+     Quasi tutti prenotano per stasera o per il fine settimana: quattro
+     scelte pronte, e il calendario del mese solo con "Altra data". */
+  .book-quick { display: flex; gap: 7px; margin-bottom: 1.2dvh; overflow-x: auto; scrollbar-width: none; }
+  .book-quick::-webkit-scrollbar { display: none; }
+  .book-quick button {
+    flex: 1 1 0; min-width: 0; padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.04); color: #fff; font: 700 12.5px 'Manrope', sans-serif; line-height: 1.15; text-align: center;
+  }
+  .book-quick button small { display: block; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.45); }
+  .book-quick button.on { background: #F7CC49; border-color: #F7CC49; color: #14110A; }
+  .book-quick button.on small { color: rgba(20,17,10,.6); }
+  .book-quick button:disabled { opacity: .3; }
+  #bfield-datetime.rapido { flex: none !important; height: auto !important; min-height: 0 !important; }
+  #bfield-datetime.rapido .bfield-cal { display: none; }
+  #bfield-datetime.rapido .book-time-wrap { flex: none; background: none; border: 0; padding: 0; }
+  #bfield-datetime.rapido .bfield-time { flex: 1 1 100%; max-width: none; width: 100%; }
+  #bfield-datetime.rapido .book-time-grid { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 7px; max-height: none; overflow: visible; }
+  #bfield-datetime.rapido .book-time-grid[style*="none"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -8700,6 +8749,7 @@
              di prenotazione. Popolato/nascosto da inviteBannerRender(). -->
         <div id="invite-banner-slot"></div>
         <div class="book-type-list">
+          <div class="book-type-sez">Al tavolo</div>
 
           <!-- Tavolo condiviso -->
           <div class="book-type-card shared" onclick="bookSelectType('shared')">
@@ -8708,8 +8758,9 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               Sociale
             </div>
-            <div class="book-type-name">TAVOLO<br>CONDIVISO</div>
-            <div class="book-type-desc">Siediti con altri avventori scelti per te. Nuove persone, nuove amicizie — il cuore di CAMON.</div>
+            <div class="book-type-name">TAVOLO <br>CONDIVISO</div>
+            <div class="book-type-desc">Ti sediamo con persone scelte per te. Il cuore di CamOn.</div>
+            <div class="book-type-live" id="book-live-shared" style="display:none"></div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
@@ -8722,8 +8773,8 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
               Il tuo gruppo
             </div>
-            <div class="book-type-name">TAVOLO<br>PRIVATO</div>
-            <div class="book-type-desc">Un tavolo riservato solo a te e ai tuoi amici. Nessuno si aggiunge senza il tuo invito.</div>
+            <div class="book-type-name">TAVOLO <br>PRIVATO</div>
+            <div class="book-type-desc">Solo tu e i tuoi amici, nessun altro.</div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
@@ -8736,12 +8787,14 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               Premium
             </div>
-            <div class="book-type-name">STANZA<br>PRIVATA</div>
-            <div class="book-type-desc">Un'esperienza esclusiva per serate speciali. Spazio dedicato, massima privacy, servizio dedicato.</div>
+            <div class="book-type-name">STANZA <br>PRIVATA</div>
+            <div class="book-type-desc">Uno spazio tutto vostro, con servizio dedicato.</div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
           </div>
+
+          <div class="book-type-sez">Serate speciali</div>
 
           <!-- Festa privata -->
           <div class="book-type-card event" onclick="goTo('event')">
@@ -8751,7 +8804,7 @@
               Eventi
             </div>
             <div class="book-type-name">FESTA<br>PRIVATA</div>
-            <div class="book-type-desc">Laurea, compleanno o festa a tema: organizziamo la serata su misura per te e i tuoi invitati.</div>
+            <div class="book-type-desc">Laurea, compleanno o tema: su misura.</div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
@@ -8765,7 +8818,7 @@
               Anonimo
             </div>
             <div class="book-type-name">INVITO<br>SEGRETO</div>
-            <div class="book-type-desc">Vuoi conoscere qualcuno? Proponi un tavolo in forma anonima: ci pensiamo noi a chiederglielo. Funziona anche se non è ancora su CAMON.</div>
+            <div class="book-type-desc">Vuoi conoscere qualcuno? Glielo chiediamo noi.</div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
@@ -8797,6 +8850,7 @@
           <!-- Data + Ora: sempre aperti (niente click-per-aprire). Il calendario
                disattiva i giorni pieni per il numero di persone scelto, la
                barra oraria mostra solo le fasce libere di quel giorno. -->
+          <div class="book-quick" id="book-quick"></div>
           <div class="bfield-row bfield-row-cal" id="bfield-datetime">
             <div class="bfield bfield-cal">
               <label>Data — <span id="book-date-label">…</span></label>
@@ -11357,6 +11411,57 @@
       cell.onclick = () => bookCalPick(d);
       grid.appendChild(cell);
     }
+    bookQuickRender();
+  }
+
+  /* Date rapide: Stasera, Domani e il prossimo weekend; il calendario del
+     mese si apre solo con "Altra data". */
+  let bookQuickMode = true;
+  function bookQuickGiorni() {
+    const oggi = new Date(); oggi.setHours(0,0,0,0);
+    const out = [], visti = {};
+    const add = (d, nome) => { const k = d.getTime(); if (!visti[k] && out.length < 4) { visti[k] = 1; out.push({ d: d, nome: nome }); } };
+    add(new Date(oggi), 'Stasera');
+    add(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + 1), 'Domani');
+    // poi il prossimo venerdi' e sabato (entro la settimana), altrimenti i giorni dopo
+    for (let i = 2; i < 7 && out.length < 4; i++) {
+      const d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i);
+      if (d.getDay() === 5 || d.getDay() === 6) add(d, bookCalGiorni[d.getDay()]);
+    }
+    for (let i = 2; out.length < 4; i++) {
+      const d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i);
+      add(d, bookCalGiorni[d.getDay()]);
+    }
+    out.sort(function (a, b) { return a.d - b.d; });
+    return out;
+  }
+  function bookQuickRender() {
+    const box = document.getElementById('book-quick');
+    const riga = document.getElementById('bfield-datetime');
+    if (!box || !riga) return;
+    const persone = bookGetPersoneNum();
+    const giorni = bookQuickGiorni();
+    const selT = bookCalSelected ? bookCalSelected.getTime() : null;
+    // se la data scelta non e' tra le rapide, si lavora sul calendario
+    if (bookQuickMode && selT != null && !giorni.some(g => g.d.getTime() === selT)) bookQuickMode = false;
+    riga.classList.toggle('rapido', bookQuickMode);
+    box.innerHTML = giorni.map(function (g, i) {
+      const libero = bookIsDateAvailable(g.d, persone);
+      const on = bookQuickMode && selT === g.d.getTime();
+      return '<button type="button" class="' + (on ? 'on' : '') + '"' + (libero ? '' : ' disabled') + ' onclick="bookQuickPick(' + i + ')">'
+        + g.nome + '<small>' + (libero ? g.d.getDate() + ' ' + bookCalMesi[g.d.getMonth()].slice(0,3).toLowerCase() : 'pieno') + '</small></button>';
+    }).join('') + '<button type="button" class="' + (bookQuickMode ? '' : 'on') + '" onclick="bookQuickAltra()">Altra data<small>calendario</small></button>';
+  }
+  function bookQuickPick(i) {
+    const g = bookQuickGiorni()[i];
+    if (!g) return;
+    bookQuickMode = true;
+    bookCalView = new Date(g.d.getFullYear(), g.d.getMonth(), 1);
+    bookCalPick(g.d);
+  }
+  function bookQuickAltra() {
+    bookQuickMode = false;
+    bookQuickRender();
   }
   function bookCalPick(d) {
     bookCalSelected = d;
@@ -11368,6 +11473,7 @@
     bookTimeRender();
   }
   function bookCalReset() {
+    bookQuickMode = true;
     bookCalSelected = null;
     bookCalView = new Date();
     document.getElementById('book-data').value = '';
@@ -11448,6 +11554,24 @@
       bookCalRender();
       if (bookCalSelected) bookTimeRender();
     }
+  }
+
+  /* "N persone stasera al tavolo condiviso": numeri veri dal database
+     (funzione condivisi_stasera, SQL 36). Si mostra solo da 4 in su: un
+     "1 persona stasera" spaventa piu' di quanto rassicuri. Se la funzione
+     non c'e' ancora o non risponde, la riga resta nascosta. */
+  const BOOK_LIVE_MIN = 4;
+  async function bookLiveRefresh() {
+    const el = document.getElementById('book-live-shared');
+    if (!el || !window.sb) return;
+    try {
+      const r = await window.sb.rpc('condivisi_stasera');
+      const n = r && !r.error ? Number(r.data) : 0;
+      if (n >= BOOK_LIVE_MIN) {
+        el.textContent = n + ' persone stasera al tavolo condiviso';
+        el.style.display = '';
+      } else el.style.display = 'none';
+    } catch (e) { el.style.display = 'none'; }
   }
 
   function bookSelectType(type) {
@@ -19614,6 +19738,7 @@
     if (page === 'story' && typeof storyInfoFirstTime === 'function') storyInfoFirstTime();
     if (page === 'profile' && typeof profEnter === 'function') profEnter();
     if (page === 'book' && typeof inviteRefresh === 'function') inviteRefresh();
+    if (page === 'book' && typeof bookLiveRefresh === 'function') bookLiveRefresh();
     if (page === 'event' && typeof eventEnter === 'function') eventEnter();
     if (page === 'shotiq' && typeof siqEnter === 'function') siqEnter();
     if (page === 'obbligo' && typeof obbligoReset === 'function') obbligoReset();
