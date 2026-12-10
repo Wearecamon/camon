@@ -6871,6 +6871,15 @@
   #page-book #persone-grid .people-pill span { font: 600 11px 'Manrope', sans-serif; color: rgba(255,255,255,.55); }
   #page-book #persone-grid .people-pill.active { background: #F7CC49; border-color: #F7CC49; color: #14110A; }
   #page-book #persone-grid .people-pill.active span { color: rgba(20,17,10,.7); }
+  /* Prenota: "+" persone, scelta con - e + */
+  #page-book #persone-grid .pp-piu b { font-size: 24px; }
+  #page-book .persone-piu { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px; border-radius: 14px; border: 1.5px solid rgba(247,204,73,.45); background: rgba(247,204,73,.06); }
+  #page-book .persone-piu button { flex: none; width: 44px; height: 40px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font: 700 22px/1 'Manrope', sans-serif; }
+  #page-book .persone-piu button:disabled { opacity: .3; }
+  #page-book .persone-piu .pp-centro { flex: 1; text-align: center; }
+  #page-book .persone-piu .pp-num { font: 400 24px/1.1 'Anton', sans-serif; color: #F7CC49; }
+  #page-book .persone-piu .pp-num small { font: 600 12px 'Manrope', sans-serif; color: rgba(255,255,255,.6); }
+  #page-book .persone-piu .pp-max { font: 600 10px 'Manrope', sans-serif; color: rgba(255,255,255,.4); }
 </style>
 </head>
 <body>
@@ -8908,6 +8917,11 @@
           <div class="bfield" id="bfield-persone">
             <label id="persone-lbl">Quante persone porti?</label>
             <div class="people-grid" id="persone-grid"></div>
+            <div class="persone-piu" id="persone-piu" style="display:none">
+              <button type="button" class="pp-meno" aria-label="Meno persone">&minus;</button>
+              <div class="pp-centro"><div class="pp-num">4 <small>persone</small></div><div class="pp-max"></div></div>
+              <button type="button" class="pp-agg" aria-label="Piu' persone">+</button>
+            </div>
           </div>
 
           <!-- Data + Ora: sempre aperti (niente click-per-aprire). Il calendario
@@ -11308,19 +11322,19 @@
     shared: {
       ico: '👥', name: 'TAVOLO CONDIVISO', desc: 'Matchato con altri avventori',
       personeLbl: 'Quante persone porti? (anche solo tu)',
-      personeOpts: ['Solo io','2','3','4'],
+      personeOpts: ['Solo io','2','3'], personeMax: 8,
       showOccasione: false, color: 'var(--info)'
     },
     private: {
       ico: '🔒', name: 'TAVOLO PRIVATO', desc: 'Riservato al tuo gruppo',
       personeLbl: 'Numero di persone',
-      personeOpts: ['2','3','4','5','6','7','8+'],
+      personeOpts: ['2','3','4'], personeMax: 12,
       showOccasione: false, color: 'var(--brand)'
     },
     room: {
       ico: '👑', name: 'STANZA PRIVATA', desc: 'Esperienza esclusiva · Premium',
       personeLbl: 'Numero di persone',
-      personeOpts: ['2','3','4','5','6','8','10','12+'],
+      personeOpts: ['2','3','4'], personeMax: 20,
       showOccasione: true, color: '#a0a0a0'
     },
     invite: {
@@ -11410,8 +11424,7 @@
   }
   function bookGetPersoneNum() {
     const pill = document.querySelector('#persone-grid .people-pill.active');
-    const val = pill ? pill.textContent.replace(' pers.', '').replace('+', '').trim() : '1';
-    return val === 'Solo io' ? 1 : (parseInt(val) || 1);
+    return pill ? (parseInt(pill.dataset.n) || 1) : 1;
   }
   function bookPersoneBucket(n) { return n <= 2 ? 'S' : n <= 4 ? 'M' : 'L'; }
   // 19:00-22:30: chi arriva dopo le 23 di solito non prenota (e puo' scriverlo nelle note)
@@ -11673,19 +11686,50 @@
     companionSlots = [];
     const grid = document.getElementById('persone-grid');
     grid.innerHTML = '';
+    // tre riquadri fissi (1-2-3 o 2-3-4) piu' "+": toccandolo si sceglie
+    // quante persone con - e +, fino al massimo del tipo di tavolo
+    const piu = document.getElementById('persone-piu');
+    if (piu) piu.style.display = 'none';
+    const scegli = (p, n) => {
+      grid.querySelectorAll('.people-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      p.dataset.n = n;
+      if (type === 'shared') bookUpdateCompanions(n === 1 ? 'Solo io' : String(n));
+      bookOnPersoneChange();
+    };
     cfg.personeOpts.forEach((opt, i) => {
+      const n = opt === 'Solo io' ? 1 : parseInt(opt);
       const p = document.createElement('div');
       p.className = 'people-pill' + (i === 0 ? ' active' : '');
-      // stesso stile dei giorni: numero grande, dicitura piccola sotto
-      p.innerHTML = '<b>' + (opt === 'Solo io' ? '1' : opt) + '</b><span>' + (opt === 'Solo io' ? 'solo io' : 'persone') + '</span>';
-      p.onclick = () => {
-        grid.querySelectorAll('.people-pill').forEach(x => x.classList.remove('active'));
-        p.classList.add('active');
-        if (type === 'shared') bookUpdateCompanions(opt);
-        bookOnPersoneChange();
-      };
+      p.dataset.n = n;
+      p.innerHTML = '<b>' + n + '</b><span>' + (n === 1 ? 'solo io' : 'persone') + '</span>';
+      p.onclick = () => { if (piu) piu.style.display = 'none'; grid.querySelector('.pp-piu').innerHTML = '<b>+</b><span>di pi\u00f9</span>'; scegli(p, n); };
       grid.appendChild(p);
     });
+    const minPiu = (cfg.personeOpts.length ? (parseInt(cfg.personeOpts[cfg.personeOpts.length - 1]) || 1) : 1) + 1;
+    const maxPiu = cfg.personeMax || minPiu;
+    const pPiu = document.createElement('div');
+    pPiu.className = 'people-pill pp-piu';
+    pPiu.innerHTML = '<b>+</b><span>di pi\u00f9</span>';
+    const mostraPiu = n => {
+      n = Math.max(minPiu, Math.min(maxPiu, n));
+      pPiu.innerHTML = '<b>' + n + '</b><span>persone</span>';
+      piu.querySelector('.pp-num').innerHTML = n + ' <small>persone</small>';
+      piu.querySelector('.pp-meno').disabled = n <= minPiu;
+      piu.querySelector('.pp-agg').disabled = n >= maxPiu;
+      scegli(pPiu, n);
+    };
+    pPiu.onclick = () => {
+      if (!piu) return;
+      piu.style.display = 'flex';
+      mostraPiu(parseInt(pPiu.dataset.n) || minPiu);
+    };
+    if (piu) {
+      piu.querySelector('.pp-meno').onclick = () => mostraPiu((parseInt(pPiu.dataset.n) || minPiu) - 1);
+      piu.querySelector('.pp-agg').onclick = () => mostraPiu((parseInt(pPiu.dataset.n) || minPiu) + 1);
+      piu.querySelector('.pp-max').textContent = 'fino a ' + maxPiu;
+    }
+    grid.appendChild(pPiu);
     // ora che le pill persone esistono (con il default attivo), calendario
     // e fasce orarie possono auto-selezionare il primo giorno/orario libero
     bookCalReset();
