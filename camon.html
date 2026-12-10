@@ -6834,9 +6834,9 @@
   #book-step1 .book-scroll { overscroll-behavior: none; }
 
   /* ===== PRENOTA: fila dei giorni e orari grandi ===== */
-  .book-quick { gap: 8px; margin: 0 -18px 1.4dvh; padding: 2px 18px 4px; scroll-snap-type: x proximity; scroll-padding: 0 18px; }
+  .book-quick { gap: 8px; margin: 0 0 1.4dvh; padding: 2px 0 4px; overflow: visible !important; }
   .book-quick .bq-day {
-    flex: 0 0 auto; width: 58px; padding: 8px 0 7px; border-radius: 14px; position: relative; scroll-snap-align: start;
+    flex: 1 1 0; min-width: 0; width: auto; padding: 8px 0 7px; border-radius: 14px; position: relative;
     display: flex; flex-direction: column; align-items: center; gap: 1px; letter-spacing: 0;
     border: 1.5px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #fff;
   }
@@ -6848,7 +6848,7 @@
   .book-quick .bq-day.on.forte::after { background: #14110A; }
   .book-quick .bq-day.pieno { border-style: dashed; opacity: .45; }
   .book-quick .bq-day:disabled { opacity: .45; }
-  .book-quick .bq-altra { width: 72px; justify-content: center; gap: 5px; }
+  .book-quick .bq-altra { justify-content: center; gap: 5px; }
   .book-quick .bq-altra svg { width: 22px; height: 22px; }
   .book-quick .bq-altra.on .bq-ms { color: #14110A; }
   #bfield-datetime.rapido .book-time-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 9px !important; }
@@ -6860,6 +6860,17 @@
   /* Prenota: schede pulite, senza numerazione "01 //" ne' etichette (Sociale, Premium...) */
   #page-book .book-type-name::before { content: none !important; display: none !important; }
   #page-book .book-type-badge { display: none !important; }
+  /* Prenota: persone nello stesso stile dei giorni */
+  #page-book #persone-grid { display: flex !important; gap: 8px; flex-wrap: nowrap; }
+  #page-book #persone-grid .people-pill {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 7px 0 6px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.04); color: #fff; box-shadow: none;
+  }
+  #page-book #persone-grid .people-pill b { font: 400 24px/1.05 'Anton', sans-serif; }
+  #page-book #persone-grid .people-pill span { font: 600 11px 'Manrope', sans-serif; color: rgba(255,255,255,.55); }
+  #page-book #persone-grid .people-pill.active { background: #F7CC49; border-color: #F7CC49; color: #14110A; }
+  #page-book #persone-grid .people-pill.active span { color: rgba(20,17,10,.7); }
 </style>
 </head>
 <body>
@@ -11472,15 +11483,28 @@
   let bookQuickMode = true;
   // nome del giorno per intero: si legge meglio di "Sab" o "Mer"
   const BOOK_GIORNI_INTERI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  /* Quanti giorni entrano nello schermo (riquadri da almeno 58px, piu' il
+     riquadro "Altra data"): Oggi e Domani sempre, poi le serate forti
+     (prima venerdi' e sabato, poi mercoledi' e giovedi'), in ordine di data. */
   function bookQuickGiorni() {
+    const box = document.getElementById('book-quick');
+    const larg = (box && box.clientWidth) || (window.innerWidth - 36);
+    const quanti = Math.max(3, Math.floor((larg + 8) / 66) - 1);
     const oggi = new Date(); oggi.setHours(0,0,0,0);
-    const out = [];
-    for (let i = 0; i < 14; i++) out.push({ d: new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i), oggi: i === 0 });
+    const giorno = i => new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i);
+    const out = [], visti = {};
+    const add = (d, i) => { const k = d.getTime(); if (!visti[k] && out.length < quanti) { visti[k] = 1; out.push({ d: d, oggi: i === 0, domani: i === 1 }); } };
+    add(giorno(0), 0); add(giorno(1), 1);
+    [[5, 6], [3, 4]].forEach(function (g) {
+      for (let i = 2; i < 7; i++) { const d = giorno(i); if (g.indexOf(d.getDay()) >= 0) add(d, i); }
+    });
+    for (let i = 2; out.length < quanti; i++) add(giorno(i), i);
+    out.sort((x, y) => x.d - y.d);
     return out;
   }
-  /* Fila che scorre con i prossimi 14 giorni: giorno piccolo, numero grande,
-     mese piccolo. Puntino giallo sulle serate forti (mer-sab), tratteggio sui
-     giorni pieni. In fondo "Altra data" apre il calendario del mese. */
+  /* Riquadri dei giorni: giorno piccolo, numero grande, mese piccolo.
+     Puntino giallo sulle serate forti (mer-sab), tratteggio sui giorni pieni.
+     In fondo "Altra data" apre il calendario del mese. */
   function bookQuickRender() {
     const box = document.getElementById('book-quick');
     const riga = document.getElementById('bfield-datetime');
@@ -11497,7 +11521,7 @@
       const forte = [3,4,5,6].indexOf(g.d.getDay()) >= 0;
       return '<button type="button" class="bq-day' + (on ? ' on' : '') + (libero ? '' : ' pieno') + (forte ? ' forte' : '') + '"'
         + (libero ? '' : ' disabled') + ' onclick="bookQuickPick(' + i + ')">'
-        + '<span class="bq-gs">' + (g.oggi ? 'Oggi' : bookCalGiorni[g.d.getDay()]) + '</span>'
+        + '<span class="bq-gs">' + (g.oggi ? 'Oggi' : g.domani ? 'Domani' : bookCalGiorni[g.d.getDay()]) + '</span>'
         + '<b>' + g.d.getDate() + '</b>'
         + '<span class="bq-ms">' + (libero ? bookCalMesi[g.d.getMonth()].slice(0,3) : 'Pieno') + '</span></button>';
     }).join('') + '<button type="button" class="bq-day bq-altra' + (bookQuickMode ? '' : ' on') + '" onclick="bookQuickAltra()">'
@@ -11652,7 +11676,8 @@
     cfg.personeOpts.forEach((opt, i) => {
       const p = document.createElement('div');
       p.className = 'people-pill' + (i === 0 ? ' active' : '');
-      p.textContent = opt === 'Solo io' ? 'Solo io' : opt + (opt.endsWith('+') ? '' : ' pers.');
+      // stesso stile dei giorni: numero grande, dicitura piccola sotto
+      p.innerHTML = '<b>' + (opt === 'Solo io' ? '1' : opt) + '</b><span>' + (opt === 'Solo io' ? 'solo io' : 'persone') + '</span>';
       p.onclick = () => {
         grid.querySelectorAll('.people-pill').forEach(x => x.classList.remove('active'));
         p.classList.add('active');
