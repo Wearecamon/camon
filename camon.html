@@ -7059,7 +7059,7 @@
         </div>
       </div>
 
-      <div class="settings-version" id="settings-version">CAMON v1.1.1 · Bar Torino</div>
+      <div class="settings-version" id="settings-version">CAMON v1.2.0 · Bar Torino</div>
 
     </div>
   </div>
@@ -21615,15 +21615,25 @@
        schermo: su iPhone, dall'app sulla Home, la striscia di serranda
        passata sotto la barra di stato restava dipinta (fascia nera in cima)
        finche' non si toccava qualcosa. */
+    /* All'apertura dall'icona sulla Home, iOS a volte parte con le misure
+       dello schermo sbagliate: resta una fascia nera in cima e i tocchi
+       finiscono un po' piu' in basso di dove si tocca (la barra in basso
+       apriva le Offerte della home). Al primo tocco iOS si corregge da solo.
+       Qui lo si costringe subito: si fa rileggere la misura dello schermo,
+       si riporta lo scorrimento a zero e si ridisegna la pagina, piu' volte
+       nei primi secondi (dopo la serranda e anche senza serranda). */
+    var avvioSistemato = function () {
+      try { window.scrollTo(0, 0); } catch (e) {}
+      if (typeof window.camonRidisegna === 'function') window.camonRidisegna();
+    };
+    [300, 900, 1800, 3000].forEach(function (ms) { setTimeout(avvioSistemato, ms); });
     var s = document.getElementById('ind-serranda');
     if (s) {
       var via = function () {
         if (!s.parentNode) return;
         s.remove();
-        if (typeof window.camonRidisegna === 'function') {
-          window.camonRidisegna();
-          setTimeout(window.camonRidisegna, 250);
-        }
+        avvioSistemato();
+        setTimeout(avvioSistemato, 250);
       };
       s.addEventListener('animationend', function (e) { if (e.target === s) via(); });
       s.addEventListener('click', via);
