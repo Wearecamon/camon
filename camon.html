@@ -6738,6 +6738,13 @@
   }
   #page-menu .mr-self::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #F7CC49; box-shadow: 0 0 6px rgba(247,204,73,.9); }
 
+  /* bollino dei preferiti della casa: poche voci, devono saltare all'occhio */
+  #page-menu .mr-pref {
+    align-self: flex-start; margin-top: 5px; padding: 3px 7px 2px; border-radius: 5px;
+    background: #F7CC49; color: #14110A; font: 800 9.5px 'Manrope', sans-serif; letter-spacing: 1.1px; text-transform: uppercase;
+  }
+  #page-menu .mr-pref + .mr-self { margin-top: 5px; }
+
   /* vetrina: la prima voce della sezione, con la sua foto */
   #page-menu .drink-card.mvetrina {
     flex-direction: column; margin-bottom: 4px;
@@ -20689,7 +20696,7 @@
       sez.innerHTML = '<div class="mc-ico">' + (MENU_ICO[cat] || MENU_ICO._) + '</div>' + titolo;
       if (macro === 'cibo') sez.style.display = 'none';
       grid.appendChild(sez);
-      lista.forEach(function (p) { grid.appendChild(camonBuildCard(p, false)); });
+      menuOrdina(lista).forEach(function (p) { grid.appendChild(camonBuildCard(p, false)); });
     });
     // le categorie senza prodotti non si offrono nemmeno: un filtro che
     // porta a "nessun risultato" e' solo una delusione
@@ -20699,6 +20706,27 @@
       var n = data.filter(function (p) { return p.macro === macro && m && p.category === m[1] && p.available !== false; }).length;
       b.style.display = n ? '' : 'none';
     });
+  }
+
+  /* Ordine "furbo" dentro ogni sezione (studi di menu engineering):
+     mai dal piu' economico al piu' caro, perche' l'occhio scorre i prezzi e
+     sceglie verso il basso. In cima il piu' caro, che fa da ancora e fa
+     sembrare giusti i prezzi sotto; poi i preferiti della casa; poi il resto
+     nell'ordine del database. Preferiti: is_signature dal database oppure,
+     finche' lo staff non li sceglie, questa lista. */
+  var MENU_PREFERITI = ['GIN TONIC', 'NEGRONI'];
+  function menuPreferito(p) {
+    return !!p.is_signature || MENU_PREFERITI.indexOf(String(p.name || '').toUpperCase()) >= 0;
+  }
+  function menuOrdina(lista) {
+    if (lista.length < 3) return lista.slice();
+    var max = lista.reduce(function (a, b) { return (b.price_cents || 0) > (a.price_cents || 0) ? b : a; });
+    var resto = lista.filter(function (p) { return p !== max; });
+    // l'ancora ha senso solo se costa davvero piu' degli altri
+    var conAncora = resto.some(function (p) { return (p.price_cents || 0) < (max.price_cents || 0); });
+    var testa = conAncora ? [max] : [];
+    if (!conAncora) resto = lista.slice();
+    return testa.concat(resto.filter(menuPreferito), resto.filter(function (p) { return !menuPreferito(p); }));
   }
 
   function camonBuildCard(p, vetrina) {
@@ -20715,6 +20743,7 @@
         (vetrina && p.is_signature ? '<span class="mv-casa">La casa consiglia</span>' : '') +
         '<div class="drink-name">' + psEsc(menuNome(p.name)) + '</div>' +
         (desc ? '<div class="mr-desc">' + psEsc(desc) + '</div>' : '') +
+        (!vetrina && menuPreferito(p) ? '<div class="mr-pref">Il preferito di CamOn</div>' : '') +
         (soloSpillatore ? '<div class="mr-self">Self-service</div>' : '') +
       '</div>' +
       '<div class="mr-prezzo">' + menuPrezzo(p.price_cents) + '</div>';
