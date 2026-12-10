@@ -2326,7 +2326,7 @@
      ammassato in alto. Margini in %, altezze in vh/dvh. */
   .cs-setup, .cs-play {
     position:relative; display:flex; flex-direction:column;
-    min-height:calc(var(--schermo-h) - 76px - var(--safe-top));
+    min-height:calc(var(--schermo-h) - 82px - var(--safe-top));
     padding:1vh 6% calc(var(--nav-space) + 2vh);
   }
   /* ---- preparazione ---- */
@@ -2999,7 +2999,7 @@
      tacche che si riempiono col livello. Margini in %, altezze in vh. */
   #sq-modes {
     justify-content: flex-start; gap: 2.2vh;
-    min-height: calc(100dvh - 76px - var(--safe-top));
+    min-height: calc(100dvh - 82px - var(--safe-top));
     padding: 1vh 6% calc(var(--nav-space) + 2vh);
   }
   #sq-modes .sq-modes-head { margin-bottom: 0; }
@@ -3799,7 +3799,7 @@
      sulla larghezza), cosi' su ogni telefono resta in proporzione. */
   .kings-area {
     --kc: min(calc(var(--schermo-h) * 0.46), 112vw);
-    min-height: calc(var(--schermo-h) - 76px - var(--safe-top));
+    min-height: calc(var(--schermo-h) - 82px - var(--safe-top));
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 1vh 6% calc(var(--nav-space) + 1vh);
     text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -4090,6 +4090,13 @@
   }
   .game-guide::-webkit-scrollbar { display: none; }
   .gg-icon { font-size: 60px; margin: 6px 0 4px; }
+  /* le guide dei giochi da tavolo stanno in una schermata: il titolo grande
+     ripeteva quello della testata, l'icona era enorme e i margini larghi */
+  .game-guide .gg-title { display: none; }
+  .game-guide .gg-icon { font-size: 44px; margin: 0 0 2px; }
+  .game-guide .gg-intro { margin: 4px auto 14px; line-height: 1.5; }
+  .game-guide .gg-steps { gap: 9px; margin-bottom: 14px; }
+  .game-guide .gg-step { padding-top: 11px !important; padding-bottom: 11px !important; }
   .gg-title { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px; color:var(--text); line-height:1; }
   .gg-intro { font-family:'Manrope',sans-serif; font-size:13.5px; color:rgba(255,255,255,0.55); line-height:1.6; max-width:300px; margin:10px auto 22px; }
   .gg-steps { display:flex; flex-direction:column; gap:12px; width:100%; max-width:340px; margin-bottom:22px; }
