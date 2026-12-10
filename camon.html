@@ -6807,7 +6807,7 @@
   .book-quick { display: flex; gap: 7px; margin-bottom: 1.2dvh; overflow-x: auto; scrollbar-width: none; }
   .book-quick::-webkit-scrollbar { display: none; }
   .book-quick button {
-    flex: 1 1 0; min-width: 0; padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+    flex: 1 1 0; min-width: 0; padding: 9px 2px; border-radius: 12px; letter-spacing: -.2px; border: 1px solid rgba(255,255,255,.12);
     background: rgba(255,255,255,.04); color: #fff; font: 700 12.5px 'Manrope', sans-serif; line-height: 1.15; text-align: center;
   }
   .book-quick button small { display: block; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.45); }
@@ -11441,6 +11441,8 @@
   /* Date rapide: Stasera, Domani e il prossimo weekend; il calendario del
      mese si apre solo con "Altra data". */
   let bookQuickMode = true;
+  // nome del giorno per intero: si legge meglio di "Sab" o "Mer"
+  const BOOK_GIORNI_INTERI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
   function bookQuickGiorni() {
     const oggi = new Date(); oggi.setHours(0,0,0,0);
     const out = [], visti = {};
@@ -11452,7 +11454,7 @@
     const prossimi = [];
     for (let i = 2; i < 7; i++) prossimi.push(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i));
     [[5, 6], [3, 4]].forEach(function (giorni) {
-      prossimi.forEach(function (d) { if (giorni.indexOf(d.getDay()) >= 0) add(d, bookCalGiorni[d.getDay()]); });
+      prossimi.forEach(function (d) { if (giorni.indexOf(d.getDay()) >= 0) add(d, BOOK_GIORNI_INTERI[d.getDay()]); });
     });
     out.sort(function (a, b) { return a.d - b.d; });
     return out;
