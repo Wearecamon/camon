@@ -11447,15 +11447,13 @@
     const add = (d, nome) => { const k = d.getTime(); if (!visti[k] && out.length < 4) { visti[k] = 1; out.push({ d: d, nome: nome }); } };
     add(new Date(oggi), 'Stasera');
     add(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + 1), 'Domani');
-    // poi il prossimo venerdi' e sabato (entro la settimana), altrimenti i giorni dopo
-    for (let i = 2; i < 7 && out.length < 4; i++) {
-      const d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i);
-      if (d.getDay() === 5 || d.getDay() === 6) add(d, bookCalGiorni[d.getDay()]);
-    }
-    for (let i = 2; out.length < 4; i++) {
-      const d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i);
-      add(d, bookCalGiorni[d.getDay()]);
-    }
+    // gli altri due posti solo alle serate forti (mer-sab): prima venerdi' e
+    // sabato, poi mercoledi' e giovedi'; mai domenica, lunedi' o martedi'
+    const prossimi = [];
+    for (let i = 2; i < 7; i++) prossimi.push(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i));
+    [[5, 6], [3, 4]].forEach(function (giorni) {
+      prossimi.forEach(function (d) { if (giorni.indexOf(d.getDay()) >= 0) add(d, bookCalGiorni[d.getDay()]); });
+    });
     out.sort(function (a, b) { return a.d - b.d; });
     return out;
   }
