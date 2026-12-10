@@ -6832,6 +6832,34 @@
   /* Prenota: la scelta del tavolo sta tutta nello schermo, niente
      effetto elastico che la fa sembrare da scorrere */
   #book-step1 .book-scroll { overscroll-behavior: none; }
+
+  /* ===== PRENOTA: fila dei giorni e orari grandi ===== */
+  .book-quick { gap: 8px; margin: 0 -18px 1.4dvh; padding: 2px 18px 4px; scroll-snap-type: x proximity; scroll-padding: 0 18px; }
+  .book-quick .bq-day {
+    flex: 0 0 auto; width: 58px; padding: 8px 0 7px; border-radius: 14px; position: relative; scroll-snap-align: start;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; letter-spacing: 0;
+    border: 1.5px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #fff;
+  }
+  .book-quick .bq-day .bq-gs, .book-quick .bq-day .bq-ms { font: 600 11px 'Manrope', sans-serif; color: rgba(255,255,255,.55); }
+  .book-quick .bq-day b { font: 400 26px/1.05 'Anton', sans-serif; }
+  .book-quick .bq-day.forte::after { content: ''; position: absolute; top: 6px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #F7CC49; }
+  .book-quick .bq-day.on { background: #F7CC49; border-color: #F7CC49; color: #14110A; }
+  .book-quick .bq-day.on .bq-gs, .book-quick .bq-day.on .bq-ms { color: rgba(20,17,10,.7); }
+  .book-quick .bq-day.on.forte::after { background: #14110A; }
+  .book-quick .bq-day.pieno { border-style: dashed; opacity: .45; }
+  .book-quick .bq-day:disabled { opacity: .45; }
+  .book-quick .bq-altra { width: 72px; justify-content: center; gap: 5px; }
+  .book-quick .bq-altra svg { width: 22px; height: 22px; }
+  .book-quick .bq-altra.on .bq-ms { color: #14110A; }
+  #bfield-datetime.rapido .book-time-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 9px !important; }
+  #bfield-datetime.rapido .book-time-slot {
+    padding: 13px 0; border-radius: 13px; border-width: 1.5px; text-align: center;
+    font: 800 16px 'Manrope', sans-serif; letter-spacing: .3px;
+  }
+  #bfield-datetime.rapido .book-time-slot.sel { background: #F7CC49; border-color: #F7CC49; color: #14110A; }
+  /* Prenota: schede pulite, senza numerazione "01 //" ne' etichette (Sociale, Premium...) */
+  #page-book .book-type-name::before { content: none !important; display: none !important; }
+  #page-book .book-type-badge { display: none !important; }
 </style>
 </head>
 <body>
@@ -11375,7 +11403,8 @@
     return val === 'Solo io' ? 1 : (parseInt(val) || 1);
   }
   function bookPersoneBucket(n) { return n <= 2 ? 'S' : n <= 4 ? 'M' : 'L'; }
-  const BOOK_TIME_SLOTS = ['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30','23:00','23:30'];
+  // 19:00-22:30: chi arriva dopo le 23 di solito non prenota (e puo' scriverlo nelle note)
+  const BOOK_TIME_SLOTS = ['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30'];
   // Un gruppo grande "chiude" più facilmente l'intera giornata (tavolo/stanza
   // grande già occupato), mentre per 1-2 persone è raro non trovare posto.
   function bookDayFull(dateStr, bucket) {
@@ -11445,20 +11474,13 @@
   const BOOK_GIORNI_INTERI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
   function bookQuickGiorni() {
     const oggi = new Date(); oggi.setHours(0,0,0,0);
-    const out = [], visti = {};
-    const add = (d, nome) => { const k = d.getTime(); if (!visti[k] && out.length < 4) { visti[k] = 1; out.push({ d: d, nome: nome }); } };
-    add(new Date(oggi), 'Stasera');
-    add(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + 1), 'Domani');
-    // gli altri due posti solo alle serate forti (mer-sab): prima venerdi' e
-    // sabato, poi mercoledi' e giovedi'; mai domenica, lunedi' o martedi'
-    const prossimi = [];
-    for (let i = 2; i < 7; i++) prossimi.push(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i));
-    [[5, 6], [3, 4]].forEach(function (giorni) {
-      prossimi.forEach(function (d) { if (giorni.indexOf(d.getDay()) >= 0) add(d, BOOK_GIORNI_INTERI[d.getDay()]); });
-    });
-    out.sort(function (a, b) { return a.d - b.d; });
+    const out = [];
+    for (let i = 0; i < 14; i++) out.push({ d: new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i), oggi: i === 0 });
     return out;
   }
+  /* Fila che scorre con i prossimi 14 giorni: giorno piccolo, numero grande,
+     mese piccolo. Puntino giallo sulle serate forti (mer-sab), tratteggio sui
+     giorni pieni. In fondo "Altra data" apre il calendario del mese. */
   function bookQuickRender() {
     const box = document.getElementById('book-quick');
     const riga = document.getElementById('bfield-datetime');
@@ -11466,15 +11488,29 @@
     const persone = bookGetPersoneNum();
     const giorni = bookQuickGiorni();
     const selT = bookCalSelected ? bookCalSelected.getTime() : null;
-    // se la data scelta non e' tra le rapide, si lavora sul calendario
     if (bookQuickMode && selT != null && !giorni.some(g => g.d.getTime() === selT)) bookQuickMode = false;
     riga.classList.toggle('rapido', bookQuickMode);
+    const scorri = box.scrollLeft;
     box.innerHTML = giorni.map(function (g, i) {
       const libero = bookIsDateAvailable(g.d, persone);
       const on = bookQuickMode && selT === g.d.getTime();
-      return '<button type="button" class="' + (on ? 'on' : '') + '"' + (libero ? '' : ' disabled') + ' onclick="bookQuickPick(' + i + ')">'
-        + g.nome + '<small>' + (libero ? g.d.getDate() + ' ' + bookCalMesi[g.d.getMonth()].slice(0,3).toLowerCase() : 'pieno') + '</small></button>';
-    }).join('') + '<button type="button" class="' + (bookQuickMode ? '' : 'on') + '" onclick="bookQuickAltra()">Altra data<small>calendario</small></button>';
+      const forte = [3,4,5,6].indexOf(g.d.getDay()) >= 0;
+      return '<button type="button" class="bq-day' + (on ? ' on' : '') + (libero ? '' : ' pieno') + (forte ? ' forte' : '') + '"'
+        + (libero ? '' : ' disabled') + ' onclick="bookQuickPick(' + i + ')">'
+        + '<span class="bq-gs">' + (g.oggi ? 'Oggi' : bookCalGiorni[g.d.getDay()]) + '</span>'
+        + '<b>' + g.d.getDate() + '</b>'
+        + '<span class="bq-ms">' + (libero ? bookCalMesi[g.d.getMonth()].slice(0,3) : 'Pieno') + '</span></button>';
+    }).join('') + '<button type="button" class="bq-day bq-altra' + (bookQuickMode ? '' : ' on') + '" onclick="bookQuickAltra()">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+      + '<span class="bq-ms">Altra data</span></button>';
+    box.scrollLeft = scorri;
+    // il giorno scelto resta in vista
+    const sel = box.querySelector('.bq-day.on');
+    if (sel) {
+      const r = sel.getBoundingClientRect(), rb = box.getBoundingClientRect();
+      if (r.right > rb.right - 18) box.scrollLeft += r.right - rb.right + 18;
+      else if (r.left < rb.left + 18) box.scrollLeft = Math.max(0, box.scrollLeft + r.left - rb.left - 18);
+    }
   }
   function bookQuickPick(i) {
     const g = bookQuickGiorni()[i];
