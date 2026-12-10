@@ -6165,7 +6165,7 @@
     animation: ind-serranda 1.05s cubic-bezier(.6,0,.2,1) 1.15s both;
   }
   #ind-serranda::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); box-shadow: 0 0 12px rgba(247,204,73,0.95), 0 0 34px 8px rgba(247,204,73,0.45); }
-  @keyframes ind-serranda { to { transform: translateY(-101%); } }
+  @keyframes ind-serranda { 85% { opacity: 1; } to { transform: translateY(-101%); opacity: 0; } }
   #ind-serranda .ind-serr-logo { height: 30vw; max-height: 140px; opacity: 0; animation: ind-serr-on 1s steps(1) 0.1s both; }
   #ind-serranda .ind-serr-logo .ind-png-logo { filter: drop-shadow(0 0 3px rgba(247,204,73,0.95)) drop-shadow(0 0 14px rgba(247,204,73,0.6)); }
   #ind-serranda .ind-serr-tag { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 4px; color: rgba(255,255,255,0.75); opacity: 0; animation: ind-serr-on 1s steps(1) 0.45s both; }
@@ -6818,6 +6818,11 @@
 </style>
 </head>
 <body>
+  <!-- Serranda d'apertura: sta qui, prima di tutto, cosi' e' la prima cosa
+       che si vede (prima la creava lo script a fine caricamento e per un
+       attimo compariva la home). Una volta per sessione. -->
+  <div id="ind-serranda"><div class="ind-serr-logo"><img src="logo/camon-logo-scuro.png" alt="CAM ON" class="ind-png-logo"></div><div class="ind-serr-tag">PLAY. MEET. REPEAT.</div></div>
+  <script>try { if (sessionStorage.getItem('ind-serranda') === '1') { var _s = document.getElementById('ind-serranda'); _s.parentNode.removeChild(_s); } else sessionStorage.setItem('ind-serranda', '1'); } catch (e) {}</script>
   <!-- Coperchio mostrato solo se il telefono viene coricato -->
   <div id="ruota-schermo">
     <div class="ruota-ico" aria-hidden="true">
@@ -19916,6 +19921,7 @@
     if (window.scrollY > max || (vv && vv.offsetTop > 0)) window.scrollTo(0, Math.min(window.scrollY, max));
     if (typeof fitActivePage === 'function') fitActivePage();
   }
+  window.camonRidisegna = tastieraChiusa; // usata anche dalla serranda d'apertura
   document.addEventListener('focusout', function (e) {
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) {
@@ -21604,17 +21610,24 @@
       var l = b.querySelector('.nav-label'); if (l && !b.getAttribute('aria-label')) b.setAttribute('aria-label', l.textContent.trim());
     });
     /* la serranda si alza una volta per sessione; un tocco la salta */
-    var vista = false;
-    try { vista = sessionStorage.getItem('ind-serranda') === '1'; sessionStorage.setItem('ind-serranda', '1'); } catch (e) {}
-    if (!vista) {
-      var s = document.createElement('div');
-      s.id = 'ind-serranda';
-      var l = document.createElement('div'); l.className = 'ind-serr-logo'; l.appendChild(pngLogo());
-      var t = document.createElement('div'); t.className = 'ind-serr-tag'; t.textContent = 'PLAY. MEET. REPEAT.';
-      s.appendChild(l); s.appendChild(t);
-      document.body.appendChild(s);
-      s.addEventListener('click', function () { s.remove(); });
-      setTimeout(function () { s.remove(); }, 1500);
+    /* la serranda e' gia' nella pagina (subito dopo <body>); qui si toglie
+       quando ha finito di salire o al tocco. Poi si fa ridisegnare lo
+       schermo: su iPhone, dall'app sulla Home, la striscia di serranda
+       passata sotto la barra di stato restava dipinta (fascia nera in cima)
+       finche' non si toccava qualcosa. */
+    var s = document.getElementById('ind-serranda');
+    if (s) {
+      var via = function () {
+        if (!s.parentNode) return;
+        s.remove();
+        if (typeof window.camonRidisegna === 'function') {
+          window.camonRidisegna();
+          setTimeout(window.camonRidisegna, 250);
+        }
+      };
+      s.addEventListener('animationend', function (e) { if (e.target === s) via(); });
+      s.addEventListener('click', via);
+      setTimeout(via, 2200); // rete: se animationend non arriva
     }
 
     /* cambio pagina: avanti la striscia LED scende, indietro sale */
