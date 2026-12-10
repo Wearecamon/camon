@@ -6157,13 +6157,19 @@
   @keyframes ind-led-giu { 0% { top: 0; opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
   @keyframes ind-led-su  { 0% { top: 100%; opacity: 1; } 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
   #ind-serranda {
-    position: fixed; inset: 0; z-index: 9500;
+    /* piu' alta dello schermo: su iPhone all'apertura dall'icona le misure
+       a volte sono corte e in fondo spuntava la home ("Scopri CamOn") */
+    position: fixed; top: 0; left: 0; right: 0; bottom: auto; z-index: 9500;
+    height: calc(100lvh + 30vh); padding-bottom: 30vh; box-sizing: border-box;
+    will-change: transform; transform: translateZ(0);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4%;
     background:
       repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 3.2%, rgba(0,0,0,0.55) 3.2% 3.5%, transparent 3.5% 3.6%),
       linear-gradient(180deg, #232323, #151515 60%, #0e0e0e);
-    animation: ind-serranda 1.05s cubic-bezier(.6,0,.2,1) 1.15s both;
   }
+  /* si alza solo quando l'app ha finito di caricare (classe "su"): mentre
+     il telefono e' ancora occupato a caricare l'animazione andava a scatti */
+  #ind-serranda.su { animation: ind-serranda .7s cubic-bezier(.55,0,.2,1) both; }
   #ind-serranda::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); box-shadow: 0 0 12px rgba(247,204,73,0.95), 0 0 34px 8px rgba(247,204,73,0.45); }
   @keyframes ind-serranda { 85% { opacity: 1; } to { transform: translateY(-101%); opacity: 0; } }
   #ind-serranda .ind-serr-logo { height: 30vw; max-height: 140px; opacity: 0; animation: ind-serr-on 1s steps(1) 0.1s both; }
@@ -6231,7 +6237,6 @@
   .page.ind-entra { animation: ind-entra 0.26s ease-out both !important; }
   @keyframes ind-entra { from { opacity: 0; } to { opacity: 1; } }
   #ind-led.giu, #ind-led.su { animation-duration: 0.3s !important; }
-  #ind-serranda { animation-delay: 0.75s !important; animation-duration: 0.6s !important; }
   #ind-serranda .ind-serr-tag { animation-delay: 0.3s !important; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -6822,7 +6827,9 @@
        che si vede (prima la creava lo script a fine caricamento e per un
        attimo compariva la home). Una volta per sessione. -->
   <div id="ind-serranda"><div class="ind-serr-logo"><img src="logo/camon-logo-scuro.png" alt="CAM ON" class="ind-png-logo"></div><div class="ind-serr-tag">PLAY. MEET. REPEAT.</div></div>
-  <script>try { if (sessionStorage.getItem('ind-serranda') === '1') { var _s = document.getElementById('ind-serranda'); _s.parentNode.removeChild(_s); } else sessionStorage.setItem('ind-serranda', '1'); } catch (e) {}</script>
+  <script>try { if (sessionStorage.getItem('ind-serranda') === '1') { var _s = document.getElementById('ind-serranda'); _s.parentNode.removeChild(_s); } else sessionStorage.setItem('ind-serranda', '1'); } catch (e) {}
+  /* rete di sicurezza: se lo script dell'app si blocca, la serranda sale comunque */
+  setTimeout(function () { var s = document.getElementById('ind-serranda'); if (s && !s.classList.contains('su')) s.classList.add('su'); }, 8000);</script>
   <!-- Coperchio mostrato solo se il telefono viene coricato -->
   <div id="ruota-schermo">
     <div class="ruota-ico" aria-hidden="true">
@@ -21635,9 +21642,26 @@
         avvioSistemato();
         setTimeout(avvioSistemato, 250);
       };
-      s.addEventListener('animationend', function (e) { if (e.target === s) via(); });
+      s.addEventListener('animationend', function (e) { if (e.target === s && e.animationName === 'ind-serranda') via(); });
       s.addEventListener('click', via);
-      setTimeout(via, 2200); // rete: se animationend non arriva
+      // sale quando la pagina e' caricata del tutto e il telefono e' libero,
+      // ma resta giu' almeno ~0,9 s dall'apertura cosi' il logo si vede
+      var alzata = false;
+      var alza = function () {
+        if (alzata) return; alzata = true;
+        var attesa = Math.max(120, 900 - (window.performance ? performance.now() : 0));
+        setTimeout(function () {
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
+            s.classList.add('su');
+            setTimeout(via, 1100); // rete: se animationend non arriva
+          }); });
+        }, attesa);
+      };
+      if (document.readyState === 'complete') alza();
+      else {
+        window.addEventListener('load', alza, { once: true });
+        setTimeout(alza, 2500); // immagini lente in rete: non si aspetta oltre
+      }
     }
 
     /* cambio pagina: avanti la striscia LED scende, indietro sale */
