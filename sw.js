@@ -2,7 +2,7 @@
    Ogni apertura del bookmark prova a caricare la versione aggiornata
    dalla rete; se non c'è connessione usa quella in cache. */
 
-const CACHE = 'camon-v6';
+const CACHE = 'camon-v7';
 
 /* Attiva subito, ma NON ruba il controllo delle pagine già aperte
    (niente clients.claim): così il reload automatico in-page si attiva
@@ -30,6 +30,8 @@ self.addEventListener('fetch', e => {
   const isApi = url.hostname.includes('supabase');
 
   if (isApi) return; /* le chiamate al backend passano sempre dalla rete */
+  /* video: sempre dalla rete, mai dalla cache (il telefono li chiede a pezzi e teneva quello vecchio) */
+  if (req.headers.has('range') || /\.(mp4|webm|mov)$/i.test(url.pathname)) return;
 
   if (isNavigation || isSameOrigin) {
     /* Network-first: prova la rete, aggiorna la cache, ritorna la risposta.
