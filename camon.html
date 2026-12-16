@@ -6933,6 +6933,30 @@
   #page-home .section-eyebrow::before, #page-home .hiw-title::before, #page-home .offers-title::before { content: none !important; display: none !important; margin: 0 !important; }
   /* Giochi: niente "CAMON // GAME 01" sulle copertine */
   .game-slide::after { content: none !important; display: none !important; }
+
+  /* ===== FONT DEL BRAND: solo due caratteri in tutta l'app =====
+     Anton = il carattere del logo (il logo e' in Impact, Anton e' la sua
+     versione per il web): titoli, numeri grandi, bottoni gialli principali.
+     Manrope = tutto il resto (testi, etichette piccole, bottoni secondari).
+     Niente altri caratteri (via Space Mono, Georgia, Bebas). */
+  #bfield-datetime.rapido .book-time-slot, #page-book .book-time-slot,
+  #page-book .persone-piu button, #page-book .pp-agg {
+    font-family: 'Anton', sans-serif !important; font-weight: 400 !important; letter-spacing: .02em !important;
+  }
+  #bfield-datetime.rapido .book-time-slot { font-size: 19px !important; }
+  .book-confirm-btn, .book-new-btn, .wallet-recharge-btn, .band-add-btn, .prof-chiedi-salva,
+  .game-modal-btn, .sq-explain-close, .story-btn.go, .pwa-banner-btn, .l3-az-b {
+    font-family: 'Anton', sans-serif !important; font-weight: 400 !important;
+    text-transform: uppercase; letter-spacing: .03em !important;
+  }
+  .book-confirm-btn { font-size: 20px !important; }
+  .book-new-btn, .wallet-recharge-btn, .prof-chiedi-salva, .game-modal-btn, .sq-explain-close, .story-btn.go { font-size: 17px !important; }
+  .band-add-btn, .pwa-banner-btn { font-size: 15px !important; }
+  .ac-top, .ac-ok, .tk-info small, .tk-info span, .tk-strappo small, .voci-sez { font-family: 'Manrope', sans-serif !important; font-weight: 800 !important; }
+  .ac-targa, .ac-nome, .ac-badge b, .tk-info b, .tk-dati, .tk-strappo b { font-family: 'Anton', sans-serif !important; }
+  .inv-clip, .inv-doc, .inv-news { font-family: 'Manrope', sans-serif !important; }
+  .inv-clip-title, .inv-news-title { font-family: 'Anton', sans-serif !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: .01em; }
+  svg text[font-family*="Bebas"], svg text[font-family*="Georgia"] { font-family: 'Anton', sans-serif !important; font-weight: 400 !important; }
 </style>
 </head>
 <body>
