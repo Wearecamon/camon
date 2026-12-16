@@ -7113,7 +7113,7 @@
        che si vede (prima la creava lo script a fine caricamento e per un
        attimo compariva la home). Una volta per sessione. -->
   <div id="ind-serranda"><div class="ind-serr-logo"><img src="logo/camon-logo-scuro.png" alt="CAM ON" class="ind-png-logo"></div><div class="ind-serr-tag">PLAY. MEET. REPEAT.</div></div>
-  <script>try { if (sessionStorage.getItem('ind-serranda') === '1') { var _s = document.getElementById('ind-serranda'); _s.parentNode.removeChild(_s); } else sessionStorage.setItem('ind-serranda', '1'); } catch (e) {}
+  <script>/* serranda: a ogni nuova apertura del sito o dell'app (link, indirizzo, icona sulla Home), mai quando si ricarica la pagina o quando l'app si aggiorna da sola */try { var _n = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; var _tipo = _n ? _n.type : (performance.navigation && performance.navigation.type === 1 ? 'reload' : 'navigate'); if (_tipo === 'reload' || _tipo === 'back_forward') { var _s = document.getElementById('ind-serranda'); _s.parentNode.removeChild(_s); } } catch (e) {}
   /* rete di sicurezza: se lo script dell'app si blocca, la serranda sale comunque */
   setTimeout(function () { var s = document.getElementById('ind-serranda'); if (s && !s.classList.contains('su')) s.classList.add('su'); }, 8000);</script>
   <!-- Coperchio mostrato solo se il telefono viene coricato -->
