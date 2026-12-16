@@ -1675,6 +1675,20 @@
   .l3-load { position:absolute; left:0; bottom:0; height:2px; width:0; background:var(--brand); z-index:6; box-shadow:0 0 8px var(--brand); transition:width .3s; }
   .l3-load.on { width:70%; transition:width 2.5s cubic-bezier(.1,.6,.3,1); }
   .book-pick-map .l3 { border:none; border-radius:0; }
+  /* guardarsi attorno dal tavolo (foto a 360 gradi) */
+  .l3-giro { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; pointer-events:none; transition:opacity .45s ease; touch-action:none; cursor:grab; z-index:0; }
+  .l3-giro.on { opacity:1; pointer-events:auto; }
+  .l3-giro.tieni { cursor:grabbing; }
+  .l3-gira { position:absolute; left:50%; bottom:4%; z-index:4; width:max-content; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:30px; background:rgba(0,0,0,.6); border:1px solid rgba(247,204,73,.45); font-family:'Manrope',sans-serif; font-size:12px; font-weight:700; color:#fff; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .4s; }
+  .l3-gira.on { opacity:1; }
+  .l3.con-az .l3-gira { bottom:19%; }
+  .l3-az { position:absolute; left:4%; right:4%; bottom:4%; z-index:5; display:flex; gap:8px; opacity:0; pointer-events:none; transform:translateY(8px); transition:opacity .3s, transform .3s; }
+  .l3-az.on { opacity:1; pointer-events:auto; transform:none; }
+  .l3-az-b { flex:1.4; border:none; border-radius:12px; padding:12px 10px; background:var(--brand); color:#0b0b0b; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:.6px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.5); -webkit-tap-highlight-color:transparent; }
+  .l3-az-b.sec { flex:1; background:rgba(0,0,0,.62); color:#fff; border:1px solid rgba(255,255,255,.28); }
+  .l3-az-b:active { transform:scale(.97); }
+  .l3-gira svg { width:22px; height:22px; flex:none; animation:l3mano 1.8s ease-in-out infinite; }
+  @keyframes l3mano { 0%,100% { transform:translateX(-5px); } 50% { transform:translateX(5px); } }
   .book-back-btn { background:rgba(255,255,255,0.07); color:var(--text); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:14px; font-family:'Manrope',sans-serif; font-size:13px; font-weight:700; cursor:pointer; width:100%; -webkit-tap-highlight-color:transparent; }
   /* step scelta tavolo */
   .book-pick-head { padding:20px 22px 0; display:flex; align-items:center; gap:18px; }
@@ -13033,6 +13047,7 @@
   }
 
   function bookPickBack() {
+    if (l3Scelta) l3Scelta.giro.libera();
     document.getElementById('book-step-pick').style.display = 'none';
     if (currentBooking) {
       bookOccupied[currentBooking.table] = true;
@@ -13049,6 +13064,7 @@
   }
 
   async function bookFinalizeWithTable(assigned) {
+    if (l3Scelta) l3Scelta.giro.libera();
     if (!bookPendingData) return;
     var p = bookPendingData;
     bookOccupied[assigned] = true;
@@ -13579,8 +13595,10 @@
        pianta <-> pano  : intro / intro-rev
        pano <-> tavolo  : un volo per tavolo (T5 / T5-rev)
      ============================================================ */
-  var L3_V = '20261217';
+  var L3_V = '20261217b';
   var L3_DIR = 'locale3d/';
+  // per ogni posto: inclinazione e campo visivo della vista dal tavolo, cosi' la foto 360 parte identica
+  var L3_GIRI = {"T1":{"pitch":2.22,"fov":73.74},"T2":{"pitch":2.26,"fov":73.74},"T3":{"pitch":1.44,"fov":73.74},"T4":{"pitch":1.97,"fov":73.74},"T5":{"pitch":3.44,"fov":73.74},"T6":{"pitch":4.08,"fov":73.74},"T7":{"pitch":3.99,"fov":73.74},"T8":{"pitch":1.48,"fov":73.74},"T9":{"pitch":3.47,"fov":73.74},"T10":{"pitch":3.41,"fov":73.74},"T11":{"pitch":1.97,"fov":73.74},"T12":{"pitch":1.78,"fov":73.74},"SALA":{"pitch":-9.8,"fov":93.27}};
   var L3_PUNTI = {"pano":{"T1":[0.5585,0.493],"T2":[0.5638,0.6023],"T3":[0.6469,0.751],"T4":[0.4664,0.7588],"T5":[0.31,0.493],"T6":[0.3629,0.5723],"T7":[0.3538,0.6576],"T8":[0.3431,0.7588],"T9":[0.2558,0.5723],"T10":[0.2397,0.6576],"T11":[0.2206,0.7588],"T12":[0.8537,0.7232],"SALA":[0.4205,0.2953]},"pianta":{"T1":[0.5675,0.5713],"T2":[0.5676,0.7261],"T3":[0.6445,0.8998],"T4":[0.462,0.908],"T5":[0.2627,0.5713],"T6":[0.3378,0.6862],"T7":[0.3378,0.795],"T8":[0.3378,0.908],"T9":[0.2145,0.6862],"T10":[0.2145,0.795],"T11":[0.2144,0.908],"T12":[0.8607,0.8701],"SALA":[0.3793,0.2074]}};
   var L3_RIDOTTO = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var l3Conferma = null, l3Scelta = null, l3UltimoVisto = null;
@@ -13593,6 +13611,170 @@
   function l3Asset(code) { return code === 'SALETTA' ? 'SALA' : code; }
   function l3Tavolo(s) { return s !== 'pianta' && s !== 'pano'; }
 
+  /* ---- guardarsi attorno: foto a 360 gradi su WebGL, si gira col dito ---- */
+  var L3_GIRO_VISTO = false;
+  function L3Giro(box, prima) {
+    var self = this;
+    this.box = box; this.codice = null; this.tex = {}; this.pronto = false;
+    this.yaw = 0; this.pitch = 0; this.fov = 70; this.base = { pitch: 0, fov: 70 };
+    this.vy = 0; this.vp = 0; this.anim = 0; this.mosso = false;
+    var c = document.createElement('canvas'); c.className = 'l3-giro';
+    box.insertBefore(c, prima.nextSibling); this.c = c;
+    var h = document.createElement('div'); h.className = 'l3-gira';
+    h.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg>Trascina per guardarti attorno';
+    box.appendChild(h); this.hint = h;
+    var gl = null;
+    try { gl = c.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false }); } catch (e) {}
+    this.gl = gl;
+    if (!gl) return;
+    var vs = 'attribute vec2 p; varying vec2 q; void main(){ q = p; gl_Position = vec4(p, 0.0, 1.0); }';
+    var fs = 'precision highp float; varying vec2 q; uniform sampler2D t; uniform vec4 v;'
+      + 'void main(){ vec3 r = normalize(vec3(q.x * v.w * v.z, q.y * v.z, 1.0));'
+      + ' float cp = cos(v.y), sp = sin(v.y); r = vec3(r.x, r.y * cp + r.z * sp, -r.y * sp + r.z * cp);'
+      + ' float cy = cos(v.x), sy = sin(v.x); r = vec3(r.x * cy + r.z * sy, r.y, -r.x * sy + r.z * cy);'
+      + ' float u = 0.5 + atan(r.x, r.z) / 6.2831853; float w = 0.5 + asin(clamp(r.y, -1.0, 1.0)) / 3.1415927;'
+      + ' gl_FragColor = texture2D(t, vec2(u, w)); }';
+    var sh = function (tipo, src) { var o = gl.createShader(tipo); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    var pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { this.gl = null; return; }
+    gl.useProgram(pr);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+    this.uv = gl.getUniformLocation(pr, 'v');
+    // dito / mouse
+    var giu = null, ultimo = null, tocchi = {}, pinza = 0;
+    var pos = function (e) { return { x: e.clientX, y: e.clientY, t: performance.now() }; };
+    c.addEventListener('pointerdown', function (e) {
+      if (!self.pronto) return;
+      tocchi[e.pointerId] = pos(e);
+      try { c.setPointerCapture(e.pointerId); } catch (er) {}
+      self.ferma(); c.classList.add('tieni'); self.nascondiAiuto();
+      var k = Object.keys(tocchi);
+      if (k.length === 2) { var a = tocchi[k[0]], bb = tocchi[k[1]]; pinza = Math.hypot(a.x - bb.x, a.y - bb.y); giu = null; }
+      else { giu = ultimo = pos(e); self.vy = self.vp = 0; }
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (!tocchi[e.pointerId]) return;
+      tocchi[e.pointerId] = pos(e);
+      var k = Object.keys(tocchi);
+      if (k.length === 2) {
+        var a = tocchi[k[0]], bb = tocchi[k[1]], d = Math.hypot(a.x - bb.x, a.y - bb.y);
+        if (pinza > 0) { self.fov = Math.max(38, Math.min(95, self.fov * pinza / d)); pinza = d; self.mosso = true; self.disegna(); }
+        return;
+      }
+      if (!giu) return;
+      var p = pos(e), gradi = self.fov / c.clientHeight;
+      var dy = (p.x - ultimo.x) * gradi, dp = (p.y - ultimo.y) * gradi, dt = Math.max(8, p.t - ultimo.t);
+      self.yaw -= dy; self.pitch = Math.max(-62, Math.min(62, self.pitch + dp));
+      // spinta massima limitata: un colpo secco non fa girare la stanza come una trottola
+      self.vy = Math.max(-10, Math.min(10, -dy / dt * 16)); self.vp = Math.max(-6, Math.min(6, dp / dt * 16));
+      ultimo = p; self.mosso = true; self.disegna();
+    });
+    var su = function (e) {
+      if (!tocchi[e.pointerId]) return;
+      delete tocchi[e.pointerId]; c.classList.remove('tieni');
+      if (Object.keys(tocchi).length) { pinza = 0; giu = null; return; }
+      if (giu && ultimo && performance.now() - ultimo.t < 80) self.inerzia();
+      giu = null;
+    };
+    c.addEventListener('pointerup', su); c.addEventListener('pointercancel', su);
+    c.addEventListener('wheel', function (e) {
+      if (!self.pronto) return;
+      e.preventDefault(); self.fov = Math.max(38, Math.min(95, self.fov + e.deltaY * 0.04)); self.mosso = true; self.disegna();
+    }, { passive: false });
+  }
+  L3Giro.prototype.attivo = function () { return !!this.codice && this.pronto; };
+  L3Giro.prototype.ferma = function () { if (this.anim) cancelAnimationFrame(this.anim); this.anim = 0; };
+  L3Giro.prototype.nascondiAiuto = function () { this.hint.classList.remove('on'); L3_GIRO_VISTO = true; };
+  L3Giro.prototype.inerzia = function () {
+    var self = this;
+    this.ferma();
+    var passo = function () {
+      self.vy *= 0.93; self.vp *= 0.9;
+      if (Math.abs(self.vy) < 0.01 && Math.abs(self.vp) < 0.01) { self.anim = 0; return; }
+      self.yaw += self.vy; self.pitch = Math.max(-62, Math.min(62, self.pitch + self.vp));
+      self.disegna(); self.anim = requestAnimationFrame(passo);
+    };
+    this.anim = requestAnimationFrame(passo);
+  };
+  L3Giro.prototype.disegna = function () {
+    var gl = this.gl, c = this.c;
+    if (!gl || !this.pronto) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+    if (!w || !h) return;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    gl.viewport(0, 0, w, h);
+    var r = Math.PI / 180;
+    gl.uniform4f(this.uv, this.yaw * r, this.pitch * r, Math.tan(this.fov * r / 2), w / h);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  L3Giro.prototype.apri = function (codice) {
+    var self = this, gl = this.gl, nome = l3Asset(codice), info = L3_GIRI[nome];
+    if (!gl || !info) return;
+    this.codice = codice; this.pronto = false; this.mosso = false; this.ferma();
+    this.base = { pitch: info.pitch, fov: info.fov };
+    this.yaw = 0; this.pitch = info.pitch; this.fov = info.fov;
+    var usa = function (tex) {
+      if (self.codice !== codice) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      self.pronto = true; self.disegna();
+      // la foto 360 parte esattamente come l'immagine: si accende sopra in dissolvenza
+      l3Frame(function () {
+        if (self.codice !== codice) return;
+        self.c.classList.add('on');
+        if (!L3_GIRO_VISTO) self.hint.classList.add('on');
+      });
+    };
+    if (this.tex[nome]) { usa(this.tex[nome]); return; }
+    var im = new Image();
+    im.onload = function () {
+      if (self.codice !== codice) return;
+      // in memoria ne resta una sola (ogni foto 360 occupa ~30 MB nella scheda video del telefono)
+      Object.keys(self.tex).forEach(function (k) { gl.deleteTexture(self.tex[k]); delete self.tex[k]; });
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      self.tex[nome] = t; usa(t);
+    };
+    im.src = l3File('giro-' + nome + '.webp');
+  };
+  L3Giro.prototype.libera = function () {
+    var gl = this.gl, self = this;
+    this.chiudi();
+    if (gl) Object.keys(this.tex).forEach(function (k) { gl.deleteTexture(self.tex[k]); delete self.tex[k]; });
+  };
+  L3Giro.prototype.chiudi = function () {
+    this.ferma(); this.codice = null; this.pronto = false;
+    this.c.classList.remove('on'); this.hint.classList.remove('on');
+  };
+  // la testa torna dritta (come nell'immagine) e poi la 360 si spegne
+  L3Giro.prototype.torna = function (fatto) {
+    var self = this;
+    this.ferma(); this.hint.classList.remove('on');
+    var y0 = ((this.yaw % 360) + 540) % 360 - 180, p0 = this.pitch, f0 = this.fov, b = this.base;
+    var dur = this.mosso ? Math.min(700, 250 + Math.abs(y0) * 2.5) : 0, t0 = performance.now();
+    var finito = false;
+    var fine = function () { if (finito) return; finito = true; self.chiudi(); setTimeout(fatto, 30); };
+    if (!dur) { fine(); return; }
+    setTimeout(fine, dur + 500);
+    var passo = function () {
+      var k = Math.min(1, (performance.now() - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      self.yaw = y0 * (1 - e); self.pitch = p0 + (b.pitch - p0) * e; self.fov = f0 + (b.fov - f0) * e;
+      self.disegna();
+      if (finito) return;
+      if (k < 1) self.anim = requestAnimationFrame(passo); else { self.anim = 0; fine(); }
+    };
+    this.anim = requestAnimationFrame(passo);
+  };
+
   function Locale3D(el, opz) {
     var self = this;
     this.el = el; this.opz = opz || {};
@@ -13601,18 +13783,21 @@
       + '<video class="l3-vid" muted playsinline webkit-playsinline preload="auto" disableremoteplayback></video>'
       + '<div class="l3-hot"></div><div class="l3-tag"></div>'
       + '<button class="l3-mini" type="button" aria-label="Cambia vista"><img alt=""><span></span></button>'
-      + '<div class="l3-hint"></div><div class="l3-load"></div>';
+      + '<div class="l3-hint"></div><div class="l3-az"></div><div class="l3-load"></div>';
     this.img = el.querySelector('.l3-img'); this.vid = el.querySelector('.l3-vid');
     this.vid.muted = true;
     this.hot = el.querySelector('.l3-hot'); this.tag = el.querySelector('.l3-tag');
     this.mini = el.querySelector('.l3-mini'); this.hint = el.querySelector('.l3-hint'); this.load = el.querySelector('.l3-load');
+    this.az = el.querySelector('.l3-az');
     this.mini.onclick = function () { if (!self.occupato && self.opz.onMini) self.opz.onMini(self); };
+    this.giro = new L3Giro(el, this.vid);
   }
   Locale3D.prototype.still = function (s) {
     return l3File(s === 'pianta' ? 'pianta.webp' : s === 'pano' ? 'pano.webp' : 'tavolo-' + l3Asset(s) + '.webp');
   };
   // mostra uno stato senza animazione
   Locale3D.prototype.mostra = function (s) {
+    this.giro.chiudi();
     this.stato = s; this.img.src = this.still(s);
     this.img.classList.remove('via'); this.vid.classList.remove('on');
     this.aggiorna();
@@ -13646,7 +13831,13 @@
     var clip = this.percorso(this.stato, a);
     if (!clip.length) { if (this.stato !== a) this.mostra(a); if (fatto) fatto(); return; }
     this.occupato = true;
+    if (this.giro.attivo()) {
+      // se ti eri girato, prima la testa torna dritta, poi parte il volo
+      this.giro.torna(function () { self.occupato = false; self.vai(a, fatto); });
+      return;
+    }
     this.hot.classList.add('via'); this.tag.style.opacity = 0; this.hint.style.opacity = 0;
+    this.az.classList.remove('on'); this.el.classList.remove('con-az');
     var i = 0;
     (function prossimo() {
       if (i >= clip.length) {
@@ -13679,11 +13870,15 @@
     };
     var finito = function () {
       if (chiuso) return; chiuso = true; pulisci();
+      var fatto = false, tm;
       var mostra = function () {
+        if (fatto) return; fatto = true; clearTimeout(tm);
         self.img.src = fermo; self.img.classList.remove('via');
         // il video resta sopra (fermo sull'ultimo fotogramma) finche' l'immagine non e' pronta
         l3Frame(function () { v.classList.remove('on'); dopo(); });
       };
+      // se il telefono tarda a preparare l'immagine, non si resta bloccati
+      tm = setTimeout(mostra, 1200);
       if (pre.decode) pre.decode().then(mostra, mostra); else if (pre.complete) mostra(); else pre.onload = pre.onerror = mostra;
     };
     this.load.classList.add('on');
@@ -13711,7 +13906,18 @@
     this.mini.querySelector('img').src = l3File(versoPianta ? 'mini-pianta.webp' : 'mini-pano.webp');
     this.mini.querySelector('span').textContent = versoPianta ? 'PIANTA' : '3D';
     this.hot.innerHTML = '';
-    if (l3Tavolo(s)) { this.hot.classList.add('via'); return; }
+    // bottoni dentro il riquadro (per ora: nella scelta del tavolo, "Altri tavoli" / "Scegli")
+    var bott = (l3Tavolo(s) && o.azioni) ? o.azioni(s, this) : null;
+    this.az.innerHTML = '';
+    if (bott) bott.forEach(function (x) {
+      var bt = document.createElement('button'); bt.type = 'button';
+      bt.className = 'l3-az-b' + (x.sec ? ' sec' : ''); bt.innerHTML = x.t;
+      bt.onclick = function () { if (!self.occupato) x.f(); };
+      self.az.appendChild(bt);
+    });
+    this.az.classList.toggle('on', !!bott); this.el.classList.toggle('con-az', !!bott);
+    if (l3Tavolo(s)) { this.hot.classList.add('via'); this.giro.apri(s); return; }
+    this.giro.chiudi();
     var punti = L3_PUNTI[s] || {};
     Object.keys(punti).forEach(function (k) {
       var code = k === 'SALA' ? 'SALETTA' : k;
@@ -13809,27 +14015,32 @@
         suggerimento: function (s) {
           if (s === 'pano') return 'Tocca un tavolo verde: ti portiamo lì';
           if (s === 'pianta') return 'Tocca un tavolo verde';
-          return 'Ecco cosa vedrai da qui';
+          return '';
         },
         statoTavolo: function (code) {
           if (!bookPendingData) return 'no';
           return l3StatoPer(code, bookPendingData.personeNum, null, bookType);
         },
         onMini: function (inst) { inst.vai(inst.stato === 'pianta' ? 'pano' : 'pianta'); },
+        // arrivati al tavolo ci si guarda attorno con calma, poi si decide
+        azioni: function (code, inst) {
+          return [
+            { t: '← Altri tavoli', sec: true, f: function () { inst.vai('pano'); } },
+            { t: code === 'SALETTA' ? 'Scegli la saletta' : 'Scegli ' + code, f: function () {
+              if (!bookPendingData) return;
+              var n = bookPendingData.personeNum;
+              camonConfirm('Confermi ' + (code === 'SALETTA' ? 'la saletta privata' : code + ' (' + l3Posti(code) + ' posti)') + ' per ' + n + (n === 1 ? ' persona?' : ' persone?'), function () {
+                bookPickedTable = code; l3UltimoVisto = code;
+                inst.giro.libera();
+                bookFinalizeWithTable(code);
+              });
+            } }
+          ];
+        },
         onTocca: function (code, b, inst) {
           if (!bookPendingData) return;
-          var n = bookPendingData.personeNum;
           b.classList.add('acceso'); inst.prepara(code);
-          setTimeout(function () {
-            inst.vai(code, function () {
-              setTimeout(function () {
-                camonConfirm('Confermi ' + (code === 'SALETTA' ? 'la saletta privata' : code + ' (' + l3Posti(code) + ' posti)') + ' per ' + n + (n === 1 ? ' persona?' : ' persone?'), function () {
-                  bookPickedTable = code; l3UltimoVisto = code;
-                  bookFinalizeWithTable(code);
-                }, function () { inst.vai('pano'); });
-              }, 250);
-            });
-          }, 280);
+          setTimeout(function () { inst.vai(code); }, 280);
         }
       });
     }
