@@ -6891,10 +6891,8 @@
   }
   .book-quick .bq-day .bq-gs, .book-quick .bq-day .bq-ms { font: 600 11px 'Manrope', sans-serif; color: rgba(255,255,255,.55); }
   .book-quick .bq-day b { font: 400 26px/1.05 'Anton', sans-serif; }
-  .book-quick .bq-day.forte::after { content: ''; position: absolute; top: 6px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #F7CC49; }
   .book-quick .bq-day.on { background: #F7CC49; border-color: #F7CC49; color: #14110A; }
   .book-quick .bq-day.on .bq-gs, .book-quick .bq-day.on .bq-ms { color: rgba(20,17,10,.7); }
-  .book-quick .bq-day.on.forte::after { background: #14110A; }
   .book-quick .bq-day.pieno { border-style: dashed; opacity: .45; }
   .book-quick .bq-day:disabled { opacity: .45; }
   .book-quick .bq-altra { justify-content: center; gap: 5px; }
@@ -6934,6 +6932,24 @@
   /* Giochi: niente "CAMON // GAME 01" sulle copertine */
   .game-slide::after { content: none !important; display: none !important; }
 
+  .ico { width:1em; height:1em; display:inline-block; vertical-align:-0.14em; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+  .game-modal-emoji:empty { display:none; }
+  /* ===== PRENOTA: schede tutte nei colori del brand =====
+     Niente azzurro/rosa/viola: fondo scuro uguale per tutte, bagliore e
+     bordo gialli. Le schede si distinguono per nome e descrizione. */
+  .book-type-card.shared, .book-type-card.private, .book-type-card.room, .book-type-card.event, .book-type-card.invite,
+  #book-step1 .book-type-card.shared {
+    border-color: rgba(247,204,73,0.22) !important;
+    box-shadow: var(--ind-filo), var(--ind-profilo), var(--ind-spill) !important;
+  }
+  .book-type-card .book-type-glow { background: radial-gradient(circle, var(--brand), transparent 70%) !important; opacity: 0.12 !important; }
+  .book-type-card .book-type-badge { background: rgba(247,204,73,0.15) !important; color: var(--brand) !important; }
+  #book-step1 .book-type-live { color: rgba(255,255,255,0.7) !important; }
+  /* Info locale: "REC – Chiuso", col trattino, cosi' non si legge "REC chiuso" */
+  .home-info-rec::after { content: ' \2013'; font-weight: 400; letter-spacing: 0; opacity: 0.6; }
+
+  .home-info-link { color: inherit; text-decoration: none; cursor: pointer; }
+  .home-info-link .home-info-txt { color: var(--brand); }
   /* ===== FONT DEL BRAND: solo due caratteri in tutta l'app =====
      Anton = il carattere del logo (il logo e' in Impact, Anton e' la sua
      versione per il web): titoli, numeri grandi, bottoni gialli principali.
@@ -7014,11 +7030,11 @@
       <!-- LINGUA -->
       <div class="settings-section-lbl">Lingua</div>
       <div class="lang-row-wrap">
-        <button class="lang-btn active" onclick="setLang(this,'it')">🇮🇹 Italiano</button>
-        <button class="lang-btn" onclick="setLang(this,'en')">🇬🇧 English</button>
-        <button class="lang-btn" onclick="setLang(this,'es')">🇪🇸 Español</button>
-        <button class="lang-btn" onclick="setLang(this,'fr')">🇫🇷 Français</button>
-        <button class="lang-btn" onclick="setLang(this,'de')">🇩🇪 Deutsch</button>
+        <button class="lang-btn active" onclick="setLang(this,'it')">Italiano</button>
+        <button class="lang-btn" onclick="setLang(this,'en')">English</button>
+        <button class="lang-btn" onclick="setLang(this,'es')">Español</button>
+        <button class="lang-btn" onclick="setLang(this,'fr')">Français</button>
+        <button class="lang-btn" onclick="setLang(this,'de')">Deutsch</button>
       </div>
 
       <div class="settings-divider"></div>
@@ -7101,7 +7117,7 @@
 
       <!-- SUPPORTO -->
       <div class="settings-section-lbl">Supporto</div>
-      <div class="settings-row" onclick="camonAvviso('Scrivici su Instagram @camon.bar o via email.')">
+      <div class="settings-row" onclick="window.open('https://www.instagram.com/cam_on_official/','_blank')">
         <div class="settings-row-left">
           <div class="settings-row-ico">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -7337,10 +7353,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.58 3.47 2 2 0 0 1 3.54 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.54a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <div class="home-info-txt">+39 011 000 0000</div>
         </div>
-        <div class="home-info-row">
+        <a class="home-info-row home-info-link" href="https://www.instagram.com/cam_on_official/" target="_blank" rel="noopener" aria-label="Instagram di CamOn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          <div class="home-info-txt">@camon.bar</div>
-        </div>
+          <div class="home-info-txt">@cam_on_official</div>
+        </a>
       </div>
 
     </div>
@@ -7366,9 +7382,9 @@
         Crea il tuo account: ci vuole un minuto ed è gratis.
       </div>
       <div class="offers-gate-perks">
-        <span>🍻 Happy hour</span>
-        <span>🏆 Tornei</span>
-        <span>🎁 Sconto prima ricarica</span>
+        <span>Happy hour</span>
+        <span>Tornei</span>
+        <span>Sconto prima ricarica</span>
       </div>
       <button class="offers-gate-btn" onclick="goTo('profile'); profShowAuth('signup')">Crea il tuo account</button>
       <div class="offers-gate-alt">Hai già un account? <b onclick="goTo('profile'); profShowAuth('login')">Accedi</b></div>
@@ -7379,7 +7395,7 @@
       <div class="offer-full-card" onclick="openOfferDetail('happy-hour')" style="cursor:pointer">
         <div class="offer-full-top has-photo" style="background-image:url('happy-hour-bg.png')">
           <div class="offer-badge">HAPPY HOUR</div>
-          <div class="offer-full-emoji">🍺</div>
+          <div class="offer-full-emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h10v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M6 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 4"/></svg></div>
         </div>
         <div class="offer-full-body">
           <div class="offer-name">Birre e Spritz a €3</div>
@@ -7394,7 +7410,7 @@
       <div class="offer-full-card" onclick="openOfferDetail('beerpong')" style="cursor:pointer">
         <div class="offer-full-top has-photo" style="background-image:url('beerpong2-bg.png')">
           <div class="offer-badge">OGNI MARTEDÌ</div>
-          <div class="offer-full-emoji">🏆</div>
+          <div class="offer-full-emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div>
         </div>
         <div class="offer-full-body">
           <div class="offer-name">Torneo Beer Pong</div>
@@ -7415,7 +7431,7 @@
       <div class="offer-full-card" onclick="goTo('story')" style="cursor:pointer">
         <div class="offer-full-top has-photo" style="background-image:url('shotquest-bg.png')">
           <div class="offer-badge">FREE SHOT</div>
-          <div class="offer-full-emoji">🥃</div>
+          <div class="offer-full-emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l-2 16H8zM7 9h10"/></svg></div>
         </div>
         <div class="offer-full-body">
           <div class="offer-name">Uno shot gratis</div>
@@ -7427,7 +7443,7 @@
       <div class="offer-full-card" onclick="openOfferDetail('sconto-profilo')" style="cursor:pointer">
         <div class="offer-full-top has-photo" style="background-image:url('sconto-profilo-bg.png')">
           <div class="offer-badge">PROFILO</div>
-          <div class="offer-full-emoji">👤</div>
+          <div class="offer-full-emoji"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
         </div>
         <div class="offer-full-body">
           <div class="offer-name">Sconto Profilo</div>
@@ -7790,11 +7806,11 @@
   <div class="game-modal-overlay" id="game-modal-overlay" onclick="if(event.target===this)closeGameModal()">
     <div class="game-modal">
       <div class="game-modal-grab"></div>
-      <div class="game-modal-emoji" id="gm-emoji">🎲</div>
+      <div class="game-modal-emoji" id="gm-emoji"></div>
       <div class="game-modal-name" id="gm-name">Gioco</div>
       <div class="game-modal-meta" id="gm-meta"></div>
       <div class="game-modal-rules" id="gm-rules"></div>
-      <div class="game-modal-kit" id="gm-kit" style="display:none"><span class="gmk-ico">📍</span><span>Ritira il kit alla <b>finestra giochi</b> mostrando questa schermata. Gratuito con consumazione.</span></div>
+      <div class="game-modal-kit" id="gm-kit" style="display:none"><span class="gmk-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Ritira il kit alla <b>finestra giochi</b> mostrando questa schermata. Gratuito con consumazione.</span></div>
       <button class="game-modal-btn" onclick="closeGameModal()">Ho capito</button>
     </div>
   </div>
@@ -8338,7 +8354,7 @@
           </div>
           <div class="kings-card-back" id="kings-back">
             <div class="pc-corner pc-tl"><span class="pc-rank" id="kings-tl-rank">K</span><span class="pc-suit" id="kings-tl-suit">♠</span></div>
-            <div class="pc-center" id="kings-center">👑</div>
+            <div class="pc-center" id="kings-center">K</div>
             <div class="pc-corner pc-br"><span class="pc-rank" id="kings-br-rank">K</span><span class="pc-suit" id="kings-br-suit">♠</span></div>
           </div>
         </div>
@@ -8359,7 +8375,7 @@
       <div class="gd-title">BEER <span>PONG</span></div>
     </div>
     <div class="game-guide">
-      <div class="gg-icon">🏓</div>
+      <div class="gg-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l-2 17H7z"/></svg></div>
       <div class="gg-title">BEER <span>PONG</span></div>
       <div class="gg-intro">Il classico gioco da tavolo americano. Due squadre, lancia la pallina nei bicchieri dell'avversario: chi centra fa bere gli altri.</div>
 
@@ -8370,7 +8386,7 @@
         <div class="gg-step"><div class="gg-step-num">4</div><div class="gg-step-txt">Gioca e divertiti!<span>A fine partita riporta il kit al bancone</span></div></div>
       </div>
 
-      <div class="gg-note"><span class="gg-note-ico">💡</span><div>L'attrezzatura è gratuita con consumazione. Chiedi al personale: ti sistemano al primo tavolo libero.</div></div>
+      <div class="gg-note"><span class="gg-note-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span><div>L'attrezzatura è gratuita con consumazione. Chiedi al personale: ti sistemano al primo tavolo libero.</div></div>
     </div>
   </div>
 
@@ -8384,7 +8400,7 @@
       <div class="gd-title">FLIP <span>CUP</span></div>
     </div>
     <div class="game-guide">
-      <div class="gg-icon">🥤</div>
+      <div class="gg-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l-2 17H7z"/></svg></div>
       <div class="gg-title">FLIP <span>CUP</span></div>
       <div class="gg-intro">Gioco di squadra a staffetta: bevi, poggia il bicchiere sul bordo del tavolo e rigiralo con un colpetto. Appena è capovolto tocca al compagno. Vince la squadra che finisce prima.</div>
 
@@ -8395,7 +8411,7 @@
         <div class="gg-step"><div class="gg-step-num">4</div><div class="gg-step-txt">Via alla staffetta!<span>A fine partita riporta il set al bancone</span></div></div>
       </div>
 
-      <div class="gg-note"><span class="gg-note-ico">💡</span><div>L'attrezzatura è gratuita con consumazione. Chiedi al personale: ti sistemano al primo tavolo libero.</div></div>
+      <div class="gg-note"><span class="gg-note-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span><div>L'attrezzatura è gratuita con consumazione. Chiedi al personale: ti sistemano al primo tavolo libero.</div></div>
     </div>
   </div>
 
@@ -8639,8 +8655,8 @@
 
     <!-- Toggle macro: Drink / Cibo -->
     <div class="menu-macro">
-      <button class="macro-btn active" id="macro-drink" onclick="setMacro(this,'drink')"><span class="mi">🍹</span> Drink</button>
-      <button class="macro-btn" id="macro-cibo" onclick="setMacro(this,'cibo')"><span class="mi">🍽️</span> Cibo</button>
+      <button class="macro-btn active" id="macro-drink" onclick="setMacro(this,'drink')"><span class="mi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 22h8M12 15v7M4 3h16l-8 12z"/></svg></span> Drink</button>
+      <button class="macro-btn" id="macro-cibo" onclick="setMacro(this,'cibo')"><span class="mi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 22V2c-2 2-3 5-3 9h3"/></svg></span> Cibo</button>
     </div>
 
     <!-- Sotto-filtri DRINK -->
@@ -8871,7 +8887,7 @@
           <div class="book-fill-seats" id="book-fill-seats"></div>
           <div class="book-fill-legend" id="book-fill-legend"></div>
           <div class="book-fill-bar"><div class="book-fill-progress" id="book-fill-progress" style="width:0%"></div></div>
-          <div class="book-fill-complete" id="book-fill-complete" style="display:none">🎉 Tavolo completo — ci siete tutti!</div>
+          <div class="book-fill-complete" id="book-fill-complete" style="display:none">Tavolo completo: ci siete tutti!</div>
         </div>
 
         <!-- Azioni -->
@@ -9074,11 +9090,11 @@
             <label>Occasione</label>
             <select id="book-occasione">
               <option value="">Seleziona occasione</option>
-              <option>Compleanno 🎂</option>
-              <option>Anniversario 💑</option>
-              <option>Festa di laurea 🎓</option>
-              <option>Serata aziendale 💼</option>
-              <option>Addio al celibato/nubilato 🎉</option>
+              <option>Compleanno</option>
+              <option>Anniversario</option>
+              <option>Festa di laurea</option>
+              <option>Serata aziendale</option>
+              <option>Addio al celibato/nubilato</option>
               <option>Altro</option>
             </select>
           </div>
@@ -9147,7 +9163,7 @@
         </div>
         <div class="book-pick-or">oppure</div>
         <div class="book-pick-auto" onclick="bookPickAuto()">
-          <div class="book-pick-auto-ico">🎲</div>
+          <div class="book-pick-auto-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 16h.01M12 12h.01M16 8h.01M8 16h.01" stroke-width="3"/></svg></div>
           <div>
             <div class="book-pick-auto-txt">È indifferente</div>
             <div class="book-pick-auto-sub">Assegnaci il tavolo migliore disponibile</div>
@@ -9162,7 +9178,7 @@
 
         <!-- Badge conferma -->
         <div class="book-confirmed-badge">
-          <div class="book-confirmed-ico">✅</div>
+          <div class="book-confirmed-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
           <div>
             <div class="book-confirmed-title">Prenotazione confermata!</div>
             <div class="book-confirmed-sub" id="book-confirmed-detail">Stasera alle 21:00 — CAMON</div>
@@ -9224,7 +9240,7 @@
 
           </svg>
         </div>
-        <button class="book-change-btn" onclick="l3ApriCambio()">🔄 Cambia tavolo</button>
+        <button class="book-change-btn" onclick="l3ApriCambio()">Cambia tavolo</button>
         <button class="book-back-btn" onclick="bookReset()">← Torna alla prenotazione</button>
       </div>
     </div>
@@ -9279,10 +9295,10 @@
             <label>Occasione</label>
             <select id="event-occasione">
               <option value="">Seleziona occasione</option>
-              <option>Festa di laurea 🎓</option>
-              <option>Compleanno 🎂</option>
-              <option>Festa a tema 🎭</option>
-              <option>Addio al celibato/nubilato 🎉</option>
+              <option>Festa di laurea</option>
+              <option>Compleanno</option>
+              <option>Festa a tema</option>
+              <option>Addio al celibato/nubilato</option>
               <option>Altro</option>
             </select>
           </div>
@@ -9334,7 +9350,7 @@
 
     <!-- CONFERMA INVIO -->
     <div id="event-done" style="display:none;flex-direction:column;flex:1;align-items:center;justify-content:center;text-align:center;padding:32px 30px">
-      <div style="font-size:60px;line-height:1">🎉</div>
+      <div style="font-size:60px;line-height:1;color:var(--brand)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;color:var(--text);line-height:1;margin-top:16px">RICHIESTA<br><span style="color:var(--brand)">INVIATA</span></div>
       <div style="font-family:'Manrope',sans-serif;font-size:14px;color:rgba(255,255,255,0.55);line-height:1.55;margin-top:14px;max-width:300px" id="event-done-sub"></div>
       <button class="book-confirm-btn" style="max-width:320px;margin-top:28px" onclick="goTo('book')">Torna alle prenotazioni</button>
@@ -9361,12 +9377,12 @@
       </div>
       <div class="story-steps" id="story-steps" tabindex="0" role="group" aria-roledescription="storia" aria-label="Come funziona, in tre passi. Tocca a destra o a sinistra per cambiare passo.">
         <div class="ss-bars"><span class="ss-bar"><i></i></span><span class="ss-bar"><i></i></span><span class="ss-bar"><i></i></span></div>
-        <div class="ss-head"><span class="ss-ava">C</span><span class="ss-user">camon.torino</span><span class="ss-time">come funziona</span></div>
+        <div class="ss-head"><span class="ss-ava">C</span><span class="ss-user">cam_on_official</span><span class="ss-time">come funziona</span></div>
         <div class="ss-slide">
           <div class="ss-num">01</div>
-          <div class="ss-visual"><span class="ss-sticker">@camon.torino</span></div>
+          <div class="ss-visual"><span class="ss-sticker">@cam_on_official</span></div>
           <div class="ss-title">PUBBLICA <span>LA STORIA</span></div>
-          <div class="ss-text">Una storia su Instagram che tagga <b>@camon.torino</b>.</div>
+          <div class="ss-text">Una storia su Instagram che tagga <b>@cam_on_official</b>.</div>
         </div>
         <div class="ss-slide">
           <div class="ss-num">02</div>
@@ -9736,7 +9752,7 @@
         return '<div class="adm-row" onclick="admApriCliente(\'' + c.id + '\')" style="cursor:pointer">'
           + (c.foto
               ? '<img class="adm-avatar" src="' + admEsc(c.foto) + '" alt="">'
-              : '<div class="adm-avatar-empty">👤</div>')
+              : '<div class="adm-avatar-empty"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>')
           + '<div class="adm-grow">'
           +   '<div class="adm-name">' + admEsc(c.nome) + '</div>'
           +   '<div class="adm-sub">' + admEsc(dettagli.join(' · ') || '—') + '</div>'
@@ -10235,8 +10251,8 @@
             var lista = perOrdine[x.id] || [];
             var quando = new Date(x.created_at).toLocaleTimeString('it-IT', { hour:'2-digit', minute:'2-digit' });
             var dove = x.service_mode === 'tavolo'
-              ? (x.table_code ? '🍽️ Tavolo ' + admEsc(x.table_code) : '🍽️ Al tavolo')
-              : '🥤 Ritiro al banco';
+              ? (x.table_code ? 'Tavolo ' + admEsc(x.table_code) : 'Al tavolo')
+              : 'Ritiro al banco';
             var chiOrdina = nomiOrdini[x.user_id];
             h += '<div class="adm-card">'
               + '<div class="adm-card-head">'
@@ -10334,7 +10350,7 @@
         if (r.error) throw r.error;
         document.getElementById('adm-shot-esito').innerHTML =
           '<div class="adm-card-head" style="margin-top:10px">'
-          + '<div class="adm-card-title">Shot consegnato 🥃</div>'
+          + '<div class="adm-card-title">Shot consegnato</div>'
           + '<span class="adm-chip confermata">Fatto</span></div>';
         document.getElementById('adm-shot-code').value = '';
         admShotStorico();
@@ -10417,7 +10433,7 @@
             h += '<div class="adm-menu-card' + (p.available ? '' : ' esaurito') + '" id="adm-mc-' + p.id + '">'
               + '<button class="adm-menu-card-toggle' + (p.available ? ' on' : '') + '" onclick="admToggleProdotto(this,\'' + p.id + '\')" aria-label="Disponibile"></button>'
               + '<div class="adm-menu-card-photo">'
-              +   (img ? '<img src="' + admEsc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="placeholder">' + admEsc(p.emoji || '🍸') + '</span>')
+              +   (img ? '<img src="' + admEsc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="placeholder">' + '' + '</span>')
               + '</div>'
               + '<div class="adm-menu-card-body">'
               +   '<div class="adm-menu-card-name">' + admEsc(p.name) + '</div>'
@@ -10517,7 +10533,7 @@
 
     function admRigaGioco(g) {
       return '<div class="adm-row">'
-        + '<div class="adm-avatar-empty">' + admEsc(g.emoji || '🎲') + '</div>'
+        + '<div class="adm-avatar-empty">' + '' + '</div>'
         + '<div class="adm-grow">'
         +   '<div class="adm-name">' + admEsc(g.nome) + '</div>'
         +   '<div class="adm-sub">' + admEsc(g.sub || '') + '</div>'
@@ -10662,7 +10678,7 @@
     </div>
     <div class="add-guest-results" id="add-guest-results" style="display:none"></div>
     <div class="add-guest-invite" id="add-guest-invite-btn" onclick="addGuestInvite()" style="display:none">
-      <div class="add-guest-invite-ico">📲</div>
+      <div class="add-guest-invite-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
       <div>
         <div class="add-guest-invite-txt">Non è su CAMON?</div>
         <div class="add-guest-invite-sub">Invitagli il link per scaricare l'app</div>
@@ -10791,7 +10807,7 @@
 
   function settingsShare() {
     if (navigator.share) {
-      navigator.share({ title: 'CAMON — Bar Torino', text: 'Vieni a CAMON, il bar universitario di Torino 🍹', url: window.location.href });
+      navigator.share({ title: 'CAMON — Bar Torino', text: 'Vieni a CAMON, il bar universitario di Torino', url: window.location.href });
     } else {
       var link = window.location.href;
       if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { camonAvviso('Link copiato: incollalo ai tuoi amici.'); }, function () { camonAvviso('Copia il link e condividilo con i tuoi amici!'); });
@@ -11198,7 +11214,7 @@
       if (window.camonUser) iscritto = localStorage.getItem('camon_beerpong_' + window.camonUser.id + '_' + beerpongWeekKey()) === '1';
     } catch (e) {}
     btns.forEach(function (btn) {
-      btn.textContent = iscritto ? '✅ Iscritto — ti aspettiamo martedì!' : 'Iscriviti al torneo';
+      btn.textContent = iscritto ? 'Iscritto: ti aspettiamo martedì!' : 'Iscriviti al torneo';
       btn.classList.toggle('iscritto', iscritto);
       btn.disabled = iscritto;
     });
@@ -11414,25 +11430,25 @@
      rosa = romantico/leggero. Guida titolo step2 e dettagli prenotazione. */
   const bookTypes = {
     shared: {
-      ico: '👥', name: 'TAVOLO CONDIVISO', desc: 'Matchato con altri avventori',
+      ico: '', name: 'TAVOLO CONDIVISO', desc: 'Matchato con altri avventori',
       personeLbl: 'Quante persone porti? (anche solo tu)',
       personeOpts: ['Solo io','2','3'], personeMax: 8,
       showOccasione: false, color: 'var(--info)'
     },
     private: {
-      ico: '🔒', name: 'TAVOLO PRIVATO', desc: 'Riservato al tuo gruppo',
+      ico: '', name: 'TAVOLO PRIVATO', desc: 'Riservato al tuo gruppo',
       personeLbl: 'Numero di persone',
       personeOpts: ['2','3','4'], personeMax: 12,
       showOccasione: false, color: 'var(--brand)'
     },
     room: {
-      ico: '👑', name: 'STANZA PRIVATA', desc: 'Esperienza esclusiva · Premium',
+      ico: '', name: 'STANZA PRIVATA', desc: 'Esperienza esclusiva · Premium',
       personeLbl: 'Numero di persone',
       personeOpts: ['2','3','4'], personeMax: 20,
       showOccasione: true, color: '#a0a0a0'
     },
     invite: {
-      ico: '💌', name: 'INVITO SEGRETO', desc: 'Proposta anonima a qualcuno',
+      ico: '', name: 'INVITO SEGRETO', desc: 'Proposta anonima a qualcuno',
       personeLbl: '', personeOpts: [], showOccasione: false, isInvite: true, color: '#f472b6'
     }
   };
@@ -11610,7 +11626,7 @@
     return out;
   }
   /* Riquadri dei giorni: giorno piccolo, numero grande, mese piccolo.
-     Puntino giallo sulle serate forti (mer-sab), tratteggio sui giorni pieni.
+     Tratteggio sui giorni pieni.
      In fondo "Altra data" apre il calendario del mese. */
   function bookQuickRender() {
     const box = document.getElementById('book-quick');
@@ -11880,7 +11896,7 @@
   function companionSearchHTML(slotId) {
     const idx = parseInt(slotId.split('-')[1]) + 1;
     return '<div class="companion-search" id="' + slotId + '-search">'
-      + '<span class="companion-search-ico">🔍</span>'
+      + '<span class="companion-search-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>'
       + '<input type="text" placeholder="Cerca persona ' + idx + ' per nome…" autocomplete="off" id="' + slotId + '-input">'
       + '<div class="companion-results" id="' + slotId + '-results" style="display:none"></div>'
       + '</div>';
@@ -11899,7 +11915,7 @@
       results.style.display = 'block';
       results.innerHTML = matches.slice(0, 5).map(u =>
         '<div class="companion-result-item" onclick="companionSelect(\'' + slotId + '\',\'' + u.id + '\')">'
-        + '<div class="companion-result-avatar">' + (u.gender === 'F' ? '👩' : '👨') + '</div>'
+        + '<div class="companion-result-avatar">' + '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>' + '</div>'
         + '<div><div class="companion-result-name">' + u.name + '</div>'
         + '<div class="companion-result-sub">' + u.username + ' · ' + (u.gender === 'F' ? 'Donna' : 'Uomo') + '</div></div>'
         + '</div>'
@@ -11916,7 +11932,7 @@
     if (slot) slot.selectedUser = user;
     const slotEl = document.getElementById(slotId);
     slotEl.innerHTML = '<div class="companion-chip">'
-      + '<div class="companion-chip-avatar">' + (user.gender === 'F' ? '👩' : '👨') + '</div>'
+      + '<div class="companion-chip-avatar">' + '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>' + '</div>'
       + '<div><div class="companion-chip-name">' + user.name + '</div>'
       + '<div class="companion-chip-sub">' + user.username + ' · ' + (user.gender === 'F' ? 'Donna' : 'Uomo') + '</div></div>'
       + '<button class="companion-chip-remove" onclick="companionRemove(\'' + slotId + '\')">×</button>'
@@ -12011,7 +12027,7 @@
     const isIg = inviteMode === 'ig';
     const slot = document.getElementById('invite-slot');
     slot.innerHTML = '<div class="companion-search" id="invite-search">'
-      + '<span class="companion-search-ico">' + (isIg ? '@' : '🔍') + '</span>'
+      + '<span class="companion-search-ico">' + (isIg ? '@' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>') + '</span>'
       + '<input type="text" id="invite-input" autocomplete="off" placeholder="'
         + (isIg ? 'Scrivi l\'@ esatto del profilo' : 'Cerca la persona per nome…') + '">'
       + '<div class="companion-results" id="invite-results" style="display:none"></div>'
@@ -12041,7 +12057,7 @@
     sw.style.display = 'flex';
     if (inviteMode === 'user') {
       sw.className = 'invite-switch ig';
-      sw.innerHTML = '<span class="invite-switch-ico">📷</span>'
+      sw.innerHTML = '<span class="invite-switch-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span>'
         + '<div><b>Non è su CAMON?</b> Invitalo su Instagram con il suo @ — lo contattiamo noi.</div>'
         + '<span class="invite-switch-arrow">→</span>';
       sw.onclick = function() { inviteSetMode('ig'); };
@@ -12073,12 +12089,12 @@
         // scartata: nel frattempo si e' scritto altro
         if (token !== inviteSearchToken) return;
         if (persone === null) {
-          results.innerHTML = '<div class="ig-empty">Ricerca non disponibile in questo momento. Puoi invitare la persona su Instagram qui sotto 👇</div>';
+          results.innerHTML = '<div class="ig-empty">Ricerca non disponibile in questo momento. Puoi invitare la persona su Instagram qui sotto.</div>';
           results.style.display = 'block';
           return;
         }
         if (!persone.length) {
-          results.innerHTML = '<div class="ig-empty">Nessuno su CAMON con questo nome. Invitalo su Instagram qui sotto 👇</div>';
+          results.innerHTML = '<div class="ig-empty">Nessuno su CAMON con questo nome. Invitalo su Instagram qui sotto.</div>';
           results.style.display = 'block';
           return;
         }
@@ -12086,7 +12102,7 @@
         results.style.display = 'block';
         results.innerHTML = persone.map(function (u) {
           return '<div class="companion-result-item" onmousedown="inviteSelect(\'' + u.id + '\')">'
-            + '<div class="companion-result-avatar">' + (u.photo ? '<img src="' + huEscape(u.photo) + '" alt="">' : '👤') + '</div>'
+            + '<div class="companion-result-avatar">' + (u.photo ? '<img src="' + huEscape(u.photo) + '" alt="">' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>') + '</div>'
             + '<div><div class="companion-result-name">' + huEscape(u.name) + '</div>'
             + '<div class="companion-result-sub">su CAMON</div></div>'
             + '</div>';
@@ -12102,7 +12118,7 @@
       results.innerHTML = '<div class="ig-results-head">Dai contatti CAMON</div>'
         + matches.slice(0, 5).map(u =>
         '<div class="companion-result-item" onmousedown="inviteIgPick(\'' + u.handle + '\')">'
-        + '<div class="companion-result-avatar">📷</div>'
+        + '<div class="companion-result-avatar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>'
         + '<div><div class="companion-result-name">' + u.name + '</div>'
         + '<div class="companion-result-sub">' + u.handle + '</div></div>'
         + '</div>'
@@ -12115,7 +12131,7 @@
     if (!u) return;
     inviteUser = u; inviteIgHandle = '';
     document.getElementById('invite-slot').innerHTML = '<div class="companion-chip">'
-      + '<div class="companion-chip-avatar">' + (u.photo ? '<img src="' + huEscape(u.photo) + '" alt="">' : '👤') + '</div>'
+      + '<div class="companion-chip-avatar">' + (u.photo ? '<img src="' + huEscape(u.photo) + '" alt="">' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>') + '</div>'
       + '<div><div class="companion-chip-name">' + huEscape(u.name) + '</div>'
       + '<div class="companion-chip-sub">su CAMON</div></div>'
       + '<button class="companion-chip-remove" onclick="inviteRemove()">×</button>'
@@ -12127,7 +12143,7 @@
   function inviteIgPick(handle) {
     inviteIgHandle = handle; inviteUser = null;
     document.getElementById('invite-slot').innerHTML = '<div class="companion-chip">'
-      + '<div class="companion-chip-avatar">📷</div>'
+      + '<div class="companion-chip-avatar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>'
       + '<div><div class="companion-chip-name">' + handle + '</div>'
       + '<div class="companion-chip-sub">su Instagram</div></div>'
       + '<button class="companion-chip-remove" onclick="inviteRemove()">×</button>'
@@ -12957,7 +12973,7 @@
       const dataBuona = i.reschedule_date || i.proposed_date;
       const cambiata = !!i.reschedule_date;
       return '<div class="invite-list-row">'
-        + '<div class="invite-list-avatar">' + (i.altra_persona_foto ? '<img src="' + huEscape(i.altra_persona_foto) + '" alt="">' : (i.direzione === 'ricevuto' && i.status !== 'accettato' ? '❔' : '👤')) + '</div>'
+        + '<div class="invite-list-avatar">' + (i.altra_persona_foto ? '<img src="' + huEscape(i.altra_persona_foto) + '" alt="">' : (i.direzione === 'ricevuto' && i.status !== 'accettato' ? '?' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>')) + '</div>'
         + '<div class="invite-list-body">'
         +   '<div class="invite-list-name">' + huEscape(nome) + '</div>'
         +   '<div class="invite-list-sub">' + huEscape(inviteFmtData(dataBuona)) + (cambiata ? ' (data cambiata)' : '') + '</div>'
@@ -13516,7 +13532,7 @@
       resultsEl.style.display = 'block';
       resultsEl.innerHTML = matches.slice(0,6).map(function(u){
         return '<div class="add-guest-result" onclick="confirmAddGuest(\'' + u.id + '\')">'
-          + '<div class="add-guest-avatar">' + (u.gender==='F'?'👩':'👨') + '</div>'
+          + '<div class="add-guest-avatar">' + '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>' + '</div>'
           + '<div><div class="add-guest-name">' + u.name + '</div>'
           + '<div class="add-guest-sub">' + u.username + ' · su CAMON</div></div>'
           + '</div>';
@@ -14945,11 +14961,11 @@
     t.innerHTML = ''; g.innerHTML = ''; m.innerHTML = '';
     ['19:00', '20:00', '21:00', '22:00'].forEach(function (o) { eventAddPill(t, o, o, 'ora'); });
     ['10', '15', '20', '30', '40', '50+'].forEach(function (o) { eventAddPill(g, o, o, 'invitati'); });
-    [{ l: '✨ Elegante', k: 'elegante' },
-     { l: '🛋️ Chill', k: 'chill' },
-     { l: '🔥 Scatenata', k: 'scatenata' },
-     { l: '🎭 A tema', k: 'tema' },
-     { l: '🤷 Decidiamo insieme', k: 'aperto' }]
+    [{ l: 'Elegante', k: 'elegante' },
+     { l: 'Chill', k: 'chill' },
+     { l: 'Scatenata', k: 'scatenata' },
+     { l: 'A tema', k: 'tema' },
+     { l: 'Decidiamo insieme', k: 'aperto' }]
       .forEach(function (o) {
         eventAddPill(m, o.l, o.l, 'mood', null, 'mood-pill mood-' + o.k).dataset.mood = o.k;
       });
@@ -15805,7 +15821,7 @@
      giallo CAMON sul nero senza sembrare un altro gioco. Il giallo del
      marchio non e' di nessuna materia: resta per tasti e turno. */
   const siqCategories = [
-    { key:'cultura', emoji:'🧠', name:'Cultura Generale', desc:'Domande miste classiche da quiz', c:'#6E93D6', q:[
+    { key:'cultura', emoji:'', name:'Cultura Generale', desc:'Domande miste classiche da quiz', c:'#6E93D6', q:[
       { q:'Qual è il fiume più lungo del mondo?', a:'Il Nilo (o il Rio delle Amazzoni)' },
       { q:'In che anno è caduto il Muro di Berlino?', a:'1989' },
       { q:'Quanti sono i continenti?', a:'7' },
@@ -15853,7 +15869,7 @@
       { q:'Qual è il simbolo chimico dell\'argento?', a:'Ag' },
       { q:'Chi ha inventato il telefono (attribuito)?', a:'Alexander Graham Bell' }
     ]},
-    { key:'musica', emoji:'🎵', name:'Musica & Spettacolo', desc:'Canzoni, film, serie TV, celebrità', c:'#E07A9B', q:[
+    { key:'musica', emoji:'', name:'Musica & Spettacolo', desc:'Canzoni, film, serie TV, celebrità', c:'#E07A9B', q:[
       { q:'Quale band ha scritto "Bohemian Rhapsody"?', a:'I Queen' },
       { q:'Come si chiama il maghetto creato da J.K. Rowling?', a:'Harry Potter' },
       { q:'Chi canta "Shape of You"?', a:'Ed Sheeran' },
@@ -15900,7 +15916,7 @@
       { q:'Quale gruppo italiano ha cantato "Albachiara"? (autore)', a:'Vasco Rossi' },
       { q:'Chi è la protagonista femminile di "Grease"?', a:'Olivia Newton-John (Sandy)' }
     ]},
-    { key:'sport', emoji:'⚽', name:'Sport', desc:'Calcio, olimpiadi, record e curiosità', c:'#7DBB6B', q:[
+    { key:'sport', emoji:'', name:'Sport', desc:'Calcio, olimpiadi, record e curiosità', c:'#7DBB6B', q:[
       { q:'Ogni quanti anni si tengono le Olimpiadi estive?', a:'Ogni 4 anni' },
       { q:'Quanti giocatori ha una squadra di calcio in campo?', a:'11' },
       { q:'In che sport si usa il termine "ace"?', a:'Tennis (e pallavolo)' },
@@ -15946,7 +15962,7 @@
       { q:'Quale città ospita la corsa automobilistica di Monaco (F1)?', a:'Montecarlo' },
       { q:'Chi ha vinto più medaglie d\'oro olimpiche di sempre?', a:'Michael Phelps (nuoto)' }
     ]},
-    { key:'cibo', emoji:'🍕', name:'Cibo & Drink', desc:'Piatti, cocktail, birre e vini', c:'#E2573F', q:[
+    { key:'cibo', emoji:'', name:'Cibo & Drink', desc:'Piatti, cocktail, birre e vini', c:'#E2573F', q:[
       { q:'Da quale paese arriva il sushi?', a:'Giappone' },
       { q:'Qual è l\'ingrediente principale del guacamole?', a:'L\'avocado' },
       { q:'Da quale città arriva la pizza Margherita?', a:'Napoli' },
@@ -15986,7 +16002,7 @@
       { q:'Cos\'è lo \'shot\' Jägermeister?', a:'Un amaro tedesco alle erbe' },
       { q:'Quanti gradi ha più o meno una birra chiara normale?', a:'Tra 4,5 e 5 gradi' }
     ]},
-    { key:'scienza', emoji:'🔬', name:'Scienza', desc:'Fisica, chimica, natura e spazio', c:'#4DB3A2', q:[
+    { key:'scienza', emoji:'', name:'Scienza', desc:'Fisica, chimica, natura e spazio', c:'#4DB3A2', q:[
       { q:'Qual è il gas più abbondante nell\'atmosfera terrestre?', a:'L\'azoto (78%)' },
       { q:'Quante zampe ha un ragno?', a:'8' },
       { q:'Qual è la velocità della luce (circa)?', a:'300.000 km/s' },
@@ -16032,7 +16048,7 @@
       { q:'Come si chiama la galassia in cui viviamo?', a:'La Via Lattea' },
       { q:'Quanti litri di sangue ha in media un adulto?', a:'Circa 5 litri' }
     ]},
-    { key:'geografia', emoji:'🌍', name:'Geografia', desc:'Capitali, stati, monti e mari', c:'#E8943A', q:[
+    { key:'geografia', emoji:'', name:'Geografia', desc:'Capitali, stati, monti e mari', c:'#E8943A', q:[
       { q:'Qual è la capitale del Giappone?', a:'Tokyo' },
       { q:'Qual è il deserto più grande del mondo?', a:'L\'Antartide (o il Sahara, tra quelli caldi)' },
       { q:'In quale continente si trova l\'Egitto?', a:'Africa' },
@@ -16078,7 +16094,7 @@
       { q:'Qual è la capitale dei Paesi Bassi?', a:'Amsterdam' },
       { q:'In quale nazione si trova la Torre di Pisa?', a:'In Italia' }
     ]},
-    { key:'storia', emoji:'🏛️', name:'Storia', desc:'Eventi, personaggi ed epoche', c:'#A583D8', q:[
+    { key:'storia', emoji:'', name:'Storia', desc:'Eventi, personaggi ed epoche', c:'#A583D8', q:[
       { q:'In che anno è finita la Seconda Guerra Mondiale?', a:'1945' },
       { q:'Chi è stato il primo uomo a mettere piede sulla Luna?', a:'Neil Armstrong' },
       { q:'Quale impero costruì il Colosseo?', a:'L\'Impero Romano' },
@@ -16124,7 +16140,7 @@
       { q:'Quale antica città greca era rivale di Atene?', a:'Sparta' },
       { q:'In quale anno affondò il Titanic?', a:'1912' }
     ]},
-    { key:'cinema', emoji:'🎬', name:'Cinema & TV', desc:'Film, registi, serie e attori', c:'#D9C9A3', q:[
+    { key:'cinema', emoji:'', name:'Cinema & TV', desc:'Film, registi, serie e attori', c:'#D9C9A3', q:[
       { q:'In quale saga compare "Dart Fener" (Darth Vader)?', a:'Star Wars' },
       { q:'Chi ha diretto "Titanic" e "Avatar"?', a:'James Cameron' },
       { q:'Come si chiama il maggiordomo di Batman?', a:'Alfred' },
@@ -16861,7 +16877,7 @@
   ];
   const otDares = [
     'Fai un brindisi drammatico in piedi, come in un film.',
-    'Manda "ciao bello/a 😏" al terzo contatto della tua chat.',
+    'Manda "ciao bello/a" al terzo contatto della tua chat.',
     'Imita qualcuno al tavolo: gli altri devono indovinare chi.',
     'Parla con un accento straniero fino al tuo prossimo turno.',
     'Ordina al banco facendo finta di essere una star del cinema.',
@@ -16884,8 +16900,8 @@
   let otAsk = null, otAnswer = null; // indici nella rosa condivisa dell'ultima scelta
 
   const OT_GENDERS = [
-    { v:'m', lbl:'♂ M' },
-    { v:'f', lbl:'♀ F' },
+    { v:'m', lbl:'M' },
+    { v:'f', lbl:'F' },
     { v:'x', lbl:'Altro' }
   ];
   function obbligoStart() {
@@ -17297,19 +17313,19 @@
 
   /* ===== HEADS UP! — NOME IN FRONTE ===== */
   const huCats = [
-    { key:'personaggi', emoji:'🎭', name:'Personaggi', words:[
+    { key:'personaggi', emoji:'', name:'Personaggi', words:[
       'Napoleone','Albert Einstein','Cleopatra','Leonardo da Vinci','Giulio Cesare','Marilyn Monroe','Charlie Chaplin','Steve Jobs','Barack Obama','Elon Musk','Papa Francesco','Che Guevara','Gandhi','Alberto Angela','Chiara Ferragni','Roberto Benigni','Sophia Loren','Leonardo DiCaprio','Brad Pitt','Angelina Jolie','Johnny Depp','Will Smith','Totò','Madre Teresa','Cristoforo Colombo'
     ]},
-    { key:'film', emoji:'🎬', name:'Film & Serie', words:[
+    { key:'film', emoji:'', name:'Film & Serie', words:[
       'Titanic','Il Padrino','Harry Potter','Matrix','Star Wars','Il Signore degli Anelli','Jurassic Park','Avatar','Il Re Leone','Frozen','Squid Game','Breaking Bad','Gomorra','La Casa di Carta','Stranger Things','Game of Thrones','Pulp Fiction','Forrest Gump','Il Gladiatore','Shrek','Toy Story','Joker','Spider-Man','Batman','Inception'
     ]},
-    { key:'calcio', emoji:'⚽', name:'Calciatori', words:[
+    { key:'calcio', emoji:'', name:'Calciatori', words:[
       'Messi','Cristiano Ronaldo','Maradona','Pelé','Del Piero','Totti','Roberto Baggio','Buffon','Ibrahimovic','Mbappé','Neymar','Haaland','Benzema','Modric','Zidane','Ronaldinho','Kaká','Chiellini','Bonucci','Insigne','Lautaro Martínez','Vlahovic','Leao','Pogba','Salah'
     ]},
-    { key:'cantanti', emoji:'🎤', name:'Cantanti', words:[
+    { key:'cantanti', emoji:'', name:'Cantanti', words:[
       'Vasco Rossi','Laura Pausini','Eros Ramazzotti','Tiziano Ferro','Måneskin','Ultimo','Blanco','Mahmood','Marco Mengoni','Elodie','Beyoncé','Michael Jackson','Freddie Mercury','Madonna','Lady Gaga','Ed Sheeran','Eminem','Rihanna','Adele','Bruno Mars','Sfera Ebbasta','Jovanotti','Zucchero','Mina','The Weeknd'
     ]},
-    { key:'animali', emoji:'🐾', name:'Animali', words:[
+    { key:'animali', emoji:'', name:'Animali', words:[
       'Leone','Elefante','Pinguino','Delfino','Giraffa','Canguro','Coccodrillo','Squalo','Tigre','Panda','Gorilla','Serpente','Aquila','Pipistrello','Ippopotamo','Rinoceronte','Fenicottero','Polpo','Koala','Scimmia','Cavallo','Lupo','Orso','Volpe','Riccio'
     ]}
   ];
@@ -17486,8 +17502,8 @@
   ];
   // temi: "Mista" riusa le liste generiche qui sopra
   const csThemes = [
-    { key:'mista', emoji:'🎲', name:'Mista', openers:csOpeners, twists:csTwists },
-    { key:'horror', emoji:'👻', name:'Horror', openers:[
+    { key:'mista', emoji:'', name:'Mista', openers:csOpeners, twists:csTwists },
+    { key:'horror', emoji:'', name:'Horror', openers:[
       'A mezzanotte, la vecchia casa scricchiolò…',
       'Il cimitero era silenzioso, troppo silenzioso…',
       'Trovarono la porta della cantina aperta…',
@@ -17512,7 +17528,7 @@
       'Un\'ombra si stacca dal muro.',
       'Il finale: da lì non è mai uscito nessuno.'
     ]},
-    { key:'comico', emoji:'😂', name:'Comica', openers:[
+    { key:'comico', emoji:'', name:'Comica', openers:[
       'Tutto iniziò con un rutto al momento sbagliato…',
       'Non doveva finire con i pantaloni in testa, eppure…',
       'Il piano era perfetto. Poi arrivò il tacchino…',
@@ -17537,7 +17553,7 @@
       'Tutti fingono che non sia successo niente.',
       'Il finale: si prendono un applauso immeritato.'
     ]},
-    { key:'fantasy', emoji:'🐉', name:'Fantasy', openers:[
+    { key:'fantasy', emoji:'', name:'Fantasy', openers:[
       'Nel regno di Eldoria, i draghi tornarono a volare…',
       'La profezia parlava di un eroe improbabile…',
       'La spada nella roccia iniziò a brillare…',
@@ -17728,12 +17744,12 @@
 
   /* ===== A RAFFICA — categoria + lettera ===== */
   const raCats = [
-    { e:'🐾', n:'Animali' }, { e:'🏙️', n:'Città' }, { e:'🌍', n:'Nazioni' },
-    { e:'🍕', n:'Cibi e piatti' }, { e:'🍎', n:'Frutta e verdura' }, { e:'⚽', n:'Calciatori' },
-    { e:'🎬', n:'Film' }, { e:'🎤', n:'Cantanti' }, { e:'👤', n:'Nomi propri' },
-    { e:'🧑‍🔧', n:'Mestieri' }, { e:'🏷️', n:'Marche' }, { e:'🏀', n:'Sport' },
-    { e:'🚗', n:'Auto e moto' }, { e:'📺', n:'Serie TV e cartoni' }, { e:'🎸', n:'Gruppi musicali' },
-    { e:'🌿', n:'Piante e fiori' }, { e:'🧳', n:'Oggetti di casa' }, { e:'🦸', n:'Personaggi famosi' }
+    { e:'', n:'Animali' }, { e:'', n:'Città' }, { e:'', n:'Nazioni' },
+    { e:'', n:'Cibi e piatti' }, { e:'', n:'Frutta e verdura' }, { e:'', n:'Calciatori' },
+    { e:'', n:'Film' }, { e:'', n:'Cantanti' }, { e:'', n:'Nomi propri' },
+    { e:'', n:'Mestieri' }, { e:'', n:'Marche' }, { e:'', n:'Sport' },
+    { e:'', n:'Auto e moto' }, { e:'', n:'Serie TV e cartoni' }, { e:'', n:'Gruppi musicali' },
+    { e:'', n:'Piante e fiori' }, { e:'', n:'Oggetti di casa' }, { e:'', n:'Personaggi famosi' }
   ];
   const raLetters = 'ABCDEFGILMNOPRSTV'.split('');
   let raPlayers = [];          // { name, score }
@@ -17812,7 +17828,7 @@
   }
 
   /* ===== STORIA = SHOT GRATIS ===== */
-  const STORY_IG = 'camon.torino';        // handle del locale
+  const STORY_IG = 'cam_on_official';        // handle del locale
   const STORY_RESET_HOUR = 8;             // il bonus si azzera ogni mattina alle 8:00 (1 a serata)
   const STORY_CODE_MS = 15 * 60 * 1000;   // il codice resta valido 15 min per il ritiro
   let storyTimer = null;
@@ -17834,7 +17850,7 @@
 
   function storyOpenIG() {
     // apre il profilo del locale; da lì l'utente fa la storia taggando il CAMON
-    window.open('https://instagram.com/' + STORY_IG, '_blank');
+    window.open('https://www.instagram.com/' + STORY_IG + '/', '_blank');
   }
 
   /* Genera il codice della serata. Lo decide il server (funzione
@@ -18138,32 +18154,32 @@
     finale: `Il commendatore aveva un vizio: non dimenticava mai una faccia. A Porta Nuova ne ha riconosciuta una, quella di un medico che cinque anni fa aveva perso una paziente, la licenza e il nome. All'1:15, al buio, qualcuno ha bussato alla porta tra le cabine 3 e 4: «Le porto il sonnifero.» Ferrante ha aperto. All'1:22 il suo orologio è caduto sul tappeto. L'assassino è tornato da dove era venuto, e venti minuti dopo beveva un brandy al vagone ristorante con la mano che tremava.`,
     chiusa: `Dottor Bassi, il treno riparte. Lei no.`,
     personaggi: [
-      { id:1, ruolo:'Il Conduttore', nome:'Ernesto Gallo', emoji:'🎫',
+      { id:1, ruolo:'Il Conduttore', nome:'Ernesto Gallo', emoji:'',
         pub:`Conduttore del vagone letto da vent'anni. Divisa impeccabile, conosce ogni rumore del suo treno.`,
         segreto:`Nel ripostiglio di servizio porti orologi svizzeri di contrabbando. Ferrante se n'è accorto e ha promesso di denunciarti alla Compagnia.`,
         dove:`All'1:12 sei andato alla locomotiva a parlare col macchinista, passando dal ristorante. Sei tornato all'1:35.`,
         t1:`All'1:00 Ferrante ha suonato per un cognac. Era vivo e di pessimo umore: «Stanotte non voglio visite. A Parigi ho una denuncia da fare.»`,
         t2:`Tornando, all'1:35, hai incrociato <b>il Dottore in corridoio</b> che andava verso il ristorante: «Vado a scaldarmi.» All'1:38 hai bussato alla cabina 3: nessuna risposta, chiavistello tirato.` },
-      { id:2, ruolo:'La Contessa', nome:'Olga di Serravalle', emoji:'👒',
+      { id:2, ruolo:'La Contessa', nome:'Olga di Serravalle', emoji:'',
         pub:`Vedova, un cognome antico e un guardaroba che ha visto tempi migliori. Viaggia verso Parigi «per affari di famiglia».`,
         segreto:`Ferrante ha comprato tutti i tuoi debiti e sta per prendersi la villa. Nella borsetta hai una piccola pistola.`,
         dove:`All'1:05 sei andata nella cabina 3 a supplicarlo. Sei uscita all'1:12, quando si è spenta la luce. Dall'1:15 eri al vagone ristorante.`,
         t1:`All'1:12 Ferrante era <b>vivo</b>. Teneva in mano un ritaglio di giornale e rideva: «Non siete l'unica che tengo in pugno su questo treno, contessa. C'è chi ha molto più da perdere di una villa.» Uscendo l'hai sentito tirare il chiavistello dietro di te.`,
         t2:`Al ristorante c'era già l'Illusionista, e ci è rimasto. Il Dottore è arrivato <b>verso l'1:40</b>, ha chiesto un brandy e gli tremava la mano.` },
-      { id:3, ruolo:'Il Dottore', nome:'Carlo Bassi', emoji:'🩺', assassino:true,
+      { id:3, ruolo:'Il Dottore', nome:'Carlo Bassi', emoji:'', assassino:true,
         pub:`Medico genovese, modi gentili, valigetta sempre a portata di mano. Va a Parigi «per un incarico in una clinica».`,
         segreto:`Sei stato radiato dall'albo nel 1929. Ferrante ti ha riconosciuto e voleva denunciarti. L'hai ucciso tu, all'1:22, entrando dalla porta comunicante tra la tua cabina e la sua.`,
         dove:`<b>La tua versione:</b> eri al vagone ristorante dall'1:05. Hai lasciato la cabina 4 aperta: chiunque può esserci passato.`,
         t1:`Da medico dichiari che l'uomo è stato strangolato e che il corpo era ancora caldo: «È morto <b>non prima dell'1:45</b>.»`,
         t2:`Fai notare che un illusionista sa uscire da una stanza chiusa, e che il conduttore ha una chiave per ogni porta.`,
         dritta:`Tu puoi mentire, gli altri no. Semina dubbi sull'orologio («si può fermare a mano») e sulla cabina 4 lasciata aperta.` },
-      { id:4, ruolo:"L'Illusionista", nome:'«Il Grande Zoran»', emoji:'🎩',
+      { id:4, ruolo:"L'Illusionista", nome:'«Il Grande Zoran»', emoji:'',
         pub:`Prestigiatore in tournée: mantello, baffi a punta e un baule pieno di corde, manette e grimaldelli.`,
         segreto:`Ferrante era il tuo impresario. Ti ha rubato il numero migliore e ti ha lasciato senza un soldo.`,
         dove:`Al vagone ristorante dall'1:00 alle 2:15, a fare giochi di carte al lume di candela.`,
         t1:`Hai visto il Conduttore attraversare il ristorante verso la locomotiva all'<b>1:12</b> e ripassare all'<b>1:35</b>, coperto di neve. La Contessa è arrivata all'1:15.`,
         t2:`Il Dottore è entrato al ristorante all'<b>1:40</b>, non prima. E hai guardato bene la porta forzata: «Un chiavistello non si chiude da fuori senza un filo e senza lasciare segni. Lì non c'è né l'uno né l'altro: chi ha ucciso non è uscito dal corridoio.»` },
-      { id:5, ruolo:'La Segretaria', nome:'Emma Rolle', emoji:'📓',
+      { id:5, ruolo:'La Segretaria', nome:'Emma Rolle', emoji:'',
         pub:`Segretaria personale di Ferrante. Precisa, silenziosa, sa stenografare al buio.`,
         segreto:`Stai vendendo copie delle carte dell'azienda al suo rivale, l'ingegner Arnaud.`,
         dove:`Nella tua cabina, la 5, a riordinare documenti a lume di candela.`,
@@ -18172,7 +18188,7 @@
         doc:{ titolo:'Taccuino stenografico della segretaria',
           t1:`«Ore 23:50. Telegramma dettato dal comm. Ferrante: Alla Prefettura di Parigi. Segnalo sul rapido da Torino un medico radiato… (interrotto: "lo finisco domattina").»`,
           t2:`«Ore 1:20 circa. Tonfo e vetro rotto, dal lato delle cabine 3–4.»` } },
-      { id:6, ruolo:"L'Ingegnere", nome:'Vittorio Arnaud', emoji:'📐',
+      { id:6, ruolo:"L'Ingegnere", nome:'Vittorio Arnaud', emoji:'',
         pub:`Industriale italo-francese, concorrente di Ferrante. Sorride molto e non si fida di nessuno.`,
         segreto:`Stai comprando di nascosto i segreti della fabbrica Ferrante. Se lui l'avesse scoperto, saresti finito.`,
         dove:`In fondo al corridoio, a fumare al finestrino.`,
@@ -18181,7 +18197,7 @@
         doc:{ titolo:"Dichiarazione dell'ing. Arnaud",
           t1:`«A cena il commendatore mi disse: "A Parigi rovino un uomo, ingegnere. E per una volta non siete voi."»`,
           t2:`«Verso l'1:35 ho visto la porta della cabina 4 aprirsi e un uomo uscire in corridoio. Era buio, non l'ho riconosciuto.»` } },
-      { id:7, ruolo:'La Cantante', nome:'Lia Morandi', emoji:'🎼',
+      { id:7, ruolo:'La Cantante', nome:'Lia Morandi', emoji:'',
         pub:`Soprano attesa all'Opéra. Voce celebre, nervi fragili.`,
         segreto:`Sei stata l'amante di Ferrante. Lui conservava le tue lettere e minacciava di mostrarle al tuo impresario.`,
         dove:`Nella cabina 7, a letto.`,
@@ -18190,7 +18206,7 @@
         doc:{ titolo:'Biglietto della signora Morandi',
           t1:`«Gentile dottore, grazie per le gocce delle 0:45. Come mi avete detto voi, "anch'io vado dritto a letto". Buonanotte. L. M.»`,
           t2:'' } },
-      { id:8, ruolo:'Il Nipote', nome:'Guido Ferrante', emoji:'🃏',
+      { id:8, ruolo:'Il Nipote', nome:'Guido Ferrante', emoji:'',
         pub:`Nipote ed erede del commendatore. Elegante, simpatico, sempre senza soldi.`,
         segreto:`Hai debiti di gioco enormi. Con la morte dello zio erediti tutto.`,
         dove:`Nella cabina 8, poi in corridoio.`,
@@ -19939,7 +19955,7 @@
   ];
   let kingsFlipped = false;
   // figure centrali per le carte (J/Q/K/A); le numeriche mostrano il seme grande
-  const kingsFaces = { J:'🤵', Q:'👸', K:'🤴' };
+  const kingsFaces = { J:'J', Q:'Q', K:'K' };
 
   function kingsRenderCard(c) {
     const suits = ['♠','♥','♦','♣'];
@@ -20041,32 +20057,32 @@
   const ROSTER_GAMES = ROSTER_GAMES_GENDER.concat(ROSTER_GAMES_NAME); // tutti quelli che passano dalla pagina giocatori
   const GAMES = [
     // ---- FISSI ----
-    { sec:'fixed', emoji:'🎯', name:'Diktat', type:'app', players:'2+', c:'var(--brand-dim)', sub:'Sfide e domande a sorpresa', page:'diktat' },
-    { sec:'fixed', emoji:'🧠', name:'Trivial', type:'app', players:'2+', c:'#0A2E2A', sub:'Quiz alcolico: sbagli, bevi', page:'shotiq' },
-    { sec:'fixed', emoji:'👑', name:'Kings', type:'app', players:'3+', c:'var(--surface)', sub:'Il re dei giochi da bar', page:'kings' },
-    { sec:'fixed', emoji:'🎲', name:'Obbligo o Verità', type:'app', players:'2+', c:'var(--bg)', sub:'Sfida o confessa, o bevi', page:'obbligo' },
-    { sec:'fixed', emoji:'🤳', name:'Heads Up!', type:'app', players:'3+', c:'var(--bg)', page:'headsup', sub:'Indovina la parola sulla fronte', rules:'Tieni il telefono sulla fronte: gli altri ti danno indizi per farti indovinare la parola. Ogni parola persa = un sorso.' },
-    { sec:'fixed', emoji:'🕵️', name:'L\'Investigatore', type:'app', players:'4-8', c:'#0E1A2B', page:'investigatore', sub:'Cena con delitto: scopri chi mente' },
-    { sec:'rotation', emoji:'🎡', name:'Roulette Alcolica', type:'app', players:'2+', c:'#3A0A2A', sub:'Gira e scopri chi beve', rules:'Gira la ruota sullo schermo: dove si ferma decide chi beve e quanto. Veloce e senza materiale.' },
-    { sec:'rotation', emoji:'⚡', name:'A Raffica', type:'app', players:'3+', c:'var(--surface)', page:'raffica', sub:'Categoria + lettera: chi sbaglia beve', rules:'L\'app dà una categoria e una lettera. A turno dici una parola di quella categoria che inizia con quella lettera, senza ripetere. Chi si blocca o sbaglia beve e prende un punto, poi si riparte.' },
-    { sec:'fixed', emoji:'📖', name:'Il Cantastorie', type:'app', players:'3+', c:'var(--surface)', page:'cantastorie', sub:'Una storia, una frase a testa', rules:'Si costruisce una storia una frase a testa, seguendo i prompt dell\'app. Chi si blocca, ripete o perde il filo, beve.' },
-    { sec:'rotation', emoji:'🕵️', name:'Assassino / Lupus', type:'app', players:'5+', c:'#1E1040', sub:'Ruoli segreti, gruppo numeroso', rules:'L\'app assegna i ruoli in segreto (assassino e cittadini). A ogni "eliminato" il giocatore fuori beve. Funziona benissimo in gruppo.' },
-    { sec:'fixed', emoji:'🏓', name:'Beer Pong', type:'kit', players:'2-4', c:'#2A0800', sub:'Centra i bicchieri avversari', page:'beerpong' },
-    { sec:'rotation', emoji:'🥤', name:'Flip Cup', type:'kit', players:'4+', c:'var(--bg)', sub:'Staffetta a squadre, pura velocità', page:'flipcup' },
+    { sec:'fixed', emoji:'', name:'Diktat', type:'app', players:'2+', c:'var(--brand-dim)', sub:'Sfide e domande a sorpresa', page:'diktat' },
+    { sec:'fixed', emoji:'', name:'Trivial', type:'app', players:'2+', c:'#0A2E2A', sub:'Quiz alcolico: sbagli, bevi', page:'shotiq' },
+    { sec:'fixed', emoji:'', name:'Kings', type:'app', players:'3+', c:'var(--surface)', sub:'Il re dei giochi da bar', page:'kings' },
+    { sec:'fixed', emoji:'', name:'Obbligo o Verità', type:'app', players:'2+', c:'var(--bg)', sub:'Sfida o confessa, o bevi', page:'obbligo' },
+    { sec:'fixed', emoji:'', name:'Heads Up!', type:'app', players:'3+', c:'var(--bg)', page:'headsup', sub:'Indovina la parola sulla fronte', rules:'Tieni il telefono sulla fronte: gli altri ti danno indizi per farti indovinare la parola. Ogni parola persa = un sorso.' },
+    { sec:'fixed', emoji:'', name:'L\'Investigatore', type:'app', players:'4-8', c:'#0E1A2B', page:'investigatore', sub:'Cena con delitto: scopri chi mente' },
+    { sec:'rotation', emoji:'', name:'Roulette Alcolica', type:'app', players:'2+', c:'#3A0A2A', sub:'Gira e scopri chi beve', rules:'Gira la ruota sullo schermo: dove si ferma decide chi beve e quanto. Veloce e senza materiale.' },
+    { sec:'rotation', emoji:'', name:'A Raffica', type:'app', players:'3+', c:'var(--surface)', page:'raffica', sub:'Categoria + lettera: chi sbaglia beve', rules:'L\'app dà una categoria e una lettera. A turno dici una parola di quella categoria che inizia con quella lettera, senza ripetere. Chi si blocca o sbaglia beve e prende un punto, poi si riparte.' },
+    { sec:'fixed', emoji:'', name:'Il Cantastorie', type:'app', players:'3+', c:'var(--surface)', page:'cantastorie', sub:'Una storia, una frase a testa', rules:'Si costruisce una storia una frase a testa, seguendo i prompt dell\'app. Chi si blocca, ripete o perde il filo, beve.' },
+    { sec:'rotation', emoji:'', name:'Assassino / Lupus', type:'app', players:'5+', c:'#1E1040', sub:'Ruoli segreti, gruppo numeroso', rules:'L\'app assegna i ruoli in segreto (assassino e cittadini). A ogni "eliminato" il giocatore fuori beve. Funziona benissimo in gruppo.' },
+    { sec:'fixed', emoji:'', name:'Beer Pong', type:'kit', players:'2-4', c:'#2A0800', sub:'Centra i bicchieri avversari', page:'beerpong' },
+    { sec:'rotation', emoji:'', name:'Flip Cup', type:'kit', players:'4+', c:'var(--bg)', sub:'Staffetta a squadre, pura velocità', page:'flipcup' },
     // ---- ROTAZIONE ----
-    { sec:'rotation', emoji:'🃏', name:'UNO Alcolico', type:'kit', players:'2-6', c:'#3A0A0A', featured:true, sub:'Il classico, versione drink', rules:'UNO classico + regole drink: chi pesca beve i sorsi pari alle carte prese, chi dimentica di dire "UNO" beve.' },
-    { sec:'rotation', emoji:'🖤', name:'Carte Contro l\'Umanità', type:'kit', players:'4+', c:'#1A1A1F', featured:true, sub:'Politicamente scorretto', rules:'Completa la frase con la carta più assurda. Chi perde la mano beve; il giudice di turno decide.' },
-    { sec:'rotation', emoji:'🐱', name:'Exploding Kittens', type:'kit', players:'2-5', c:'#3A1A00', featured:true, sub:'Evita il gattino esplosivo', rules:'Pesca carte ed evita il gattino esplosivo. Chi "esplode" ed è eliminato, beve.' },
-    { sec:'rotation', emoji:'😂', name:'What Do You Meme?', type:'kit', players:'3+', c:'#2E2A00', featured:true, sub:'La didascalia più assurda vince', rules:'Abbina la didascalia più divertente all\'immagine. Chi perde il round beve.' },
-    { sec:'rotation', emoji:'🪿', name:'Gioco dell\'Oca Alcolico', type:'kit', players:'2-6', c:'#0A2E14', sub:'Tabellone con caselle "bevi"', rules:'Tabellone con caselle "bevi". Tiri il dado e segui la regola della casella su cui atterri.' },
-    { sec:'rotation', emoji:'🐎', name:'Corsa dei Cavalli', type:'kit', players:'2+', c:'#2E1A08', sub:'Punta sul tuo seme', rules:'I 4 assi corrono lungo il mazzo. Punta su un seme: se il tuo cavallo perde, bevi.' },
-    { sec:'rotation', emoji:'🎲', name:'Bluff Alcolico', type:'kit', players:'3+', c:'#0A2E3A', sub:'Dadi nascosti e tanto bluff', rules:'Dadi nascosti: dichiari e bluffi sui valori. Chi viene smascherato (o bluffa male) beve.' },
-    { sec:'rotation', emoji:'✋', name:'Card Slap', type:'kit', players:'2+', c:'#3A0A2E', sub:'Il più veloce sul mazzo', rules:'Carte scoperte a turno; quando esce un Jack tutti schiaffeggiano il mazzo. L\'ultimo a reagire beve.' },
-    { sec:'rotation', emoji:'💩', name:'Merda', type:'kit', players:'3+', c:'#2A1A0A', sub:'Non restare con le carte', rules:'Svuota le carte il più in fretta possibile. L\'ultimo rimasto (la "merda") beve a fine round.' },
-    { sec:'rotation', emoji:'🎩', name:'Gioco del Cappello', type:'kit', players:'4+', c:'#2A1045', sub:'Mima e fai indovinare', rules:'Pesca un bigliettino dal cappello e fallo indovinare (mima/descrivi). Se non ci riesci in tempo, bevi.' },
-    { sec:'rotation', emoji:'☸️', name:'Ruota della Sfortuna', type:'app', players:'2+', c:'#3A0A14', sub:'Penitenze e sorsi a sorpresa', rules:'Gira la ruota: penitenze e sorsi a sorpresa. Variante più "cattiva" della roulette.' },
-    { sec:'rotation', emoji:'🧙', name:'L\'Oscuro Signore', type:'kit', players:'3+', c:'#16082E', sub:'Gioco di ruolo a carte', rules:'Gioco di ruolo a carte: l\'Oscuro Signore comanda e i servi eseguono. Chi sbaglia o tradisce l\'ordine, beve.' },
-    { sec:'rotation', emoji:'🔫', name:'Roulette Russa', type:'app', players:'2+', c:'#20242A', sub:'Sei shot, uno è il colpo', rules:'Sei shot, uno è il "colpo". L\'app sceglie a turno chi tocca: chi becca il colpo beve lo shot forte. (Versione solo app.)' },
+    { sec:'rotation', emoji:'', name:'UNO Alcolico', type:'kit', players:'2-6', c:'#3A0A0A', featured:true, sub:'Il classico, versione drink', rules:'UNO classico + regole drink: chi pesca beve i sorsi pari alle carte prese, chi dimentica di dire "UNO" beve.' },
+    { sec:'rotation', emoji:'', name:'Carte Contro l\'Umanità', type:'kit', players:'4+', c:'#1A1A1F', featured:true, sub:'Politicamente scorretto', rules:'Completa la frase con la carta più assurda. Chi perde la mano beve; il giudice di turno decide.' },
+    { sec:'rotation', emoji:'', name:'Exploding Kittens', type:'kit', players:'2-5', c:'#3A1A00', featured:true, sub:'Evita il gattino esplosivo', rules:'Pesca carte ed evita il gattino esplosivo. Chi "esplode" ed è eliminato, beve.' },
+    { sec:'rotation', emoji:'', name:'What Do You Meme?', type:'kit', players:'3+', c:'#2E2A00', featured:true, sub:'La didascalia più assurda vince', rules:'Abbina la didascalia più divertente all\'immagine. Chi perde il round beve.' },
+    { sec:'rotation', emoji:'', name:'Gioco dell\'Oca Alcolico', type:'kit', players:'2-6', c:'#0A2E14', sub:'Tabellone con caselle "bevi"', rules:'Tabellone con caselle "bevi". Tiri il dado e segui la regola della casella su cui atterri.' },
+    { sec:'rotation', emoji:'', name:'Corsa dei Cavalli', type:'kit', players:'2+', c:'#2E1A08', sub:'Punta sul tuo seme', rules:'I 4 assi corrono lungo il mazzo. Punta su un seme: se il tuo cavallo perde, bevi.' },
+    { sec:'rotation', emoji:'', name:'Bluff Alcolico', type:'kit', players:'3+', c:'#0A2E3A', sub:'Dadi nascosti e tanto bluff', rules:'Dadi nascosti: dichiari e bluffi sui valori. Chi viene smascherato (o bluffa male) beve.' },
+    { sec:'rotation', emoji:'', name:'Card Slap', type:'kit', players:'2+', c:'#3A0A2E', sub:'Il più veloce sul mazzo', rules:'Carte scoperte a turno; quando esce un Jack tutti schiaffeggiano il mazzo. L\'ultimo a reagire beve.' },
+    { sec:'rotation', emoji:'', name:'Merda', type:'kit', players:'3+', c:'#2A1A0A', sub:'Non restare con le carte', rules:'Svuota le carte il più in fretta possibile. L\'ultimo rimasto (la "merda") beve a fine round.' },
+    { sec:'rotation', emoji:'', name:'Gioco del Cappello', type:'kit', players:'4+', c:'#2A1045', sub:'Mima e fai indovinare', rules:'Pesca un bigliettino dal cappello e fallo indovinare (mima/descrivi). Se non ci riesci in tempo, bevi.' },
+    { sec:'rotation', emoji:'', name:'Ruota della Sfortuna', type:'app', players:'2+', c:'#3A0A14', sub:'Penitenze e sorsi a sorpresa', rules:'Gira la ruota: penitenze e sorsi a sorpresa. Variante più "cattiva" della roulette.' },
+    { sec:'rotation', emoji:'', name:'L\'Oscuro Signore', type:'kit', players:'3+', c:'#16082E', sub:'Gioco di ruolo a carte', rules:'Gioco di ruolo a carte: l\'Oscuro Signore comanda e i servi eseguono. Chi sbaglia o tradisce l\'ordine, beve.' },
+    { sec:'rotation', emoji:'', name:'Roulette Russa', type:'app', players:'2+', c:'#20242A', sub:'Sei shot, uno è il colpo', rules:'Sei shot, uno è il "colpo". L\'app sceglie a turno chi tocca: chi becca il colpo beve lo shot forte. (Versione solo app.)' },
   ];
 
   /* Quali giochi si vedono lo decide il titolare (Area titolare > Giochi,
@@ -20155,18 +20171,16 @@
         + (tpl ? tpl.textContent : '')
         + '</div>';
     }
-    const badgeTxt = g.type === 'app' ? '📱 Gioca in app' : '🎴 Kit · ritira allo staff';
+    const badgeTxt = g.type === 'app' ? 'Gioca in app' : 'Kit · ritira allo staff';
     const ctaTxt = g.page ? 'Gioca ora' : 'Come si gioca';
     const featured = g.sec === 'rotation' ? '<span class="game-badge game-badge-new">' + gameNewLabel(g) + '</span>' : '';
     const hint = isFirst
       ? '<div class="scroll-hint"><span>scorri</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>'
       : '';
     return '<div class="game-slide" style="background:transparent" onclick="openGame(' + i + ')">'
-      + '<div class="slide-deco" style="opacity:0.16">' + g.emoji + '</div>'
-      + '<div><span class="game-badge" style="background:rgba(255,255,255,0.14);color:var(--text)">' + badgeTxt + '</span>' + featured + '</div>'
-      + '<span class="game-slide-icon">' + g.emoji + '</span>'
-      + '<div class="game-slide-title" style="color:var(--text)">' + g.name + '</div>'
-      + '<div class="game-slide-sub" style="color:rgba(255,255,255,0.62)">' + g.sub + ' · 👥 ' + g.players + '</div>'
+            + '<div><span class="game-badge" style="background:rgba(255,255,255,0.14);color:var(--text)">' + badgeTxt + '</span>' + featured + '</div>'
+            + '<div class="game-slide-title" style="color:var(--text)">' + g.name + '</div>'
+      + '<div class="game-slide-sub" style="color:rgba(255,255,255,0.62)">' + g.sub + ' · ' + g.players + ' giocatori</div>'
       + '<div class="game-slide-cta" style="background:var(--brand);border-color:transparent;color:var(--bg)">' + ctaTxt + ' →</div>'
       + hint
       + '</div>';
@@ -20234,8 +20248,8 @@
     document.getElementById('gm-emoji').textContent = g.emoji;
     document.getElementById('gm-name').textContent = g.name;
     document.getElementById('gm-meta').innerHTML =
-      (g.type === 'app' ? '<span class="game-card-badge gcb-app">📱 In app</span>' : '<span class="game-card-badge gcb-kit">🎴 Kit</span>')
-      + '<span class="game-card-players">👥 ' + g.players + ' giocatori</span>';
+      (g.type === 'app' ? '<span class="game-card-badge gcb-app">In app</span>' : '<span class="game-card-badge gcb-kit">Kit</span>')
+      + '<span class="game-card-players">' + g.players + ' giocatori</span>';
     document.getElementById('gm-rules').textContent = g.rules || '';
     document.getElementById('gm-kit').style.display = (g.type === 'kit') ? 'flex' : 'none';
     document.getElementById('game-modal-overlay').classList.add('open');
@@ -20262,7 +20276,7 @@
     document.getElementById('bp-score').textContent = '0';
     document.querySelectorAll('.bp-cup').forEach(c => {
       c.classList.remove('hit');
-      c.textContent = '🥤';
+      c.textContent = '';
     });
   }
 
@@ -20285,10 +20299,10 @@
     const status = document.getElementById('fc-status');
     const sub = document.getElementById('fc-sub');
     if (fcA === totalA) {
-      status.textContent = '🏆 TEAM A VINCE!';
+      status.textContent = 'TEAM A VINCE!';
       sub.textContent = 'Ottimo team work!';
     } else if (fcB === totalB) {
-      status.textContent = '🏆 TEAM B VINCE!';
+      status.textContent = 'TEAM B VINCE!';
       sub.textContent = 'Ottimo team work!';
     } else {
       status.textContent = `A: ${fcA}/${totalA}  ·  B: ${fcB}/${totalB}`;
@@ -20300,7 +20314,7 @@
     fcA = 0; fcB = 0;
     document.querySelectorAll('.fc-cup').forEach(c => {
       c.classList.remove('done');
-      c.textContent = '🥤';
+      c.textContent = '';
     });
     document.getElementById('fc-status').textContent = 'PRONTO A GIOCARE';
     document.getElementById('fc-sub').textContent = 'Tocca un bicchiere quando lo rigiri';
@@ -21619,7 +21633,7 @@
     var badge = p.available === false
       ? '<span class="ps-badge grigio">Esaurito</span>'
       : p.is_signature
-        ? '<span class="ps-badge">⭐ La casa consiglia</span>'
+        ? '<span class="ps-badge">La casa consiglia</span>'
         : (p.category ? '<span class="ps-badge grigio">' + psEsc(p.category) + '</span>' : '');
     document.getElementById('product-sheet-badge').innerHTML = badge;
 
@@ -21630,22 +21644,22 @@
     var specs = [];
     if (p.macro === 'cibo') {
       // campi specifici per il cibo
-      if (p.portion_size)  specs.push('<div class="ps-spec">⚖️ <b>' + psEsc(p.portion_size) + '</b></div>');
-      if (p.serving_temp === 'caldo')    specs.push('<div class="ps-spec">🔥 Servito <b>caldo</b></div>');
-      if (p.serving_temp === 'freddo')   specs.push('<div class="ps-spec">❄️ Servito <b>freddo</b></div>');
-      if (p.serving_temp === 'ambiente') specs.push('<div class="ps-spec">🌡️ Temperatura <b>ambiente</b></div>');
-      if (p.prep_minutes)  specs.push('<div class="ps-spec">⏱ <b>' + p.prep_minutes + '</b> min</div>');
-      if (p.is_vegetarian) specs.push('<div class="ps-spec verde">🥦 Vegetariano</div>');
-      if (p.is_vegan)      specs.push('<div class="ps-spec verde">🌱 Vegano</div>');
-      if (p.is_gluten_free)specs.push('<div class="ps-spec verde">🌾 Senza glutine</div>');
-      if (p.is_halal)      specs.push('<div class="ps-spec verde">☪️ Halal</div>');
+      if (p.portion_size)  specs.push('<div class="ps-spec"><b>' + psEsc(p.portion_size) + '</b></div>');
+      if (p.serving_temp === 'caldo')    specs.push('<div class="ps-spec">Servito <b>caldo</b></div>');
+      if (p.serving_temp === 'freddo')   specs.push('<div class="ps-spec">Servito <b>freddo</b></div>');
+      if (p.serving_temp === 'ambiente') specs.push('<div class="ps-spec">Temperatura <b>ambiente</b></div>');
+      if (p.prep_minutes)  specs.push('<div class="ps-spec"><b>' + p.prep_minutes + '</b> min</div>');
+      if (p.is_vegetarian) specs.push('<div class="ps-spec verde">Vegetariano</div>');
+      if (p.is_vegan)      specs.push('<div class="ps-spec verde">Vegano</div>');
+      if (p.is_gluten_free)specs.push('<div class="ps-spec verde">Senza glutine</div>');
+      if (p.is_halal)      specs.push('<div class="ps-spec verde">Halal</div>');
     } else {
       // campi specifici per i drink
-      if (p.volume_ml)     specs.push('<div class="ps-spec">🥃 <b>' + p.volume_ml + '</b> ml</div>');
-      if (p.abv != null)   specs.push('<div class="ps-spec">🍸 <b>' + String(p.abv).replace('.', ',') + '%</b> vol</div>');
-      if (p.prep_minutes)  specs.push('<div class="ps-spec">⏱ <b>' + p.prep_minutes + '</b> min</div>');
-      if (p.is_vegan)      specs.push('<div class="ps-spec verde">🌱 Vegano</div>');
-      if (p.is_gluten_free)specs.push('<div class="ps-spec verde">🌾 Senza glutine</div>');
+      if (p.volume_ml)     specs.push('<div class="ps-spec"><b>' + p.volume_ml + '</b> ml</div>');
+      if (p.abv != null)   specs.push('<div class="ps-spec"><b>' + String(p.abv).replace('.', ',') + '%</b> vol</div>');
+      if (p.prep_minutes)  specs.push('<div class="ps-spec"><b>' + p.prep_minutes + '</b> min</div>');
+      if (p.is_vegan)      specs.push('<div class="ps-spec verde">Vegano</div>');
+      if (p.is_gluten_free)specs.push('<div class="ps-spec verde">Senza glutine</div>');
     }
     if (specs.length) h += '<div class="ps-specs">' + specs.join('') + '</div>';
 
@@ -21663,14 +21677,14 @@
     var all = (p.allergens && p.allergens.length)
       ? '<b>Contiene:</b> ' + p.allergens.map(psEsc).join(', ') + '.'
       : 'Informazioni sugli allergeni non ancora inserite.';
-    h += '<div class="ps-allergeni"><span>⚠️</span><div>' + all
+    h += '<div class="ps-allergeni"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></svg></span><div>' + all
       +  ' Per intolleranze o allergie chiedi allo staff prima di ordinare.</div></div>';
 
     if (p.available === false) {
       h += '<div class="ps-esaurito">Per stasera è finito. Torna a trovarci!</div>';
     } else if (p.macro !== 'cibo' && !isAppOrderable(p)) {
       h += '<div class="ps-self-info">'
-        +    '<span class="ps-si-ico">🍺</span>'
+        +    '<span class="ps-si-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h10v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M6 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 4"/></svg></span>'
         +    '<div>Questo cocktail è disponibile agli <b>spillatori self-service</b>. '
         +    'Serviti direttamente — è più veloce!</div>'
         +  '</div>';
@@ -21802,12 +21816,12 @@
       + '<div class="cart-serv-lbl">Come lo vuoi</div>'
       + '<div class="cart-serv">'
       +   '<div class="cart-serv-opt' + (cartServizio === 'banco' ? ' active' : '') + '" onclick="cartSetServizio(\'banco\')">'
-      +     '<div class="cart-serv-ico">🥤</div>'
+      +     '<div class="cart-serv-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l-2 17H7z"/></svg></div>'
       +     '<div class="cart-serv-nome">Ritiro al banco</div>'
       +     '<div class="cart-serv-sub">Nessun supplemento</div>'
       +   '</div>'
       +   '<div class="cart-serv-opt' + (cartServizio === 'tavolo' ? ' active' : '') + '" onclick="cartSetServizio(\'tavolo\')">'
-      +     '<div class="cart-serv-ico">🍽️</div>'
+      +     '<div class="cart-serv-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 22V2c-2 2-3 5-3 9h3"/></svg></div>'
       +     '<div class="cart-serv-nome">Al tavolo</div>'
       +     '<div class="cart-serv-sub">+ ' + camonFmtPrice(SERVIZIO_TAVOLO) + '</div>'
       +   '</div>'
@@ -21832,7 +21846,7 @@
     h += '<div class="cart-pay">';
     if (bastano) {
       h += '<button class="cart-pay-btn primary" id="cart-send" onclick="cartInvia()">'
-        +    '<span class="cart-pay-ico">🎫</span>'
+        +    '<span class="cart-pay-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 8v8" stroke-dasharray="2 2"/></svg></span>'
         +    '<span class="cart-pay-testo">Ordina e paga col saldo'
         +      '<div class="cart-pay-sub">Restano ' + camonFmtPrice(saldoCents - totale) + '</div></span>'
         +  '</button>';
@@ -21840,7 +21854,7 @@
 
     if (cartaAmmessa) {
       h += '<button class="cart-pay-btn' + (bastano ? '' : ' primary') + '" onclick="cartPagamentoPresto()">'
-        +    '<span class="cart-pay-ico">💳</span>'
+        +    '<span class="cart-pay-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>'
         +    '<span class="cart-pay-testo">Paga con carta'
         +      '<div class="cart-pay-sub">Carta, Apple Pay o PayPal</div></span>'
         +    '<span class="cart-pay-presto">Presto</span>'
@@ -21849,7 +21863,7 @@
 
     if (!bastano) {
       h += '<button class="cart-pay-btn' + (cartaAmmessa ? '' : ' primary') + '" onclick="cartVaiARicarica()">'
-        +    '<span class="cart-pay-ico">➕</span>'
+        +    '<span class="cart-pay-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>'
         +    '<span class="cart-pay-testo">Ricarica la tessera'
         +      '<div class="cart-pay-sub">'
         +        (cartaAmmessa
@@ -21900,7 +21914,7 @@
       cartRenderFab();
       if (typeof walletSyncFromServer === 'function') await walletSyncFromServer();
       document.getElementById('cart-lines').innerHTML =
-        '<div class="cart-empty">✅ Ordine inviato!<br>'
+        '<div class="cart-empty">Ordine inviato!<br>'
         + (alTavolo ? 'Te lo portiamo al tavolo.' : 'Ritiralo al banco quando è pronto.')
         + '<br><br>'
         + 'Scalati ' + camonFmtPrice(esito.total_cents) + ' · nuovo saldo ' + camonFmtPrice(esito.new_balance)
