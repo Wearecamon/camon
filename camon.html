@@ -6194,16 +6194,6 @@
   /* ================= TRANSIZIONI ================= */
   .page.ind-entra { animation: ind-accendi 0.42s ease-out both; }
   @keyframes ind-accendi { 0% { opacity: 0; } 35% { opacity: 1; } 48% { opacity: 0.55; } 62% { opacity: 1; } 100% { opacity: 1; } }
-  #ind-led {
-    position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 3px;
-    top: 0; z-index: 9000; pointer-events: none; opacity: 0;
-    background: linear-gradient(90deg, transparent, var(--brand) 12%, #FFF3C4 50%, var(--brand) 88%, transparent);
-    box-shadow: 0 0 10px rgba(247,204,73,0.95), 0 0 30px 6px rgba(247,204,73,0.45);
-  }
-  #ind-led.giu { animation: ind-led-giu 0.42s cubic-bezier(.5,0,.3,1) both; }
-  #ind-led.su  { animation: ind-led-su 0.42s cubic-bezier(.5,0,.3,1) both; }
-  @keyframes ind-led-giu { 0% { top: 0; opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
-  @keyframes ind-led-su  { 0% { top: 100%; opacity: 1; } 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
   #ind-serranda {
     /* piu' alta dello schermo: su iPhone all'apertura dall'icona le misure
        a volte sono corte e in fondo spuntava la home ("Scopri CamOn") */
@@ -6284,14 +6274,13 @@
         (NN/g). Niente sfarfallio a ogni pagina: dissolvenza e striscia LED. */
   .page.ind-entra { animation: ind-entra 0.26s ease-out both !important; }
   @keyframes ind-entra { from { opacity: 0; } to { opacity: 1; } }
-  #ind-led.giu, #ind-led.su { animation-duration: 0.3s !important; }
   #ind-serranda .ind-serr-tag { animation-delay: 0.3s !important; }
 
   @media (prefers-reduced-motion: reduce) {
     .ind-neon, .ind-logo .ind-png-logo, .ind-chev polyline, .ind-rec-lbl i { animation: none; }
     .ind-chev polyline { opacity: 1; }
     .page.ind-entra { animation: none; }
-    #ind-led, #ind-serranda { display: none; }
+    #ind-serranda { display: none; }
   }
 
   /* ================= STRATO "STENCIL / CANTIERE" =================
@@ -22304,7 +22293,6 @@
 })();
 </script>
 
-<div id="ind-led"></div>
 <script>
 (function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@700&display=swap';document.head.appendChild(l);})();
   /* ===== ANTEPRIMA INDUSTRIAL: loghi PNG, serranda, transizioni ===== */
@@ -22385,7 +22373,7 @@
       }
     }
 
-    /* cambio pagina: avanti la striscia LED scende, indietro sale */
+    /* cambio pagina: la pagina si accende (la striscia LED che scendeva e' stata tolta il 16/12/2026) */
     var led = document.getElementById('ind-led');
     var indietro = false;
     if (typeof window.goBack === 'function') {
