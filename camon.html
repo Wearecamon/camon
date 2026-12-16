@@ -7065,6 +7065,29 @@
   #page-book #book-step1 .book-type-card:not(.event):not(.invite):active .book-type-arrow { transform: translateY(-50%) scale(0.92) !important; }
   /* la testata non e' piu' una fascia nera: stesso fondo della pagina */
   #page-book .testa-fissa { background: linear-gradient(180deg, #121212 80%, rgba(18,18,18,0.92)) !important; }
+  /* solo le due esperienze tipiche di CamOn hanno l'etichetta e spiccano;
+     tavolo privato, stanza e festa restano pulite */
+  #page-book #book-step1 .book-type-card.private .book-type-badge,
+  #page-book #book-step1 .book-type-card.room .book-type-badge,
+  #page-book #book-step1 .book-type-card.event .book-type-badge { display: none !important; }
+  #page-book #book-step1 .book-type-card.shared .book-type-badge,
+  #page-book #book-step1 .book-type-card.invite .book-type-badge {
+    background: var(--brand) !important; color: #111 !important; border-color: var(--brand);
+    box-shadow: 0 0 12px -2px rgba(247,204,73,0.55);
+  }
+  #page-book #book-step1 .book-type-badge { white-space: nowrap; }
+  #page-book #book-step1 .book-type-card.invite .book-type-badge { letter-spacing: 1px !important; font-size: 9px !important; padding: 3px 7px !important; }
+  #page-book #book-step1 .book-type-card.invite .book-type-badge svg { display: none; }
+  #page-book #book-step1 .book-type-card.invite .book-type-arrow, #page-book #book-step1 .book-type-card.event .book-type-arrow { top: auto !important; bottom: 1.6dvh !important; }
+  #page-book #book-step1 .book-type-card.invite .book-type-desc, #page-book #book-step1 .book-type-card.event .book-type-desc { padding-right: 30px; }
+  #page-book #book-step1 .book-type-card.shared,
+  #page-book #book-step1 .book-type-card.invite {
+    border-color: rgba(247,204,73,0.55) !important;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(247,204,73,0.13), transparent 60%),
+      linear-gradient(120deg, #221f15 0%, #171612 55%, #121212 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,236,170,0.10), 0 10px 26px -16px rgba(247,204,73,0.55) !important;
+  }
   /* tutte le scelte stanno nello schermo: sotto basta lo spazio della barra */
   #page-book #book-step1 .book-scroll { padding-bottom: calc(var(--safe-bottom) + 92px) !important; }
   #page-book #book-step1 .book-type-card { padding-top: 1.3dvh !important; padding-bottom: 1.5dvh !important; }
@@ -9063,7 +9086,7 @@
             <div class="book-type-glow"></div>
             <div class="book-type-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Sociale
+              Il cuore di CamOn
             </div>
             <div class="book-type-name">TAVOLO <br>CONDIVISO</div>
             <div class="book-type-desc">Ti sediamo con persone scelte per te.</div>
@@ -9122,7 +9145,7 @@
             <div class="book-type-glow"></div>
             <div class="book-type-badge">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 6l8 6 8-6"/></svg>
-              Anonimo
+              Solo da CamOn
             </div>
             <div class="book-type-name">INVITO<br>SEGRETO</div>
             <div class="book-type-desc">Vuoi conoscere qualcuno? Glielo chiediamo noi.</div>
