@@ -6927,7 +6927,7 @@
   #page-offerte.active { display: flex !important; flex-direction: column; }
   #offerte-locked {
     box-sizing: border-box; flex: 1 1 auto; min-height: 0;
-    padding: 1dvh 8% calc(var(--safe-bottom) + 104px); justify-content: center;
+    padding: 0.5dvh 8% calc(var(--safe-bottom) + 98px); justify-content: center;
   }
   #offerte-locked .prof-empty-title { font-size: clamp(34px, 10vw, 46px); margin-top: 2dvh; }
   #offerte-locked .prof-empty-sub { margin-top: 1dvh; font-size: 13.5px; }
@@ -6935,8 +6935,22 @@
   #offerte-locked .prof-perks li { padding: 1.3dvh 2px; }
   #offerte-locked .prof-empty-actions { margin-top: 2.6dvh; gap: 8px; }
   #offerte-locked .prof-empty-btn { padding: 1.8dvh 16px; }
-  .offerta-mini { transform: rotate(4deg); }
-  .offerta-mini-tag { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 9px; letter-spacing: 1.5px; color: #111; background: var(--brand); border-radius: 999px; padding: 3px 7px; }
+  /* buono sconto: biglietto giallo con le tacche ai lati e la linea da strappare */
+  .buono-mini {
+    display: flex; align-items: center; width: 52%; max-width: 200px; aspect-ratio: 2.9; margin-top: 0.5dvh;
+    background: linear-gradient(135deg, #FFD95E, #F7CC49 55%, #E2B636); color: #111; transform: rotate(-4deg);
+    -webkit-mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+    border-radius: 8px; filter: drop-shadow(0 8px 16px rgba(247,204,73,0.25));
+  }
+  .buono-prezzo { flex: 0 0 40%; text-align: center; font-family: 'Anton', sans-serif; font-size: 34px; line-height: 1; border-right: 2px dashed rgba(17,17,17,0.45); }
+  .buono-prezzo small { font-size: 18px; vertical-align: 10px; margin-right: 1px; }
+  .buono-testo { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .buono-testo b { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 16px; letter-spacing: .5px; }
+  .buono-testo span { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; }
+  @media (max-height: 720px) { .buono-mini { width: 44%; } .buono-prezzo { font-size: 26px; } .buono-testo b { font-size: 13px; } }
   .home-header { padding-top: 2px !important; }
   #page-home .ind-hero { padding-top: 7% !important; margin-top: 0 !important; }
   #page-home button.ind-stato { margin-top: 0 !important; }   /* con gli angoli: sopra lo stesso spazio dei lati */
@@ -7494,9 +7508,9 @@
 
     <!-- Riservato agli iscritti -->
     <div class="prof-empty offerte-entra" id="offerte-locked" style="display:none">
-      <div class="carta-mini offerta-mini" aria-hidden="true">
-        <div class="carta-mini-top"><span class="carta-mini-brand">CAM<b>ON</b></span><span class="offerta-mini-tag">PROMO</span></div>
-        <div class="carta-mini-saldo">&ndash;&bull;&bull;%</div>
+      <div class="buono-mini" aria-hidden="true">
+        <div class="buono-prezzo"><small>&euro;</small>3</div>
+        <div class="buono-testo"><b>HAPPY HOUR</b><span>birre e spritz</span></div>
       </div>
       <div class="prof-empty-title">SOLO PER <span>GLI ISCRITTI</span></div>
       <div class="prof-empty-sub">Le offerte del locale si sbloccano con un account. Ci vuole un minuto ed è gratis.</div>
