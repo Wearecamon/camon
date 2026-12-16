@@ -7026,13 +7026,14 @@
   }
   #page-book .book-type-card { box-shadow: var(--ind-filo), 0 10px 20px -14px rgba(0,0,0,0.9) !important; }
   .book-type-card .book-type-glow { display: none !important; }
-  /* ===== PRENOTA: schede con piu' carattere (16/12/2026) =====
-     etichetta gialla sopra il titolo, barretta gialla a sinistra, nastro da
-     cantiere in basso a destra (come sotto i titoli), freccia in un tondo giallo */
+  /* ===== PRENOTA: schede (scelte con l'utente il 16/12/2026) =====
+     tutte della stessa altezza, niente frecce: barretta gialla a sinistra e
+     nastro da cantiere in basso a destra. Solo Tavolo condiviso e Invito
+     segreto spiccano, con una fascia gialla dritta nell'angolo in alto a destra. */
   #page-book #book-step1 .book-type-card {
     background: linear-gradient(120deg, #1f1f1f 0%, #161616 55%, #121212 100%) !important;
     border: 1px solid rgba(255,255,255,0.08) !important; overflow: hidden;
-    padding-left: 20px !important;
+    padding: 1.3dvh 16px 1.5dvh 20px !important;
   }
   #page-book #book-step1 .book-type-card::before {
     display: block !important; content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px;
@@ -7043,43 +7044,25 @@
     width: 26% !important; height: 5px !important; border-radius: 0 !important; transform: none !important;
     background: var(--ind-hazard) !important; opacity: 0.85 !important;
   }
-  #page-book #book-step1 .book-type-badge {
-    display: inline-flex !important; align-items: center; gap: 5px;
-    background: transparent !important; color: var(--brand) !important;
-    border: 1px solid rgba(247,204,73,0.45); border-radius: 999px;
-    padding: 3px 8px !important; margin-bottom: .9dvh !important;
-    font-size: 9.5px !important; letter-spacing: 1.6px !important;
-  }
-  #page-book #book-step1 .book-type-badge svg { width: 10px; height: 10px; }
-  #page-book #book-step1 .book-type-arrow {
-    display: flex !important; align-items: center; justify-content: center; opacity: 1 !important;
-    width: 34px; height: 34px; border-radius: 50%; background: var(--brand);
-    box-shadow: 0 4px 14px -4px rgba(247,204,73,0.6);
-  }
-  #page-book #book-step1 .book-type-arrow svg { width: 17px; height: 17px; stroke: #111 !important; stroke-width: 2.6; }
-  /* nelle due schede piccole la freccia sta in basso a destra */
-  #page-book #book-step1 .book-type-card.event .book-type-arrow, #page-book #book-step1 .book-type-card.invite .book-type-arrow {
-    top: 1.6dvh !important; right: 12px !important; transform: none !important; width: 30px; height: 30px;
-  }
   #page-book #book-step1 .book-type-card.event::after, #page-book #book-step1 .book-type-card.invite::after { width: 40% !important; }
-  #page-book #book-step1 .book-type-card:not(.event):not(.invite):active .book-type-arrow { transform: translateY(-50%) scale(0.92) !important; }
-  /* la testata non e' piu' una fascia nera: stesso fondo della pagina */
-  #page-book .testa-fissa { background: linear-gradient(180deg, #121212 80%, rgba(18,18,18,0.92)) !important; }
-  /* solo le due esperienze tipiche di CamOn hanno l'etichetta e spiccano;
-     tavolo privato, stanza e festa restano pulite */
-  #page-book #book-step1 .book-type-card.private .book-type-badge,
-  #page-book #book-step1 .book-type-card.room .book-type-badge,
-  #page-book #book-step1 .book-type-card.event .book-type-badge { display: none !important; }
+  #page-book #book-step1 .book-type-arrow { display: none !important; }
+  #page-book #book-step1 .book-type-desc { padding-right: 0 !important; }
+  /* etichette: solo sulle due esperienze tipiche di CamOn */
+  #page-book #book-step1 .book-type-badge { display: none !important; }
   #page-book #book-step1 .book-type-card.shared .book-type-badge,
   #page-book #book-step1 .book-type-card.invite .book-type-badge {
-    background: var(--brand) !important; color: #111 !important; border-color: var(--brand);
+    display: inline-flex !important; position: absolute; top: 0; right: 0; z-index: 3; margin: 0 !important;
+    align-items: center; justify-content: center; white-space: nowrap;
+    background: var(--brand) !important; color: #111 !important; border: 0 !important;
+    border-radius: 0 15px 0 10px !important; padding: 5px 12px !important;
+    font-size: 8.5px !important; letter-spacing: 1px !important;
     box-shadow: 0 0 12px -2px rgba(247,204,73,0.55);
   }
-  #page-book #book-step1 .book-type-badge { white-space: nowrap; }
-  #page-book #book-step1 .book-type-card.invite .book-type-badge { letter-spacing: 1px !important; font-size: 9px !important; padding: 3px 7px !important; }
-  #page-book #book-step1 .book-type-card.invite .book-type-badge svg { display: none; }
-  #page-book #book-step1 .book-type-card.invite .book-type-arrow, #page-book #book-step1 .book-type-card.event .book-type-arrow { top: auto !important; bottom: 1.6dvh !important; }
-  #page-book #book-step1 .book-type-card.invite .book-type-desc, #page-book #book-step1 .book-type-card.event .book-type-desc { padding-right: 30px; }
+  #page-book #book-step1 .book-type-badge svg { display: none !important; }
+  #page-book #book-step1 .book-type-card.shared .book-type-name { max-width: 66%; }
+  /* Festa privata e Invito segreto allineate: stesso spazio sopra il titolo */
+  #page-book #book-step1 .book-type-card.event .book-type-name,
+  #page-book #book-step1 .book-type-card.invite .book-type-name { margin-top: 18px !important; }
   #page-book #book-step1 .book-type-card.shared,
   #page-book #book-step1 .book-type-card.invite {
     border-color: rgba(247,204,73,0.55) !important;
@@ -7088,10 +7071,10 @@
       linear-gradient(120deg, #221f15 0%, #171612 55%, #121212 100%) !important;
     box-shadow: inset 0 1px 0 rgba(255,236,170,0.10), 0 10px 26px -16px rgba(247,204,73,0.55) !important;
   }
+  /* la testata non e' piu' una fascia nera: stesso fondo della pagina */
+  #page-book .testa-fissa { background: linear-gradient(180deg, #121212 80%, rgba(18,18,18,0.92)) !important; }
   /* tutte le scelte stanno nello schermo: sotto basta lo spazio della barra */
   #page-book #book-step1 .book-scroll { padding-bottom: calc(var(--safe-bottom) + 92px) !important; }
-  #page-book #book-step1 .book-type-card { padding-top: 1.3dvh !important; padding-bottom: 1.5dvh !important; }
-  #page-book #book-step1 .book-type-badge { margin-bottom: .6dvh !important; }
   #page-book #book-step1 .book-type-list { row-gap: 1dvh !important; }
   #page-book #book-step1 .testa-fissa > div:first-child { padding-bottom: 6px !important; }
   #page-book #book-step1 .book-type-sez { margin-top: .4dvh !important; }
@@ -9133,7 +9116,7 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
               Eventi
             </div>
-            <div class="book-type-name">FESTA<br>PRIVATA</div>
+            <div class="book-type-name">FESTA <br>PRIVATA</div>
             <div class="book-type-desc">Laurea, compleanno o tema: su misura.</div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -9147,7 +9130,7 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 6l8 6 8-6"/></svg>
               Solo da CamOn
             </div>
-            <div class="book-type-name">INVITO<br>SEGRETO</div>
+            <div class="book-type-name">INVITO <br>SEGRETO</div>
             <div class="book-type-desc">Vuoi conoscere qualcuno? Glielo chiediamo noi.</div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
