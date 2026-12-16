@@ -1218,7 +1218,7 @@
     -webkit-tap-highlight-color:transparent; transition:transform 0.15s, border-color 0.15s;
   }
   .book-type-card:active { transform:scale(0.98); }
-  .book-type-card.shared { border-color:rgba(100,200,255,0.2); background:linear-gradient(135deg,#0d1f2d,var(--surface)); }
+  .book-type-card.shared { border-color:rgba(247,204,73,0.2); background:linear-gradient(135deg,#0d1f2d,var(--surface)); }
   /* Grafite: comunica riservatezza/discrezione (chiuso alla vista) senza
      scaldare come il terracotta ne' sembrare "premium" come l'oro della
      stanza privata — vedi palette tipi tavolo discussa con l'utente. */
@@ -1226,24 +1226,24 @@
   /* Grafite sulla STANZA privata (non sul tavolo): comunica riservatezza
      silenziosa/esclusiva stile "black card", coerente col fatto che e'
      il livello piu' riservato/premium tra i tavoli. */
-  .book-type-card.room { border-color:rgba(160,160,160,0.22); background:linear-gradient(135deg,#242424,var(--surface)); }
+  .book-type-card.room { border-color:rgba(247,204,73,0.22); background:linear-gradient(135deg,#242424,var(--surface)); }
   .book-type-glow { position:absolute; top:-40%; right:-15%; width:180px; height:180px; border-radius:50%; pointer-events:none; opacity:0.18; }
-  .book-type-card.shared .book-type-glow { background:radial-gradient(circle,var(--info),transparent 70%); }
+  .book-type-card.shared .book-type-glow { background:radial-gradient(circle,var(--brand),transparent 70%); }
   .book-type-card.private .book-type-glow { background:radial-gradient(circle,var(--brand),transparent 70%); }
   .book-type-card.room .book-type-glow { background:radial-gradient(circle,#9a9a9a,transparent 70%); }
   .book-type-badge { display:inline-flex; align-items:center; gap:7px; font-family:'Manrope',sans-serif; font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase; padding:5px 12px; border-radius:30px; margin-bottom:16px; }
-  .book-type-card.shared .book-type-badge { background:rgba(100,200,255,0.12); color:var(--info); }
+  .book-type-card.shared .book-type-badge { background:rgba(247,204,73,0.12); color:var(--brand); }
   .book-type-card.private .book-type-badge { background:rgba(247,204,73,0.15); color:var(--brand); }
-  .book-type-card.room .book-type-badge { background:rgba(160,160,160,0.16); color:#a0a0a0; }
-  .book-type-card.invite { border-color:rgba(244,114,182,0.28); background:linear-gradient(135deg,#2a1322,var(--surface)); }
-  .book-type-card.invite .book-type-glow { background:radial-gradient(circle,#F472B6,transparent 70%); }
-  .book-type-card.invite .book-type-badge { background:rgba(244,114,182,0.15); color:#F472B6; }
+  .book-type-card.room .book-type-badge { background:rgba(247,204,73,0.16); color:var(--brand); }
+  .book-type-card.invite { border-color:rgba(247,204,73,0.28); background:linear-gradient(135deg,#2a1322,var(--surface)); }
+  .book-type-card.invite .book-type-glow { background:radial-gradient(circle,#F7CC49,transparent 70%); }
+  .book-type-card.invite .book-type-badge { background:rgba(247,204,73,0.15); color:#F7CC49; }
   .book-type-card.event { border-color:rgba(247,204,73,0.28); background:linear-gradient(135deg,#1e1533,var(--surface)); }
   .book-type-card.event .book-type-glow { background:radial-gradient(circle,var(--brand),transparent 70%); }
   .book-type-card.event .book-type-badge { background:rgba(247,204,73,0.15); color:var(--brand); }
 
   /* form invito anonimo */
-  .invite-concept { display:flex; gap:11px; align-items:flex-start; background:rgba(244,114,182,0.1); border:1px solid rgba(244,114,182,0.25); border-radius:12px; padding:13px 15px; margin-bottom:4px; font-family:'Manrope',sans-serif; font-size:12.5px; color:rgba(255,255,255,0.72); line-height:1.5; }
+  .invite-concept { display:flex; gap:11px; align-items:flex-start; background:rgba(247,204,73,0.1); border:1px solid rgba(247,204,73,0.25); border-radius:12px; padding:13px 15px; margin-bottom:4px; font-family:'Manrope',sans-serif; font-size:12.5px; color:rgba(255,255,255,0.72); line-height:1.5; }
   .invite-concept b { color:var(--brand); font-weight:700; }
   .invite-ig-note { font-family:'Manrope',sans-serif; font-size:11.5px; color:rgba(255,255,255,0.4); line-height:1.5; margin-top:9px; }
   .invite-date-input {
@@ -1397,9 +1397,9 @@
   .ig-empty { padding:11px 14px; font-family:'Manrope',sans-serif; font-size:12.5px; color:rgba(255,255,255,0.42); line-height:1.45; }
   /* riga-indicazione sotto la barra (passa a Instagram / torna a CAMON) */
   .invite-switch { display:flex; align-items:center; gap:10px; margin-top:10px; padding:11px 13px; border-radius:12px; cursor:pointer; font-family:'Manrope',sans-serif; font-size:12.5px; line-height:1.4; -webkit-tap-highlight-color:transparent; transition:background 0.15s; }
-  .invite-switch.ig { background:rgba(244,114,182,0.1); border:1px solid rgba(244,114,182,0.3); color:rgba(255,255,255,0.78); }
+  .invite-switch.ig { background:rgba(247,204,73,0.1); border:1px solid rgba(247,204,73,0.3); color:rgba(255,255,255,0.78); }
   .invite-switch.ig b { color:var(--brand); font-weight:700; }
-  .invite-switch.ig:active { background:rgba(244,114,182,0.18); }
+  .invite-switch.ig:active { background:rgba(247,204,73,0.18); }
   .invite-switch.back { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); color:rgba(255,255,255,0.6); }
   .invite-switch.back:active { background:rgba(255,255,255,0.08); }
   .invite-switch-ico { font-size:18px; flex-shrink:0; }
@@ -1407,7 +1407,7 @@
   .invite-steps { display:flex; flex-direction:column; gap:9px; margin:2px 0 4px; }
   .invite-step { display:flex; align-items:flex-start; gap:10px; font-family:'Manrope',sans-serif; font-size:12.5px; color:rgba(255,255,255,0.68); line-height:1.45; }
   .invite-step b { color:var(--brand); font-weight:700; }
-  .invite-step-n { flex-shrink:0; width:20px; height:20px; border-radius:50%; background:rgba(244,114,182,0.18); border:1px solid rgba(244,114,182,0.4); color:var(--brand); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .invite-step-n { flex-shrink:0; width:20px; height:20px; border-radius:50%; background:rgba(247,204,73,0.18); border:1px solid rgba(247,204,73,0.4); color:var(--brand); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .book-type-name { font-family:'Bebas Neue',sans-serif; font-size:34px; letter-spacing:1px; color:var(--text); line-height:1; margin-bottom:8px; }
   .book-type-desc { font-family:'Manrope',sans-serif; font-size:13.5px; color:rgba(255,255,255,0.5); line-height:1.5; }
   .book-type-arrow { position:absolute; right:22px; top:50%; transform:translateY(-50%); opacity:0.35; }
@@ -1592,7 +1592,7 @@
   /* Il posto della persona invitata, visto dal mittente: colore
      diverso da "Tu" e dagli altri normali avventori del tavolo
      condiviso, cosi' si riconosce a colpo d'occhio chi e' chi. */
-  .book-fill-seat.taken.invited { background:#F472B6; border-color:#F472B6; }
+  .book-fill-seat.taken.invited { background:#FFFFFF; border-color:#FFFFFF; }
   .book-fill-seat.add-btn { border:1.5px dashed rgba(247,204,73,0.6); background:rgba(247,204,73,0.08); cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .book-fill-seat.add-btn:active { background:rgba(247,204,73,0.2); }
   .book-fill-seat svg { display:block; }
@@ -1764,20 +1764,20 @@
   .companion-slot { position:relative; }
   .companion-search { position:relative; }
   .companion-search input { background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.1); color:var(--text); padding:12px 15px 12px 40px; border-radius:12px; font-family:'Manrope',sans-serif; font-size:16px; outline:none; width:100%; transition:border-color 0.15s; box-sizing:border-box; }
-  .companion-search input:focus { border-color:var(--info); }
+  .companion-search input:focus { border-color:var(--brand); }
   .companion-search-ico { position:absolute; left:13px; top:50%; transform:translateY(-50%); opacity:0.4; font-size:16px; pointer-events:none; }
   .companion-results { position:absolute; top:calc(100% + 4px); left:0; right:0; background:#1e1e1e; border:1.5px solid rgba(255,255,255,0.12); border-radius:12px; z-index:50; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
   .companion-result-item { display:flex; align-items:center; gap:12px; padding:11px 14px; cursor:pointer; transition:background 0.1s; -webkit-tap-highlight-color:transparent; }
   .companion-result-item:hover, .companion-result-item:active { background:rgba(255,255,255,0.06); }
-  .companion-result-avatar { width:32px; height:32px; border-radius:50%; background:rgba(100,200,255,0.15); border:1px solid rgba(100,200,255,0.3); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; overflow:hidden; }
+  .companion-result-avatar { width:32px; height:32px; border-radius:50%; background:rgba(247,204,73,0.15); border:1px solid rgba(247,204,73,0.3); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; overflow:hidden; }
   /* la foto vera del profilo riempie il tondo; senza foto resta l'emoji */
   .companion-result-avatar img, .companion-chip-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
   .companion-result-name { font-family:'Manrope',sans-serif; font-size:14px; font-weight:700; color:var(--text); }
   .companion-result-sub { font-family:'Manrope',sans-serif; font-size:11px; color:rgba(255,255,255,0.35); margin-top:1px; }
-  .companion-chip { display:flex; align-items:center; gap:10px; background:rgba(100,200,255,0.1); border:1.5px solid rgba(100,200,255,0.3); border-radius:12px; padding:10px 14px; }
-  .companion-chip-avatar { width:30px; height:30px; border-radius:50%; background:rgba(100,200,255,0.2); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; overflow:hidden; }
+  .companion-chip { display:flex; align-items:center; gap:10px; background:rgba(247,204,73,0.1); border:1.5px solid rgba(247,204,73,0.3); border-radius:12px; padding:10px 14px; }
+  .companion-chip-avatar { width:30px; height:30px; border-radius:50%; background:rgba(247,204,73,0.2); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; overflow:hidden; }
   .companion-chip-name { font-family:'Manrope',sans-serif; font-size:14px; font-weight:700; color:var(--text); flex:1; }
-  .companion-chip-sub { font-family:'Manrope',sans-serif; font-size:11px; color:rgba(100,200,255,0.7); }
+  .companion-chip-sub { font-family:'Manrope',sans-serif; font-size:11px; color:rgba(247,204,73,0.7); }
   .companion-chip-remove { background:none; border:none; color:rgba(255,255,255,0.35); font-size:18px; cursor:pointer; padding:0 2px; line-height:1; -webkit-tap-highlight-color:transparent; }
   .companion-chip-remove:hover { color:var(--text); }
 
@@ -6841,7 +6841,7 @@
   #book-step1 .book-type-desc { font-size: 12.5px !important; line-height: 1.4 !important; }
   #book-step1 .book-type-card.event .book-type-arrow, #book-step1 .book-type-card.invite .book-type-arrow { display: none; }
   #book-step1 .book-type-arrow { right: 16px !important; }
-  #book-step1 .book-type-card.shared { border-color: rgba(100,200,255,.38) !important; box-shadow: 0 0 0 1px rgba(100,200,255,.12), 0 10px 30px -14px rgba(100,200,255,.45); }
+  #book-step1 .book-type-card.shared { border-color: rgba(247,204,73,.38) !important; box-shadow: 0 0 0 1px rgba(247,204,73,.12), 0 10px 30px -14px rgba(247,204,73,.45); }
   #book-step1 .book-type-live {
     display: inline-flex; align-items: center; gap: 7px; margin-top: .8dvh;
     font: 700 11.5px 'Manrope', sans-serif; color: #9BD8FF;
@@ -6939,10 +6939,16 @@
      bordo gialli. Le schede si distinguono per nome e descrizione. */
   .book-type-card.shared, .book-type-card.private, .book-type-card.room, .book-type-card.event, .book-type-card.invite,
   #book-step1 .book-type-card.shared {
-    border-color: rgba(247,204,73,0.22) !important;
-    box-shadow: var(--ind-filo), var(--ind-profilo), var(--ind-spill) !important;
+    /* come la scheda "Info locale": niente LED giallo sotto, niente alone */
+    border-color: rgba(255,255,255,0.09) !important;
+    box-shadow: var(--ind-filo), 0 10px 20px -14px rgba(0,0,0,0.9) !important;
   }
-  .book-type-card .book-type-glow { background: radial-gradient(circle, var(--brand), transparent 70%) !important; opacity: 0.12 !important; }
+  #page-book .book-type-card { box-shadow: var(--ind-filo), 0 10px 20px -14px rgba(0,0,0,0.9) !important; }
+  .book-type-card .book-type-glow { display: none !important; }
+  /* barra in basso: il LED giallo resta come filo sottile, senza alone */
+  .bottom-nav, .bottom-nav.nav-shrink {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(247,204,73,0.45), 0 8px 30px rgba(0,0,0,0.6) !important;
+  }
   .book-type-card .book-type-badge { background: rgba(247,204,73,0.15) !important; color: var(--brand) !important; }
   #book-step1 .book-type-live { color: rgba(255,255,255,0.7) !important; }
   /* Info locale: "REC – Chiuso", col trattino, cosi' non si legge "REC chiuso" */
@@ -8964,7 +8970,7 @@
             <div class="book-type-name">STANZA <br>PRIVATA</div>
             <div class="book-type-desc">Uno spazio tutto vostro, con servizio dedicato.</div>
             <div class="book-type-arrow">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
           </div>
 
@@ -8980,7 +8986,7 @@
             <div class="book-type-name">FESTA<br>PRIVATA</div>
             <div class="book-type-desc">Laurea, compleanno o tema: su misura.</div>
             <div class="book-type-arrow">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
           </div>
 
@@ -8994,7 +9000,7 @@
             <div class="book-type-name">INVITO<br>SEGRETO</div>
             <div class="book-type-desc">Vuoi conoscere qualcuno? Glielo chiediamo noi.</div>
             <div class="book-type-arrow">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
           </div>
 
@@ -11433,32 +11439,30 @@
   /* ===== PRENOTAZIONE ===== */
   let bookType = null;
 
-  /* Un colore per tipo, scelto per l'emozione che comunica (non a caso):
-     blu = sociale/aperto, grafite = riservato/discreto (non "premium":
-     quello e' l'oro della stanza), oro = esclusivo, viola = festoso,
-     rosa = romantico/leggero. Guida titolo step2 e dettagli prenotazione. */
+  /* Tutti i tipi usano il giallo del brand (decisione del 16/12/2026:
+     niente azzurro, grigio, viola o rosa). Si distinguono per nome e testo. */
   const bookTypes = {
     shared: {
       ico: '', name: 'TAVOLO CONDIVISO', desc: 'Matchato con altri avventori',
       personeLbl: 'Quante persone porti? (anche solo tu)',
       personeOpts: ['Solo io','2','3'], personeMax: 8,
-      showOccasione: false, color: 'var(--info)'
+      showOccasione: false, color: '#F7CC49'
     },
     private: {
       ico: '', name: 'TAVOLO PRIVATO', desc: 'Riservato al tuo gruppo',
       personeLbl: 'Numero di persone',
       personeOpts: ['2','3','4'], personeMax: 12,
-      showOccasione: false, color: 'var(--brand)'
+      showOccasione: false, color: '#F7CC49'
     },
     room: {
       ico: '', name: 'STANZA PRIVATA', desc: 'Esperienza esclusiva · Premium',
       personeLbl: 'Numero di persone',
       personeOpts: ['2','3','4'], personeMax: 20,
-      showOccasione: true, color: '#a0a0a0'
+      showOccasione: true, color: '#F7CC49'
     },
     invite: {
       ico: '', name: 'INVITO SEGRETO', desc: 'Proposta anonima a qualcuno',
-      personeLbl: '', personeOpts: [], showOccasione: false, isInvite: true, color: '#f472b6'
+      personeLbl: '', personeOpts: [], showOccasione: false, isInvite: true, color: '#F7CC49'
     }
   };
 
@@ -12055,7 +12059,7 @@
     inviteRenderSwitch();
     const hint = document.getElementById('invite-hint');
     if (hint) hint.textContent = isIg
-      ? 'Lo contattiamo noi su Instagram con la tua proposta — resti anonimo finché non accetta.'
+      ? 'Lo contattiamo noi su Instagram con la tua proposta. Tu resti sempre anonimo.'
       : 'Cerca chi è già su CAMON e invitalo direttamente in app.';
   }
 
@@ -12836,7 +12840,7 @@
           + '<div class="book-fill-seat-lbl">' + huEscape(label) + '</div>'
           + '</div>';
       };
-      seatsEl.innerHTML = seatHtml('me', 'Tu', '#F7CC49') + seatHtml('invited', nomeInvitato.split(' ')[0], '#F472B6');
+      seatsEl.innerHTML = seatHtml('me', 'Tu', '#F7CC49') + seatHtml('invited', nomeInvitato.split(' ')[0], '#FFFFFF');
       const legend = document.getElementById('book-fill-legend');
       if (legend) legend.innerHTML = '';
     }
@@ -14131,7 +14135,7 @@
 
   // Colore del bordo/sfondo dei "Dettagli" nella prenotazione attiva,
   // in tinta col tipo di tavolo prenotato (stessa palette delle card).
-  const BOOK_EVENT_COLOR = 'var(--brand)'; // festa privata: non in bookTypes, ha un flusso a parte
+  const BOOK_EVENT_COLOR = '#F7CC49'; // festa privata: non in bookTypes, ha un flusso a parte
   function bookHexToRgb(hex) { return hex.match(/\w\w/g).map(h => parseInt(h, 16)).join(','); }
   function bookApplyTypeColor(bookType) {
     const hero = document.querySelector('#book-active .book-active-hero');
