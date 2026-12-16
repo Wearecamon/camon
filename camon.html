@@ -6210,6 +6210,11 @@
   /* si alza solo quando l'app ha finito di caricare (classe "su"): mentre
      il telefono e' ancora occupato a caricare l'animazione andava a scatti */
   #ind-serranda.su { animation: ind-serranda .7s cubic-bezier(.55,0,.2,1) both; }
+  /* finche' la serranda e' giu' la home sotto non si vede: in Safari la serranda
+     non copre la zona dietro le barre del browser e da li' spuntava la pagina.
+     Compare solo quando la serranda inizia ad alzarsi (classe "su"). */
+  body:has(> #ind-serranda:not(.su)) > *:not(#ind-serranda):not(script):not(style) { visibility: hidden !important; }
+  html:has(#ind-serranda:not(.su)), html:has(#ind-serranda:not(.su)) body { background: #1c1c1c !important; }
   #ind-serranda::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); box-shadow: 0 0 12px rgba(247,204,73,0.95), 0 0 34px 8px rgba(247,204,73,0.45); }
   @keyframes ind-serranda { 85% { opacity: 1; } to { transform: translateY(-101%); opacity: 0; } }
   #ind-serranda .ind-serr-logo { height: 30vw; max-height: 140px; opacity: 0; animation: ind-serr-on 1s steps(1) 0.1s both; }
