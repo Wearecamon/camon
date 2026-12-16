@@ -480,6 +480,8 @@
     transition: transform 0.38s cubic-bezier(0.32,0,0.2,1), opacity 0.38s, visibility 0s linear 0.38s;
   }
   .pwa-banner.show { transform: translateY(0); opacity: 1; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+  /* col banner \"Aggiungi alla home\" aperto, la fine della pagina (riga di Twitch in Info locale) non gli sta attaccata */
+  body:has(#pwa-banner.show) .page.active > .scroll-area { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 200px) !important; }
   .pwa-banner-ico { width: 42px; height: 42px; border-radius: 12px; background: var(--brand); display: flex; align-items: flex-start; justify-content: center; flex-shrink: 0; }
   .pwa-banner-txt { flex: 1; }
   .pwa-banner-lbl { font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 800; color: var(--text); }
@@ -6905,10 +6907,12 @@
     #prof-empty-section .prof-empty-btn, #carta-locked .prof-empty-btn { padding: 1.5dvh 16px; }
     .carta-mini { width: 30%; }
     .carta-mini-brand { font-size: 14px; } .carta-mini-saldo { font-size: 14px; }
-    #offerte-locked { padding-top: 0 !important; padding-bottom: calc(var(--safe-bottom) + 92px) !important; }
-    #offerte-locked .offers-gate-ico { margin-bottom: 1.6dvh !important; }
-    #offerte-locked .offers-gate-ico { width: 54px !important; height: 54px !important; }
-    #offerte-locked .offers-gate-title { font-size: 32px !important; }
+    #offerte-locked { padding-bottom: calc(var(--safe-bottom) + 92px) !important; padding-top: 0 !important; }
+    #offerte-locked .prof-empty-title { font-size: 30px !important; margin-top: 1.2dvh !important; }
+    #offerte-locked .prof-perks li { padding: 0.8dvh 2px !important; }
+    #offerte-locked .prof-perks b { font-size: 17px; }
+    #offerte-locked .prof-perks span { font-size: 11.5px; }
+    #offerte-locked .prof-empty-btn { padding: 1.4dvh 16px !important; }
   }
   /* Offerte, Prossimi eventi e Dettaglio hanno la testata direttamente nella pagina
      (non in una testa-fissa): lo spazio dell'orologio va sopra il titolo, non
@@ -6923,13 +6927,16 @@
   #page-offerte.active { display: flex !important; flex-direction: column; }
   #offerte-locked {
     box-sizing: border-box; flex: 1 1 auto; min-height: 0;
-    padding: 2dvh 9% calc(var(--safe-bottom) + 120px); justify-content: center;
+    padding: 1dvh 8% calc(var(--safe-bottom) + 104px); justify-content: center;
   }
-  #offerte-locked .offers-gate-ico { width: 68px; height: 68px; margin-bottom: 2.6dvh; }
-  #offerte-locked .offers-gate-title { font-size: 38px; line-height: 1; }
-  #offerte-locked .offers-gate-txt { margin-top: 1.8dvh; max-width: 300px; }
-  #offerte-locked .offers-gate-perks { margin-top: 2.6dvh; }
-  #offerte-locked .offers-gate-btn { margin-top: 3.4dvh; max-width: 320px; }
+  #offerte-locked .prof-empty-title { font-size: clamp(34px, 10vw, 46px); margin-top: 2dvh; }
+  #offerte-locked .prof-empty-sub { margin-top: 1dvh; font-size: 13.5px; }
+  #offerte-locked .prof-perks { margin-top: 2.4dvh; }
+  #offerte-locked .prof-perks li { padding: 1.3dvh 2px; }
+  #offerte-locked .prof-empty-actions { margin-top: 2.6dvh; gap: 8px; }
+  #offerte-locked .prof-empty-btn { padding: 1.8dvh 16px; }
+  .offerta-mini { transform: rotate(4deg); }
+  .offerta-mini-tag { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 9px; letter-spacing: 1.5px; color: #111; background: var(--brand); border-radius: 999px; padding: 3px 7px; }
   .home-header { padding-top: 2px !important; }
   #page-home .ind-hero { padding-top: 7% !important; margin-top: 0 !important; }
   #page-home button.ind-stato { margin-top: 0 !important; }   /* con gli angoli: sopra lo stesso spazio dei lati */
@@ -7000,6 +7007,52 @@
   }
   #page-book .book-type-card { box-shadow: var(--ind-filo), 0 10px 20px -14px rgba(0,0,0,0.9) !important; }
   .book-type-card .book-type-glow { display: none !important; }
+  /* ===== PRENOTA: schede con piu' carattere (16/12/2026) =====
+     etichetta gialla sopra il titolo, barretta gialla a sinistra, nastro da
+     cantiere in basso a destra (come sotto i titoli), freccia in un tondo giallo */
+  #page-book #book-step1 .book-type-card {
+    background: linear-gradient(120deg, #1f1f1f 0%, #161616 55%, #121212 100%) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important; overflow: hidden;
+    padding-left: 20px !important;
+  }
+  #page-book #book-step1 .book-type-card::before {
+    display: block !important; content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px;
+    border-radius: 0 3px 3px 0; background: var(--brand); box-shadow: 0 0 10px rgba(247,204,73,0.35);
+  }
+  #page-book #book-step1 .book-type-card::after {
+    display: block !important; content: ''; position: absolute; top: auto !important; left: auto !important; right: 0 !important; bottom: 0 !important;
+    width: 26% !important; height: 5px !important; border-radius: 0 !important; transform: none !important;
+    background: var(--ind-hazard) !important; opacity: 0.85 !important;
+  }
+  #page-book #book-step1 .book-type-badge {
+    display: inline-flex !important; align-items: center; gap: 5px;
+    background: transparent !important; color: var(--brand) !important;
+    border: 1px solid rgba(247,204,73,0.45); border-radius: 999px;
+    padding: 3px 8px !important; margin-bottom: .9dvh !important;
+    font-size: 9.5px !important; letter-spacing: 1.6px !important;
+  }
+  #page-book #book-step1 .book-type-badge svg { width: 10px; height: 10px; }
+  #page-book #book-step1 .book-type-arrow {
+    display: flex !important; align-items: center; justify-content: center; opacity: 1 !important;
+    width: 34px; height: 34px; border-radius: 50%; background: var(--brand);
+    box-shadow: 0 4px 14px -4px rgba(247,204,73,0.6);
+  }
+  #page-book #book-step1 .book-type-arrow svg { width: 17px; height: 17px; stroke: #111 !important; stroke-width: 2.6; }
+  /* nelle due schede piccole la freccia sta in basso a destra */
+  #page-book #book-step1 .book-type-card.event .book-type-arrow, #page-book #book-step1 .book-type-card.invite .book-type-arrow {
+    top: 1.6dvh !important; right: 12px !important; transform: none !important; width: 30px; height: 30px;
+  }
+  #page-book #book-step1 .book-type-card.event::after, #page-book #book-step1 .book-type-card.invite::after { width: 40% !important; }
+  #page-book #book-step1 .book-type-card:not(.event):not(.invite):active .book-type-arrow { transform: translateY(-50%) scale(0.92) !important; }
+  /* la testata non e' piu' una fascia nera: stesso fondo della pagina */
+  #page-book .testa-fissa { background: linear-gradient(180deg, #121212 80%, rgba(18,18,18,0.92)) !important; }
+  /* tutte le scelte stanno nello schermo: sotto basta lo spazio della barra */
+  #page-book #book-step1 .book-scroll { padding-bottom: calc(var(--safe-bottom) + 92px) !important; }
+  #page-book #book-step1 .book-type-card { padding-top: 1.3dvh !important; padding-bottom: 1.5dvh !important; }
+  #page-book #book-step1 .book-type-badge { margin-bottom: .6dvh !important; }
+  #page-book #book-step1 .book-type-list { row-gap: 1dvh !important; }
+  #page-book #book-step1 .testa-fissa > div:first-child { padding-bottom: 6px !important; }
+  #page-book #book-step1 .book-type-sez { margin-top: .4dvh !important; }
   /* barra in basso: il LED giallo resta come filo sottile, senza alone */
   .bottom-nav, .bottom-nav.nav-shrink {
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(247,204,73,0.45), 0 8px 30px rgba(0,0,0,0.6) !important;
@@ -7440,24 +7493,22 @@
     </div>
 
     <!-- Riservato agli iscritti -->
-    <div class="offers-gate" id="offerte-locked" style="display:none">
-      <div class="offers-gate-ico">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F7CC49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
+    <div class="prof-empty offerte-entra" id="offerte-locked" style="display:none">
+      <div class="carta-mini offerta-mini" aria-hidden="true">
+        <div class="carta-mini-top"><span class="carta-mini-brand">CAM<b>ON</b></span><span class="offerta-mini-tag">PROMO</span></div>
+        <div class="carta-mini-saldo">&ndash;&bull;&bull;%</div>
       </div>
-      <div class="offers-gate-title">SOLO PER<br><span>CHI È ISCRITTO</span></div>
-      <div class="offers-gate-txt">
-        Happy hour, tornei e promo del locale sono riservati agli utenti registrati.
-        Crea il tuo account: ci vuole un minuto ed è gratis.
+      <div class="prof-empty-title">SOLO PER <span>GLI ISCRITTI</span></div>
+      <div class="prof-empty-sub">Le offerte del locale si sbloccano con un account. Ci vuole un minuto ed è gratis.</div>
+      <ul class="prof-perks">
+        <li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M6 8a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3"/></svg><div><b>Happy hour</b><span>Birre e Spritz a prezzo fisso, ogni giorno.</span></div></li>
+        <li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><b>Tornei</b><span>Beer pong e serate a premi, ti iscrivi in app.</span></div></li>
+        <li><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5" rx="1"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><div><b>Sconto prima ricarica</b><span>Un regalo di benvenuto sul primo credito.</span></div></li>
+      </ul>
+      <div class="prof-empty-actions">
+        <button class="prof-empty-btn primary" onclick="goTo('profile'); profShowAuth('signup')">Crea il tuo account</button>
+        <button class="prof-empty-btn ghost" onclick="goTo('profile'); profShowAuth('login')">Hai già un account? Accedi</button>
       </div>
-      <div class="offers-gate-perks">
-        <span>Happy hour</span>
-        <span>Tornei</span>
-        <span>Sconto prima ricarica</span>
-      </div>
-      <button class="offers-gate-btn" onclick="goTo('profile'); profShowAuth('signup')">Crea il tuo account</button>
-      <div class="offers-gate-alt">Hai già un account? <b onclick="goTo('profile'); profShowAuth('login')">Accedi</b></div>
     </div>
 
     <div class="scroll-area" id="offerte-list" style="padding:16px 16px 96px; display:flex; flex-direction:column; gap:12px;">
@@ -8996,7 +9047,7 @@
               Sociale
             </div>
             <div class="book-type-name">TAVOLO <br>CONDIVISO</div>
-            <div class="book-type-desc">Ti sediamo con persone scelte per te. Il cuore di CamOn.</div>
+            <div class="book-type-desc">Ti sediamo con persone scelte per te.</div>
             <div class="book-type-live" id="book-live-shared" style="display:none"></div>
             <div class="book-type-arrow">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -22634,6 +22685,63 @@
   var p = location.hash.slice(1);
   if (!p || !/^[a-z-]+$/.test(p) || !document.getElementById("page-" + p)) return;
   setTimeout(function () { if (typeof goTo === "function") { goTo(p); history.replaceState(null, "", location.pathname); } }, 500);
+})();
+</script>
+<script>
+/* NEL BROWSER COME NELL'APP SULLA HOME
+   Aperta in Safari, dietro la barra in alto e quella in basso si vedeva il fondo
+   quasi nero del documento, non quello della pagina: su pagine di un altro colore
+   (menu, prenota...) restavano due fasce nere e l'app sembrava un riquadro.
+   Qui il fondo del documento e il colore delle barre del browser prendono il
+   colore della pagina aperta; finche' c'e' la serranda prendono il suo grigio. */
+(function () {
+  var inApp = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+  if (inApp) return;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  var html = document.documentElement;
+  function primoColore(img) {
+    var m = img && img.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/);
+    return m ? m[0] : '';
+  }
+  /* il browser vuole un colore pieno: se e' semitrasparente lo si mescola col fondo */
+  function rgb(c) {
+    var m = c && c.match(/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/);
+    if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+    var h = c && c.match(/^#([0-9a-f]{6})$/i);
+    if (h) { var n = parseInt(h[1], 16); return [n >> 16, (n >> 8) & 255, n & 255, 1]; }
+    return null;
+  }
+  function pieno(c, base) {
+    var a = rgb(c), b = rgb(base) || [17, 17, 17, 1];
+    if (!a) return 'rgb(' + b.slice(0, 3).join(',') + ')';
+    var t = a[3];
+    return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] * t + b[i] * (1 - t)); }).join(',') + ')';
+  }
+  function trasparente(c) { return !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c); }
+  function allinea() {
+    var serr = document.getElementById('ind-serranda');
+    var fondo, cima;
+    if (serr && getComputedStyle(serr).display !== 'none' && !serr.classList.contains('via')) {
+      fondo = '#1c1c1c'; cima = '#232323';
+    } else {
+      var p = document.querySelector('.page.active');
+      if (!p) return;
+      var cs = getComputedStyle(p);
+      var col = trasparente(cs.backgroundColor) ? '' : cs.backgroundColor;
+      var img = cs.backgroundImage && cs.backgroundImage !== 'none' ? cs.backgroundImage : '';
+      cima = col ? pieno(col, 'rgb(17,17,17)') : pieno(primoColore(img), 'rgb(17,17,17)');
+      fondo = (img ? img + ', ' : '') + (col || '#111111');
+    }
+    html.style.background = fondo;
+    html.style.backgroundAttachment = 'fixed';
+    document.body.style.background = 'transparent';
+    if (meta) meta.setAttribute('content', cima);
+  }
+  var attesa;
+  function presto() { clearTimeout(attesa); attesa = setTimeout(allinea, 30); }
+  new MutationObserver(presto).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+  window.addEventListener('load', allinea);
+  allinea();
 })();
 </script>
 <script>
