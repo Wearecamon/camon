@@ -22636,6 +22636,36 @@
   setTimeout(function () { if (typeof goTo === "function") { goTo(p); history.replaceState(null, "", location.pathname); } }, 500);
 })();
 </script>
+<script>
+/* AGGIORNAMENTO AUTOMATICO
+   Il sito dice al telefono di tenere la pagina fino a 10 minuti, e l'app aperta
+   dalla Home, quando la riprendi, non si ricarica: si vedeva la versione vecchia.
+   All'apertura e a ogni ripresa si chiede al sito la data dell'ultima versione;
+   se e' piu' nuova di quella sullo schermo si scarica e si ricarica la pagina.
+   Una volta sola per versione, cosi' non puo' mai ricaricare in continuazione. */
+(function () {
+  var miaData = Date.parse(document.lastModified);
+  if (isNaN(miaData)) return;
+  var inCorso = false;
+  function controlla() {
+    if (inCorso || document.hidden || !navigator.onLine) return;
+    inCorso = true;
+    var url = location.pathname;
+    fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var lm = r.ok && r.headers.get('last-modified');
+      var live = lm ? Date.parse(lm) : NaN;
+      if (isNaN(live) || live <= miaData + 1000) return;
+      var chiave = 'camon-aggiornata-a';
+      if (sessionStorage.getItem(chiave) === String(live)) return;
+      sessionStorage.setItem(chiave, String(live));
+      return fetch(url, { cache: 'reload' }).then(function () { location.reload(); });
+    }).catch(function () {}).then(function () { inCorso = false; });
+  }
+  window.addEventListener('load', function () { setTimeout(controlla, 1500); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) controlla(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) controlla(); });
+})();
+</script>
 </body>
 </html>
 
